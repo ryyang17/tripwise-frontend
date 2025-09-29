@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { DollarSign, PieChart, TrendingUp, Edit3, Trash2, Plus } from 'lucide-react';
+import { Euro, PieChart, TrendingUp, Edit3, Trash2, Plus } from 'lucide-react';
 
 const BudgetManager = ({ trip, theme, budgets, setBudgets }) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -110,7 +110,7 @@ const BudgetManager = ({ trip, theme, budgets, setBudgets }) => {
               Total Budget
             </label>
             <div className="relative">
-              <DollarSign className={`absolute left-3 top-3 w-5 h-5 ${
+              <Euro className={`absolute left-3 top-3 w-5 h-5 ${
                 theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
               }`} />
               <input
@@ -322,7 +322,7 @@ const BudgetManager = ({ trip, theme, budgets, setBudgets }) => {
           theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'
         }`}>
           <div className="flex items-center gap-3 mb-2">
-            <DollarSign className={theme === 'dark' ? 'text-green-400' : 'text-green-500'} />
+            <Euro className={theme === 'dark' ? 'text-green-400' : 'text-green-500'} />
             <span className={`font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
               Total Budget
             </span>

@@ -51,6 +51,12 @@ const Dashboard = ({ setCurrentView, theme, trips, budgets, setBudgets }) => {
           >
             Itineraries
           </button>
+          <button
+            onClick={() => setCurrentView('budgetOverview')}
+            className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
+          >
+            Budget Overview
+          </button>
         </div>
       </div>
     </div>
@@ -73,6 +79,11 @@ const Dashboard = ({ setCurrentView, theme, trips, budgets, setBudgets }) => {
               >
                 <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   {trip.destination}
+                  {trip.name && (
+                    <span className={`ml-2 text-base font-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                      {trip.name}
+                    </span>
+                  )}
                 </h3>
                 <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   {new Date(trip.startDate).toLocaleDateString()} - {new Date(trip.endDate).toLocaleDateString()}

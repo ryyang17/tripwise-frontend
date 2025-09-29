@@ -1,5 +1,5 @@
 import React from 'react';
-import { MapPin, Calendar, Plane, Car, Bus, Train, DollarSign } from 'lucide-react';
+import { MapPin, Calendar, Plane, Car, Bus, Train, Euro } from 'lucide-react';
 import Itinerary from './Itinerary';
 
 const TripsList = ({ setCurrentView, trips, theme, setSelectedTrip, selectedTrip, budgets }) => {
@@ -132,60 +132,61 @@ const TripsList = ({ setCurrentView, trips, theme, setSelectedTrip, selectedTrip
                   <div className={`mt-4 pt-4 border-t ${
                     theme === 'dark' ? 'border-gray-700' : 'border-gray-200'
                   }`}>
-                    <div className="flex items-center justify-between mb-4">
-                      <span className={`text-sm capitalize ${
-                        theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
-                      }`}>
-                        Via {trip.transportation}
-                      </span>
-                      {budgets && (
-                        <div className="flex items-center gap-2">
-                          <DollarSign className={`w-4 h-4 ${
+                      <div className="flex flex-col gap-2 mb-4">
+                        <div className="flex items-center justify-between">
+                          <span className={`text-sm capitalize ${
                             theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
-                          }`} />
-                          <span className={`text-sm ${
-                            theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
                           }`}>
-                            {(() => {
-                              const budget = budgets.find(b => b.tripId === trip.id);
-                              if (!budget) return 'No budget set';
-                              const spent = budget.categories.reduce((sum, cat) => sum + cat.spent, 0);
-                              return `${budget.currency} ${spent}/${budget.totalBudget}`;
-                            })()}
+                            Via {trip.transportation}
                           </span>
+                          {budgets && (
+                            <div className="flex items-center gap-2">
+                              <Euro className={`w-4 h-4 ${
+                                theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
+                              }`} />
+                              <span className={`text-sm ${
+                                theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
+                              }`}>
+                                {(() => {
+                                  const budget = budgets.find(b => b.tripId === trip.id);
+                                  if (!budget) return 'No budget set';
+                                  const spent = budget.categories.reduce((sum, cat) => sum + cat.spent, 0);
+                                  return `${budget.currency} ${spent}/${budget.totalBudget}`;
+                                })()}
+                              </span>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    {/* Action Buttons */}
-                    <div className="absolute bottom-8 right-4 flex gap-2">
-                      <button
-                        onClick={() => {
-                          setSelectedTrip(trip);
-                          setCurrentView('edit');
-                        }}
-                        className={`p-2 rounded-lg transition-all duration-300 ${
-                          theme === 'dark'
-                            ? 'bg-slate-700 text-blue-400 hover:bg-slate-600'
-                            : 'bg-gray-100 text-blue-600 hover:bg-gray-200'
-                        }`}
-                      >
-                        Edit
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedTrip(trip);
-                          setCurrentView('trips');
-                        }}
-                        className={`p-2 rounded-lg transition-all duration-300 ${
-                          theme === 'dark'
-                            ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        }`}
-                      >
-                        View
-                      </button>
-                    </div>
+                        <div className="flex gap-2 mt-2">
+                          <button
+                            onClick={() => {
+                              setSelectedTrip(trip);
+                              setCurrentView('edit');
+                            }}
+                            className={`p-2 rounded-lg transition-all duration-300 ${
+                              theme === 'dark'
+                                ? 'bg-slate-700 text-blue-400 hover:bg-slate-600'
+                                : 'bg-gray-100 text-blue-600 hover:bg-gray-200'
+                            }`}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedTrip(trip);
+                              setCurrentView('trips');
+                            }}
+                            className={`p-2 rounded-lg transition-all duration-300 ${
+                              theme === 'dark'
+                                ? 'bg-slate-700 text-gray-300 hover:bg-slate-600'
+                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                            }`}
+                          >
+                            View
+                          </button>
+                        </div>
+                      </div>
                     {/* Status Label */}
                     <div className="absolute bottom-4 right-4">
                       <span className={`text-xs px-2 py-1 rounded-full ${

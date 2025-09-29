@@ -4,6 +4,7 @@ import Profile from './components/Profile';
 import CreateTrip from './components/CreateTrip';
 import EditTrip from './components/EditTrip';
 import TripsList from './components/TripsList.js';
+import BudgetOverview from './components/BudgetOverview';
 import { sampleTrips } from './mockData';
 import { sampleBudgets } from './mockBudgetData';
 
@@ -42,6 +43,8 @@ function App() {
         return <EditTrip {...appProps} trip={selectedTrip} />;
       case 'trips':
         return <TripsList {...appProps} budgets={budgets} setBudgets={setBudgets} />;
+      case 'budgetOverview':
+        return <BudgetOverview {...appProps} />;
       default:
         return <Dashboard {...appProps} />;
     }
