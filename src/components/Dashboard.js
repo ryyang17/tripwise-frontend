@@ -1,5 +1,8 @@
 import React from 'react';
 import BudgetManager from './BudgetManager';
+import HealthCheck from "./APICheck";
+
+
 
 const Dashboard = ({ setCurrentView, theme, trips, budgets, setBudgets }) => {
   const bgClass = theme === 'dark'
@@ -17,6 +20,9 @@ const Dashboard = ({ setCurrentView, theme, trips, budgets, setBudgets }) => {
           Manage your trips effortlessly and stay within budget.
         </p>
         
+         {/* Hier voegen we HealthCheck toe */}
+        <HealthCheck />
+
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
           <button
             onClick={() => setCurrentView('trips')}
@@ -102,6 +108,7 @@ const Dashboard = ({ setCurrentView, theme, trips, budgets, setBudgets }) => {
               budgets={budgets}
               setBudgets={setBudgets}
             />
+            
           )}
         </div>
       </div>

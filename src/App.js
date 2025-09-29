@@ -8,7 +8,14 @@ import BudgetOverview from './components/BudgetOverview';
 import { sampleTrips } from './mockData';
 import { sampleBudgets } from './mockBudgetData';
 
+
+
+
+
 function App() {
+
+
+
   const [currentView, setCurrentView] = useState('dashboard');
   const [trips, setTrips] = useState(sampleTrips);
   const [budgets, setBudgets] = useState(sampleBudgets);
@@ -32,6 +39,8 @@ function App() {
     selectedTrip,
     setSelectedTrip
   };
+
+  
 
   const renderCurrentView = () => {
     switch(currentView) {
@@ -61,6 +70,8 @@ function App() {
       {renderCurrentView()}
     </div>
   );
+
+  
 }
 
 export default App;
