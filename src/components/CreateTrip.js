@@ -58,43 +58,52 @@ const CreateTrip = ({ setCurrentView, trips, setTrips, theme }) => {
     { value: 'train', label: 'Train', icon: Train }
   ];
 
-  const handleCreateTrip = () => {
-    if (newTrip.name && newTrip.destinations && newTrip.startDate && newTrip.endDate) {
-      const trip = {
-        id: Date.now(),
-        ...newTrip,
-        destinations: newTrip.destinations.split(',').map(d => d.trim()).filter(d => d),
-        schedule: [
-          {
-            activities: [
-              { time: "09:00", description: "Check-in at hotel" },
-              { time: "11:00", description: "City exploration" },
-              { time: "13:00", description: "Lunch" },
-              { time: "15:00", description: "Local attractions" },
-              { time: "19:00", description: "Dinner" }
-            ]
-          }
-        ],
-        accommodation: [
-          {
-            name: "Sample Hotel",
-            address: "123 Main Street",
-            checkIn: "15:00",
-            checkOut: "11:00"
-          }
-        ]
-      };
-      setTrips([...trips, trip]);
-      setNewTrip({
-        name: '',
-        destinations: '',
-        startDate: '',
-        endDate: '',
-        transportation: 'plane'
+  // add backend call 
+ const handleCreateTrip = async () => {
+  if (newTrip.name && newTrip.destinations && newTrip.startDate && newTrip.endDate) {
+    try {
+      const response = await fetch("http://localhost:8080/api/trips", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userId: 1,
+          tripName: newTrip.name,         
+          startDate: newTrip.startDate,
+          endDate: newTrip.endDate,
+          destination: newTrip.destinations,
+          description: "",
+          createdDate: new Date().toISOString(),
+          active: true                      
+        }),
       });
-      setCurrentView('trips');
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error("Backend error:", errorData);
+        throw new Error(errorData.message || "Failed to create trip");
+      }
+
+      const savedTrip = await response.json();
+
+      // Update local state with the new trip
+      setTrips([...trips, savedTrip]);
+
+      // Form resetting
+      setNewTrip({
+        name: "",
+        destinations: "",
+        startDate: "",
+        endDate: "",
+        transportation: "plane",
+      });
+
+      setCurrentView("trips");
+    } catch (err) {
+      console.error("Error creating trip:", err);
+      alert("Error while saving trip to backend: " + err.message);
     }
-  };
+  }
+};
 
   const bgClass = theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-gray-50 text-black';
   return (
