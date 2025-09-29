@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
 
-const CreateTrip = ({ setCurrentView, trips, setTrips }) => {
+const CreateTrip = ({ setCurrentView, trips, setTrips, theme }) => {
   const [newTrip, setNewTrip] = useState({
     name: '',
     destinations: '',
@@ -9,6 +9,47 @@ const CreateTrip = ({ setCurrentView, trips, setTrips }) => {
     endDate: '',
     transportation: 'plane'
   });
+
+  // Function to create a quick sample trip
+  const createSampleTrip = () => {
+    const sampleTrip = {
+      id: Date.now(),
+      name: "Quick Weekend in Paris",
+      destinations: ["Paris"],
+      startDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 1 week from now
+      endDate: new Date(Date.now() + 9 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 9 days from now
+      transportation: "plane",
+      schedule: [
+        {
+          activities: [
+            { time: "09:00", description: "Arrive at Charles de Gaulle Airport" },
+            { time: "11:00", description: "Check-in at hotel" },
+            { time: "13:00", description: "Lunch at Le Marais" },
+            { time: "15:00", description: "Eiffel Tower visit" },
+            { time: "20:00", description: "Seine River dinner cruise" }
+          ]
+        },
+        {
+          activities: [
+            { time: "08:30", description: "Louvre Museum" },
+            { time: "13:00", description: "Lunch at Angelina" },
+            { time: "15:00", description: "Shopping on Champs-Élysées" },
+            { time: "19:00", description: "Dinner at Le Jules Verne" }
+          ]
+        }
+      ],
+      accommodation: [
+        {
+          name: "Le Meurice",
+          address: "228 Rue de Rivoli, 75001 Paris",
+          checkIn: "15:00",
+          checkOut: "12:00"
+        }
+      ]
+    };
+    setTrips([...trips, sampleTrip]);
+    setCurrentView('trips');
+  };
 
   const transportationOptions = [
     { value: 'plane', label: 'Plane', icon: Plane },
@@ -22,7 +63,26 @@ const CreateTrip = ({ setCurrentView, trips, setTrips }) => {
       const trip = {
         id: Date.now(),
         ...newTrip,
-        destinations: newTrip.destinations.split(',').map(d => d.trim()).filter(d => d)
+        destinations: newTrip.destinations.split(',').map(d => d.trim()).filter(d => d),
+        schedule: [
+          {
+            activities: [
+              { time: "09:00", description: "Check-in at hotel" },
+              { time: "11:00", description: "City exploration" },
+              { time: "13:00", description: "Lunch" },
+              { time: "15:00", description: "Local attractions" },
+              { time: "19:00", description: "Dinner" }
+            ]
+          }
+        ],
+        accommodation: [
+          {
+            name: "Sample Hotel",
+            address: "123 Main Street",
+            checkIn: "15:00",
+            checkOut: "11:00"
+          }
+        ]
       };
       setTrips([...trips, trip]);
       setNewTrip({
@@ -36,16 +96,34 @@ const CreateTrip = ({ setCurrentView, trips, setTrips }) => {
     }
   };
 
+  const bgClass = theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-gray-50 text-black';
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-6">
+    <div className={`min-h-screen py-12 px-6 ${bgClass}`}>
       <div className="max-w-2xl mx-auto">
-        <div className="bg-white rounded-2xl shadow-lg p-8">
-          <h2 className="text-3xl font-bold text-gray-900 mb-2">Create a New Trip</h2>
-          <p className="text-gray-600 mb-8">Fill in the details for your upcoming adventure!</p>
+        <div className="flex justify-between items-center mb-6">
+          <button
+            onClick={createSampleTrip}
+            className={`px-4 py-2 rounded-lg transition-all duration-300 ${
+              theme === 'dark'
+                ? 'bg-slate-700 text-white hover:bg-slate-600'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
+            }`}
+          >
+            + Quick Sample Trip
+          </button>
+        </div>
+        <div className={`${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} rounded-2xl shadow-lg p-8`}>
+          <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            Create a New Trip
+          </h2>
+          <p className={`mb-8 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+            Fill in the details for your upcoming adventure!</p>
           
           <div className="space-y-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className={`block text-sm font-medium mb-2 ${
+                theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+              }`}>
                 Trip Name
               </label>
               <input
@@ -53,22 +131,34 @@ const CreateTrip = ({ setCurrentView, trips, setTrips }) => {
                 value={newTrip.name}
                 onChange={(e) => setNewTrip({...newTrip, name: e.target.value})}
                 placeholder="Enter your trip name"
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                  theme === 'dark'
+                    ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
+                    : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+                }`}
               />
             </div>
             
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className={`block text-sm font-medium mb-2 ${
+                theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+              }`}>
                 Destinations
               </label>
               <div className="relative">
-                <MapPin className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                <MapPin className={`absolute left-3 top-3 w-5 h-5 ${
+                  theme === 'dark' ? 'text-gray-400' : 'text-gray-400'
+                }`} />
                 <input
                   type="text"
                   value={newTrip.destinations}
                   onChange={(e) => setNewTrip({...newTrip, destinations: e.target.value})}
                   placeholder="Add your destinations (comma separated)"
-                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                  className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                    theme === 'dark'
+                      ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
+                      : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+                  }`}
                 />
               </div>
             </div>

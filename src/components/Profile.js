@@ -1,8 +1,10 @@
 import React from 'react';
 import { User, LogOut, Edit3 } from 'lucide-react';
 
-const Profile = ({ setCurrentView, user, trips }) => (
-  <div className="min-h-screen bg-gray-50 py-12 px-6">
+const Profile = ({ setCurrentView, user, trips, theme }) => {
+  const bgClass = theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-gray-50 text-black';
+  return (
+    <div className={`min-h-screen py-12 px-6 ${bgClass}`}>
     <div className="max-w-4xl mx-auto">
       <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
         <div className="p-8">
@@ -60,6 +62,7 @@ const Profile = ({ setCurrentView, user, trips }) => (
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export default Profile;

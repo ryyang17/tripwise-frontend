@@ -2,22 +2,30 @@ import React, { useState } from 'react';
 import Dashboard from './components/Dashboard';
 import Profile from './components/Profile';
 import CreateTrip from './components/CreateTrip';
+import EditTrip from './components/EditTrip';
 import TripsList from './components/TripsList.js';
+import { sampleTrips } from './mockData';
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
-  const [trips, setTrips] = useState([]);
+  const [trips, setTrips] = useState(sampleTrips);
+  const [selectedTrip, setSelectedTrip] = useState(null);
   const [user] = useState({
     name: 'John Doe',
     bio: 'Adventure seeker and travel enthusiast.'
   });
+  const [theme, setTheme] = useState('dark');
+  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
   const appProps = {
     currentView,
     setCurrentView,
     trips,
     setTrips,
-    user
+    user,
+    theme,
+    selectedTrip,
+    setSelectedTrip
   };
 
   const renderCurrentView = () => {
@@ -26,6 +34,8 @@ function App() {
         return <Profile {...appProps} />;
       case 'create':
         return <CreateTrip {...appProps} />;
+      case 'edit':
+        return <EditTrip {...appProps} trip={selectedTrip} />;
       case 'trips':
         return <TripsList {...appProps} />;
       default:
@@ -34,7 +44,13 @@ function App() {
   };
 
   return (
-    <div className="App">
+    <div className={`App min-h-screen ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-white text-black'}`}> 
+      <button 
+        onClick={toggleTheme} 
+        className="absolute top-4 right-4 px-4 py-2 rounded bg-gray-700 text-white hover:bg-gray-900 transition-all duration-300 z-50"
+      >
+        {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+      </button>
       {renderCurrentView()}
     </div>
   );
