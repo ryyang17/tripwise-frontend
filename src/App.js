@@ -5,10 +5,12 @@ import CreateTrip from './components/CreateTrip';
 import EditTrip from './components/EditTrip';
 import TripsList from './components/TripsList.js';
 import { sampleTrips } from './mockData';
+import { sampleBudgets } from './mockBudgetData';
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [trips, setTrips] = useState(sampleTrips);
+  const [budgets, setBudgets] = useState(sampleBudgets);
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [user] = useState({
     name: 'John Doe',
@@ -22,6 +24,8 @@ function App() {
     setCurrentView,
     trips,
     setTrips,
+    budgets,
+    setBudgets,
     user,
     theme,
     selectedTrip,
@@ -37,7 +41,7 @@ function App() {
       case 'edit':
         return <EditTrip {...appProps} trip={selectedTrip} />;
       case 'trips':
-        return <TripsList {...appProps} />;
+        return <TripsList {...appProps} budgets={budgets} setBudgets={setBudgets} />;
       default:
         return <Dashboard {...appProps} />;
     }

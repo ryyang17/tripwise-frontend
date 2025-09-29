@@ -165,7 +165,9 @@ const CreateTrip = ({ setCurrentView, trips, setTrips, theme }) => {
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className={`block text-sm font-medium mb-2 ${
+                  theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+                }`}>
                   Start Date
                 </label>
                 <div className="relative">
@@ -174,13 +176,19 @@ const CreateTrip = ({ setCurrentView, trips, setTrips, theme }) => {
                     type="date"
                     value={newTrip.startDate}
                     onChange={(e) => setNewTrip({...newTrip, startDate: e.target.value})}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                      theme === 'dark'
+                        ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
+                        : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+                    }`}
                   />
                 </div>
               </div>
               
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className={`block text-sm font-medium mb-2 ${
+                  theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+                }`}>
                   End Date
                 </label>
                 <div className="relative">
@@ -189,7 +197,11 @@ const CreateTrip = ({ setCurrentView, trips, setTrips, theme }) => {
                     type="date"
                     value={newTrip.endDate}
                     onChange={(e) => setNewTrip({...newTrip, endDate: e.target.value})}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                      theme === 'dark'
+                        ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
+                        : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+                    }`}
                   />
                 </div>
               </div>
@@ -220,17 +232,24 @@ const CreateTrip = ({ setCurrentView, trips, setTrips, theme }) => {
               </div>
               <p className="text-sm text-gray-500 mt-2">Select your mode of transport</p>
             </div>
-            
-            <div className="flex gap-4 pt-6">
+            <div className="flex gap-4 mt-6">
               <button
                 onClick={() => setCurrentView('dashboard')}
-                className="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+                className={`flex-1 px-6 py-3 border rounded-lg transition-colors ${
+                  theme === 'dark'
+                    ? 'border-slate-600 text-white bg-slate-700 hover:bg-slate-600'
+                    : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'
+                }`}
               >
-                Cancel
+                Back to Dashboard
               </button>
               <button
                 onClick={handleCreateTrip}
-                className="flex-1 px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-900 transition-colors"
+                className={`flex-1 px-6 py-3 rounded-lg transition-colors ${
+                  theme === 'dark'
+                    ? 'bg-slate-700 text-white hover:bg-slate-600'
+                    : 'bg-blue-500 text-white hover:bg-blue-600'
+                }`}
               >
                 Create Trip
               </button>

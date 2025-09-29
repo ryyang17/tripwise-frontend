@@ -1,6 +1,7 @@
 import React from 'react';
+import BudgetManager from './BudgetManager';
 
-const Dashboard = ({ setCurrentView, theme }) => {
+const Dashboard = ({ setCurrentView, theme, trips, budgets, setBudgets }) => {
   const bgClass = theme === 'dark'
     ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white'
     : 'bg-gradient-to-br from-white via-gray-100 to-white text-black';
@@ -50,6 +51,47 @@ const Dashboard = ({ setCurrentView, theme }) => {
           >
             Itineraries
           </button>
+        </div>
+      </div>
+    </div>
+
+    {/* Recent Trips and Budgets Section */}
+    <div className="max-w-7xl mx-auto px-4 py-12">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Recent Trips */}
+        <div>
+          <h2 className={`text-2xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            Recent Trips
+          </h2>
+          <div className="space-y-4">
+            {trips.slice(0, 3).map((trip) => (
+              <div
+                key={trip.id}
+                className={`p-4 rounded-lg ${
+                  theme === 'dark' ? 'bg-slate-800' : 'bg-white'
+                } shadow-lg`}
+              >
+                <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  {trip.destination}
+                </h3>
+                <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  {new Date(trip.startDate).toLocaleDateString()} - {new Date(trip.endDate).toLocaleDateString()}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Budget Overview */}
+        <div>
+          {trips[0] && (
+            <BudgetManager
+              trip={trips[0]}
+              theme={theme}
+              budgets={budgets}
+              setBudgets={setBudgets}
+            />
+          )}
         </div>
       </div>
     </div>

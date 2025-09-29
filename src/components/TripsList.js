@@ -1,8 +1,8 @@
 import React from 'react';
-import { MapPin, Calendar, Plane, Car, Bus, Train } from 'lucide-react';
+import { MapPin, Calendar, Plane, Car, Bus, Train, DollarSign } from 'lucide-react';
 import Itinerary from './Itinerary';
 
-const TripsList = ({ setCurrentView, trips, theme, setSelectedTrip, selectedTrip }) => {
+const TripsList = ({ setCurrentView, trips, theme, setSelectedTrip, selectedTrip, budgets }) => {
   const transportationOptions = [
     { value: 'plane', label: 'Plane', icon: Plane },
     { value: 'car', label: 'Car', icon: Car },
@@ -138,6 +138,23 @@ const TripsList = ({ setCurrentView, trips, theme, setSelectedTrip, selectedTrip
                       }`}>
                         Via {trip.transportation}
                       </span>
+                      {budgets && (
+                        <div className="flex items-center gap-2">
+                          <DollarSign className={`w-4 h-4 ${
+                            theme === 'dark' ? 'text-gray-400' : 'text-gray-500'
+                          }`} />
+                          <span className={`text-sm ${
+                            theme === 'dark' ? 'text-gray-300' : 'text-gray-600'
+                          }`}>
+                            {(() => {
+                              const budget = budgets.find(b => b.tripId === trip.id);
+                              if (!budget) return 'No budget set';
+                              const spent = budget.categories.reduce((sum, cat) => sum + cat.spent, 0);
+                              return `${budget.currency} ${spent}/${budget.totalBudget}`;
+                            })()}
+                          </span>
+                        </div>
+                      )}
                     </div>
                     {/* Action Buttons */}
                     <div className="absolute bottom-8 right-4 flex gap-2">
