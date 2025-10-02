@@ -1,0 +1,43 @@
+
+export const API_BASE_URL = "http://localhost:8080/api/trips";
+
+// Fetch all trips
+export async function getTrips(userId: number) {
+  const response = await fetch(`${API_BASE_URL}?userId=${userId}`);
+  if (!response.ok) throw new Error("Failed to fetch trips");
+  return response.json();
+}
+
+// Create a new trip
+export async function createTrip(tripData: any) {
+  const response = await fetch(API_BASE_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(tripData),
+  });
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Failed to create trip");
+  }
+  return response.json();
+}
+
+// Update a trip
+export async function updateTrip(tripId: number, tripData: any) {
+  const response = await fetch(`${API_BASE_URL}/${tripId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(tripData),
+  });
+  if (!response.ok) throw new Error("Failed to update trip");
+  return response.json();
+}
+
+// Delete a trip
+export async function deleteTrip(tripId: number) {
+  const response = await fetch(`${API_BASE_URL}/${tripId}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) throw new Error("Failed to delete trip");
+  return true;
+}
