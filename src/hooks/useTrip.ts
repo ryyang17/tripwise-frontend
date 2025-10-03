@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { getTrips, createTrip, updateTrip, deleteTrip } from "../lib/api";
+import { getTrips, createTrip, updateTrip, deleteTrip } from "../services/apiTrips";
 
 // Defineer een interface voor je Trip object
 export interface Trip {
