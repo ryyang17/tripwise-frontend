@@ -5,6 +5,7 @@ import CreateTrip from './components/CreateTrip';
 import EditTrip from './components/EditTrip';
 import TripsList from './components/TripsList';
 import BudgetOverview from './components/BudgetOverview';
+import Itinerary from './components/Itinerary';
 import { useTrips } from './hooks/useTrip';
 
 function App() {
@@ -46,6 +47,16 @@ function App() {
         return <TripsList {...appProps} budgets={budgets} setBudgets={setBudgets} />;
       case 'budgetOverview':
         return <BudgetOverview {...appProps} />;
+      case 'itinerary':
+        return selectedTrip ? (
+          <Itinerary 
+            tripId={selectedTrip.tripId} 
+            theme={theme}
+            startDate={selectedTrip.startDate}
+            endDate={selectedTrip.endDate}
+            setCurrentView={setCurrentView}
+          />
+        ) : <Dashboard {...appProps} />;
       default:
         return <Dashboard {...appProps} />;
     }

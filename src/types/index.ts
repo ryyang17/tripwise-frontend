@@ -1,4 +1,4 @@
-export type View = 'dashboard' | 'create' | 'edit' | 'list' | 'profile'| 'budgetManager'| 'trips';
+export type View = 'dashboard' | 'create' | 'edit' | 'list' | 'profile'| 'budgetManager'| 'trips' | 'itinerary';
 
 export interface Trip {
   tripId: number;

@@ -33,7 +33,19 @@ const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTr
     <div className={`min-h-screen py-8 px-4 ${bgClass} ${textClass}`}>
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-2xl font-bold">Your Trips</h2>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setCurrentView("dashboard")}
+              className={`px-4 py-2 rounded-lg ${
+                theme === "dark"
+                  ? "bg-slate-700 text-white hover:bg-slate-600"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+            >
+              ← Back to Dashboard
+            </button>
+            <h2 className="text-2xl font-bold">Your Trips</h2>
+          </div>
           <button
             onClick={() => setCurrentView("create")}
             className={`px-4 py-2 rounded-lg ${
@@ -112,7 +124,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTr
                     )}
                   </div>
 
-                  <div className="mt-6 flex gap-3">
+                  <div className="mt-6 flex gap-2">
                     <button
                       onClick={() => {
                         setSelectedTrip(trip);
@@ -125,6 +137,19 @@ const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTr
                       }`}
                     >
                       Edit
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSelectedTrip(trip);
+                        setCurrentView("itinerary");
+                      }}
+                      className={`flex-1 px-4 py-2 rounded-lg ${
+                        theme === "dark"
+                          ? "bg-green-600 text-white hover:bg-green-700"
+                          : "bg-green-500 text-white hover:bg-green-600"
+                      }`}
+                    >
+                      Itinerary
                     </button>
                     <button
                       onClick={() => {
