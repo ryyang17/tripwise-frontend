@@ -1,28 +1,31 @@
-stages:          # List of stages for jobs, and their order of execution
+image: node:20
+
+stages:
   - build
   - test
   - deploy
 
-build-job: # This job runs in the build stage.
+build-job:
   stage: build
   script:
     - echo "Building the application..."
+    - npm ci
     - npm run build
 
-unit-test-job: # This job runs in the test stage.
-  stage: test # It only starts when the job in the build stage completes successfully.
+unit-test-job:
+  stage: test
   script:
     - echo "Running unit tests..."
     - npm test
 
-lint-test-job: # This job also runs in the test stage.
-  stage: test # It can run at the same time as unit-test-job (in parallel).
+lint-test-job:
+  stage: test
   script:
     - echo "Running lint checks..."
     - npx eslint .
 
-deploy-job: # This job runs in the deploy stage.
-  stage: deploy # It only runs when *both* jobs in the test stage complete successfully.
+deploy-job:
+  stage: deploy
   environment: production
   script:
     - echo "Deploying application..."
