@@ -1,0 +1,1 @@
+export type View = 'dashboard' | 'create' | 'edit' | 'list' | 'profile';
