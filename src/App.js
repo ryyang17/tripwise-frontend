@@ -5,10 +5,11 @@ import CreateTrip from './components/CreateTrip';
 import EditTrip from './components/EditTrip';
 import TripsList from './components/TripsList';
 import BudgetOverview from './components/BudgetOverview';
+import { useTrips } from './hooks/useTrip';
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
-  const [trips, setTrips] = useState([]);
+  const { trips, setTrips } = useTrips(1); // Using the useTrips hook with userId 1
   const [budgets, setBudgets] = useState([]);
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [user] = useState({

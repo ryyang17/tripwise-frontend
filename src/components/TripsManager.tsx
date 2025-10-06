@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Trip } from '../hooks/useTrip';
+import { Trip } from '../types';
 import TripsList from './TripsList';
 import CreateTrip from './CreateTrip';
 import EditTrip from './EditTrip';

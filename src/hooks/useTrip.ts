@@ -2,18 +2,8 @@
 import { useState, useEffect } from "react";
 import { getTrips, createTrip, updateTrip, deleteTrip } from "../services/apiTrips";
 
-// Defineer een interface voor je Trip object
-export interface Trip {
-  id: number;
-  tripName: string;
-  startDate: string;
-  endDate: string;
-  transportation: "plane" | "car" | "bus" | "train";
-  destination: string;
-  description?: string;
-  createdDate: string;
-  active: boolean;
-}
+// Gebruik de Trip interface uit het gedeelde types bestand
+import type { Trip } from "../types/index";
 
 export function useTrips(userId: number) {
   const [trips, setTrips] = useState<Trip[]>([]);
@@ -36,7 +26,7 @@ export function useTrips(userId: number) {
   // Voeg een nieuwe trip toe
   const addTrip = async (tripData: Omit<Trip, "id">) => {
     try {
-      const newTrip = await createTrip(tripData);
+      const newTrip = await createTrip({ ...tripData, userId });
       setTrips((prev: Trip[]) => [...prev, newTrip]);
       return newTrip;
     } catch (err: any) {
@@ -46,11 +36,11 @@ export function useTrips(userId: number) {
   };
 
   // Update een bestaande trip
-  const editTrip = async (tripId: number, tripData: Omit<Trip, "id">) => {
+  const editTrip = async (tripId: number, tripData: Omit<Trip, "TripId">) => {
     try {
-      const updated = await updateTrip(tripId, tripData);
+      const updated: Trip = await updateTrip(tripId, tripData);
       setTrips((prev: Trip[]) =>
-        prev.map((t: Trip) => (t.id === tripId ? updated : t))
+        prev.map((t: Trip) => (t.tripId === tripId ? updated : t))
       );
       return updated;
     } catch (err: any) {
@@ -63,7 +53,7 @@ export function useTrips(userId: number) {
   const removeTrip = async (tripId: number) => {
     try {
       await deleteTrip(tripId);
-      setTrips((prev: Trip[]) => prev.filter((t: Trip) => t.id !== tripId));
+      setTrips((prev: Trip[]) => prev.filter((t: Trip) => t.tripId !== tripId));
     } catch (err: any) {
       setError(err.message);
       throw err;

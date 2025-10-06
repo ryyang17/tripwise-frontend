@@ -1,14 +1,16 @@
+import { Trip, CreateTripDto, UpdateTripDto } from "../types";
+
 export const API_BASE_URL = "http://localhost:8080/api/trips";
 
 // Fetch all trips
-export async function getTrips(userId: number) {
+export async function getTrips(userId: number): Promise<Trip[]> {
   const response = await fetch(`${API_BASE_URL}?userId=${userId}`);
   if (!response.ok) throw new Error("Failed to fetch trips");
   return response.json();
 }
 
 // Create a new trip
-export async function createTrip(tripData: any) {
+export async function createTrip(tripData: CreateTripDto): Promise<Trip> {
   const response = await fetch(API_BASE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -22,7 +24,7 @@ export async function createTrip(tripData: any) {
 }
 
 // Update a trip
-export async function updateTrip(tripId: number, tripData: any) {
+export async function updateTrip(tripId: number, tripData: UpdateTripDto): Promise<Trip> {
   const response = await fetch(`${API_BASE_URL}/${tripId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -33,7 +35,7 @@ export async function updateTrip(tripId: number, tripData: any) {
 }
 
 // Delete a trip
-export async function deleteTrip(tripId: number) {
+export async function deleteTrip(tripId: number): Promise<boolean> {
   const response = await fetch(`${API_BASE_URL}/${tripId}`, {
     method: "DELETE",
   });
