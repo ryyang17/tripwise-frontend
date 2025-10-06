@@ -42,3 +42,18 @@ export async function deleteTrip(tripId: number): Promise<boolean> {
   if (!response.ok) throw new Error("Failed to delete trip");
   return true;
 }
+
+export async function getBudgetByTrip(tripId: number): Promise<{ totalBudget: number; currency: string }> {
+  const response = await fetch(`${API_BASE_URL}/trips/${tripId}/budget`);
+  if (!response.ok) throw new Error("Failed to fetch budget");
+  return response.json();
+}
+
+export async function setBudgetForTrip(tripId: number, budgetData: { totalBudget: number; currency: string }): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/trips/${tripId}/budget`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(budgetData),
+  });
+  if (!response.ok) throw new Error("Failed to set budget");
+}

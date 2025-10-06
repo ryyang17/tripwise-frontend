@@ -1,4 +1,5 @@
-import React from 'react';
+﻿import React, { useState, useEffect } from "react";
+import { getBudgetByTrip, setBudgetForTrip } from "../services/apiTrips";
 
 interface Category {
   name: string;
@@ -30,14 +31,19 @@ interface BudgetOverviewProps {
     name: string;
     bio: string;
   };
+  tripId: number;
 }
 
 const BudgetOverview: React.FC<BudgetOverviewProps> = ({ 
   setCurrentView, 
   trips, 
   budgets, 
-  theme = 'light' 
+  theme = 'light',
+  tripId
 }) => {
+  const [newBudget, setNewBudget] = useState<number>(0);
+  const [currency, setCurrency] = useState<string>("USD");
+
   // Combine trips with their budget data
   const tripsWithBudgets = trips.map(trip => {
     const budget = budgets.find(b => b.tripId === trip.id);
@@ -53,6 +59,30 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({
   // Function to format currency
   const formatCurrency = (amount: number, currency: string): string => {
     return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(amount);
+  };
+
+  useEffect(() => {
+    // Fetch the budget for the given trip
+    const fetchBudget = async () => {
+      try {
+        const budgetData = await getBudgetByTrip(tripId);
+        setCurrency(budgetData.currency);
+      } catch (error) {
+        console.error("Failed to fetch budget", error);
+      }
+    };
+
+    fetchBudget();
+  }, [tripId]);
+
+  const handleSetBudget = async () => {
+    try {
+      await setBudgetForTrip(tripId, { totalBudget: newBudget, currency });
+      alert("Budget updated successfully!");
+    } catch (error) {
+      console.error("Failed to set budget", error);
+      alert("Failed to update budget.");
+    }
   };
 
   return (
@@ -240,6 +270,70 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({
           </button>
         </div>
       ))}
+
+      <div className={`mt-8 p-6 rounded-lg shadow-lg ${
+        theme === 'dark' ? 'bg-slate-800' : 'bg-white'
+      }`}>
+        <h3 className={`text-xl font-bold mb-4 ${
+          theme === 'dark' ? 'text-white' : 'text-gray-900'
+        }`}>
+          Set or Update Budget
+        </h3>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${
+              theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+            }`}>
+              Budget Amount
+            </label>
+            <input
+              type="number"
+              value={newBudget}
+              onChange={(e) => setNewBudget(parseFloat(e.target.value))}
+              placeholder="Enter budget amount"
+              className={`block w-full p-3 rounded-lg border transition-all focus:ring-2 focus:ring-blue-500 ${
+                theme === 'dark'
+                  ? 'bg-slate-700 text-white border-slate-600 focus:ring-blue-500'
+                  : 'bg-gray-50 text-gray-900 border-gray-300 focus:ring-blue-500'
+              }`}
+            />
+          </div>
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${
+              theme === 'dark' ? 'text-gray-300' : 'text-gray-700'
+            }`}>
+              Currency
+            </label>
+            <select 
+              value={currency} 
+              onChange={(e) => setCurrency(e.target.value)}
+              className={`block w-full p-3 rounded-lg border transition-all focus:ring-2 focus:ring-blue-500 ${
+                theme === 'dark'
+                  ? 'bg-slate-700 text-white border-slate-600 focus:ring-blue-500'
+                  : 'bg-gray-50 text-gray-900 border-gray-300 focus:ring-blue-500'
+              }`}
+            >
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </div>
+        </div>
+        <button 
+          onClick={handleSetBudget}
+          className={`mt-4 px-4 py-2 rounded-lg flex items-center gap-2 w-full ${
+            theme === 'dark'
+              ? 'bg-blue-600 text-white hover:bg-blue-700'
+              : 'bg-blue-500 text-white hover:bg-blue-600'
+          }`}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14"></path>
+            <path d="M12 5v14"></path>
+          </svg>
+          Set Budget
+        </button>
+      </div>
     </div>
   );
 };
