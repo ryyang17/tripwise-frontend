@@ -1,7 +1,38 @@
 import React from 'react';
 import { Calendar, MapPin, Plane, Hotel, Activity } from 'lucide-react';
 
-const Itinerary = ({ trip, theme }) => {
+type ActivityType = {
+  time: string;
+  description: string;
+};
+
+type DaySchedule = {
+  activities: ActivityType[];
+};
+
+type AccommodationType = {
+  name: string;
+  address: string;
+  checkIn: string;
+  checkOut: string;
+};
+
+type TripType = {
+  name: string;
+  startDate: string;
+  endDate: string;
+  transportation: string;
+  destinations: string[];
+  schedule?: DaySchedule[];
+  accommodation?: AccommodationType[];
+};
+
+type ItineraryProps = {
+  trip: TripType;
+  theme: 'dark' | 'light';
+};
+
+const Itinerary: React.FC<ItineraryProps> = ({ trip, theme }) => {
   const bgClass = theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900';
   const cardClass = theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50';
   const iconClass = theme === 'dark' ? 'text-gray-300' : 'text-gray-600';

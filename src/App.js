@@ -3,22 +3,13 @@ import Dashboard from './components/Dashboard';
 import Profile from './components/Profile';
 import CreateTrip from './components/CreateTrip';
 import EditTrip from './components/EditTrip';
-import TripsList from './components/TripsList.js';
+import TripsList from './components/TripsList';
 import BudgetOverview from './components/BudgetOverview';
-import { sampleTrips } from './mockData';
-import { sampleBudgets } from './mockBudgetData';
-
-
-
-
 
 function App() {
-
-
-
   const [currentView, setCurrentView] = useState('dashboard');
-  const [trips, setTrips] = useState(sampleTrips);
-  const [budgets, setBudgets] = useState(sampleBudgets);
+  const [trips, setTrips] = useState([]);
+  const [budgets, setBudgets] = useState([]);
   const [selectedTrip, setSelectedTrip] = useState(null);
   const [user] = useState({
     name: 'John Doe',

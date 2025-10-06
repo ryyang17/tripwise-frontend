@@ -4,7 +4,15 @@ import HealthCheck from "./APICheck";
 
 
 
-const Dashboard = ({ setCurrentView, theme, trips, budgets, setBudgets }) => {
+interface DashboardProps {
+  setCurrentView: (view: string) => void;
+  theme: 'dark' | 'light';
+  trips: Array<any>;
+  budgets: any;
+  setBudgets: (budgets: any) => void;
+}
+
+const Dashboard: React.FC<DashboardProps> = ({ setCurrentView, theme, trips, budgets, setBudgets }) => {
   const bgClass = theme === 'dark'
     ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white'
     : 'bg-gradient-to-br from-white via-gray-100 to-white text-black';
@@ -103,10 +111,11 @@ const Dashboard = ({ setCurrentView, theme, trips, budgets, setBudgets }) => {
         <div>
           {trips[0] && (
             <BudgetManager
-              trip={trips[0]}
+              trips={[trips[0]]}
               theme={theme}
               budgets={budgets}
-              setBudgets={setBudgets}
+              setCurrentView={setCurrentView}
+              currentView="dashboard"
             />
             
           )}

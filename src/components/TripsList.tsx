@@ -31,6 +31,9 @@ const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTr
     const days = Math.ceil((new Date(trip.endDate).getTime() - new Date(trip.startDate).getTime()) / (1000*60*60*24));
     return {
       ...trip,
+      // Add required properties for TripType
+      name: trip.tripName || "Trip",
+      destinations: [trip.destination],
       schedule: Array.from({ length: days }, () => ({
         activities: [
           { time: "09:00", description: "Breakfast at hotel" },
