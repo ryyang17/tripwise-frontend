@@ -3,12 +3,6 @@ stages:          # List of stages for jobs, and their order of execution
   - test
   - deploy
 
-install-job: # This job runs in the install stage, which runs first.
-  stage: install
-  script:
-    - echo "Installing dependencies..."
-    - npm ci
-
 build-job: # This job runs in the build stage.
   stage: build
   script:
