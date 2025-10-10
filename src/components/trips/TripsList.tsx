@@ -1,7 +1,7 @@
 import React from "react";
 import { MapPin, Calendar, Plane, Car, Bus, Train, Euro } from "lucide-react";
 import { Trip } from "../../types";
-import { View } from "../../types";
+import { useNavigate } from 'react-router-dom';
 
 interface BudgetCategory { spent: number; }
 interface Budget { tripId: number; totalBudget: number; currency: string; categories: BudgetCategory[]; }
@@ -11,12 +11,12 @@ interface TripsListProps {
   setTrips: React.Dispatch<React.SetStateAction<Trip[]>>;
   selectedTrip: Trip | null;
   setSelectedTrip: React.Dispatch<React.SetStateAction<Trip | null>>;
-  setCurrentView: (view: View) => void;
   theme: 'dark' | 'light';
   budgets?: Budget[];
 }
 
-const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTrip, setSelectedTrip, budgets, theme }) => {
+const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedTrip, budgets, theme }) => {
+  const navigate = useNavigate();
   const transportationOptions = [
     { value: "plane", label: "Plane", icon: Plane },
     { value: "car", label: "Car", icon: Car },
@@ -35,7 +35,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTr
         <div className="flex justify-between items-center mb-8">
           <div className="flex items-center gap-4">
             <button
-              onClick={() => setCurrentView("dashboard")}
+              onClick={() => navigate("/")}
               className={`px-4 py-2 rounded-lg ${
                 theme === "dark"
                   ? "bg-slate-700 text-white hover:bg-slate-600"
@@ -47,7 +47,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTr
             <h2 className="text-2xl font-bold">Your Trips</h2>
           </div>
           <button
-            onClick={() => setCurrentView("create")}
+            onClick={() => navigate("/trips/create")}
             className={`px-4 py-2 rounded-lg ${
               theme === "dark"
                 ? "bg-blue-600 text-white hover:bg-blue-700"
@@ -128,7 +128,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTr
                     <button
                       onClick={() => {
                         setSelectedTrip(trip);
-                        setCurrentView("edit");
+                        navigate(`/trips/edit/${trip.tripId}`);
                       }}
                       className={`flex-1 px-4 py-2 rounded-lg ${
                         theme === "dark"
@@ -141,7 +141,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTr
                     <button
                       onClick={() => {
                         setSelectedTrip(trip);
-                        setCurrentView("itinerary");
+                        navigate(`/trips/itinerary/${trip.tripId}`);
                       }}
                       className={`flex-1 px-4 py-2 rounded-lg ${
                         theme === "dark"
@@ -154,7 +154,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, setCurrentView, selectedTr
                     <button
                       onClick={() => {
                         setSelectedTrip(trip);
-                        setCurrentView("budgetManager");
+                        navigate(`/trips/budget/${trip.tripId}`);
                       }}
                       className={`flex-1 px-4 py-2 rounded-lg ${
                         theme === "dark"

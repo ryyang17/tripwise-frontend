@@ -24,14 +24,12 @@ const TripsManager: React.FC<TripsManagerProps> = ({ initialTrips, theme }) => {
           theme={theme}
           selectedTrip={selectedTrip}
           setSelectedTrip={setSelectedTrip}
-          setCurrentView={(view: View) => setCurrentView(view)}
         />
       )}
 
       {currentView === 'create' && (
         <CreateTrip
           theme={theme}
-          setCurrentView={(view: View) => setCurrentView(view)}
           trips={trips}
           setTrips={setTrips}
         />

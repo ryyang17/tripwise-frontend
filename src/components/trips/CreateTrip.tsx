@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
 import { useTrips } from "../../hooks/useTrip";
-import { View, Trip } from "../../types";
+import { useNavigate } from 'react-router-dom';
+import { Trip } from "../../types";
 
 interface CreateTripProps {
   theme: 'dark' | 'light';
-  setCurrentView: (view: View) => void;
   trips: Trip[];
   setTrips: React.Dispatch<React.SetStateAction<Trip[]>>;
 }
 
 type Transportation = "plane" | "car" | "bus" | "train";
 
-
-const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
+const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
+  const navigate = useNavigate();
   //note: get addTrip handler from custom hook
   const { addTrip } = useTrips(1);
 
@@ -44,10 +44,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
 
   //note: main handler for creating a trip
   const handleCreateTrip = async () => {
-    //note: validate required fields
     if (!newTrip.tripName || !newTrip.destination || !newTrip.startDate || !newTrip.endDate) return;
-
-    //note: prepare trip object for API
     const tripToAdd = {
       userId: 1,
       tripId: 0,
@@ -60,10 +57,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
       createdDate: new Date().toISOString(),
       isActive: true
     };
-
-    //note: call API to add trip
     await addTrip(tripToAdd);
-    //note: reset form state
     setNewTrip({
       tripName: '',
       destination: '',
@@ -72,8 +66,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
       transportation: 'plane',
       description: ''
     });
-    //note: navigate to dashboard after creation
-    setCurrentView('dashboard');
+    navigate('/');
   };
 
   return (
@@ -193,7 +186,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
             <div className="flex gap-4 mt-6">
               <button
                 //note: cancel and go back to dashboard
-                onClick={() => setCurrentView('dashboard')}
+                onClick={() => navigate('/')}
                 className={`flex-1 px-6 py-3 border rounded-lg transition-colors ${
                   theme === 'dark' 
                     ? 'border-slate-600 text-white bg-slate-700 hover:bg-slate-600' 

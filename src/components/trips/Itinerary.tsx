@@ -3,16 +3,17 @@ import React, { useState } from 'react';
 import { MapPin, Clock, DollarSign, Plus, Edit2, Trash2, X } from 'lucide-react';
 import { useItinerary } from '../../hooks/useItinerary';
 import { Activity, CreateActivityDto, UpdateActivityDto } from '../../types/itinerary';
+import { useNavigate } from 'react-router-dom';
 
 interface ItineraryProps {
   tripId: number;
   theme: 'dark' | 'light';
   startDate: string;
   endDate: string;
-  setCurrentView?: (view: string) => void;
 }
 
-const Itinerary: React.FC<ItineraryProps> = ({ tripId, theme, setCurrentView }) => {
+const Itinerary: React.FC<ItineraryProps> = ({ tripId, theme }) => {
+  const navigate = useNavigate();
   const { activities, addActivity, editActivity, removeActivity } = useItinerary(tripId);
   const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -78,28 +79,22 @@ const Itinerary: React.FC<ItineraryProps> = ({ tripId, theme, setCurrentView }) 
       <div className={`max-w-4xl mx-auto p-6 rounded-lg shadow-lg ${theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900'}`}>
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-4">
-            {setCurrentView && (
-              <button
-                onClick={() => setCurrentView("trips")}
-                className={`px-4 py-2 rounded-lg ${
-                  theme === "dark"
-                    ? "bg-slate-700 text-white hover:bg-slate-600"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                }`}
-              >
-                ← Back to Trips
-              </button>
-            )}
-            <h2 className="text-2xl font-bold">Trip Itinerary</h2>
+            <button
+              onClick={() => navigate('/trips')}
+              className={`px-4 py-2 rounded-lg ${
+                theme === 'dark' ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              ← Back to Trips
+            </button>
+            <button
+              onClick={() => setShowAddModal(true)}
+              className={`px-4 py-2 rounded-lg ${buttonClass}`}
+            >
+              <Plus size={20} />
+              Add Activity
+            </button>
           </div>
-          <button
-            onClick={() => setShowAddModal(true)}
-            className={`px-4 py-2 rounded-lg ${buttonClass} flex items-center gap-2`}
-          >
-            <Plus size={20} />
-            Add Activity
-          </button>
-        </div>
 
         {activities.length === 0 ? (
           <div className={`text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -293,6 +288,7 @@ const Itinerary: React.FC<ItineraryProps> = ({ tripId, theme, setCurrentView }) 
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

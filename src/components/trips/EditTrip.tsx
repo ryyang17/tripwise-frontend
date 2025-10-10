@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
 import { useTrips } from '../../hooks/useTrip';
 import { View, Trip, UpdateTripDto } from "../../types";
+import { useNavigate } from 'react-router-dom';
 
 interface EditTripProps {
   trip: Trip;
@@ -13,6 +14,7 @@ interface EditTripProps {
 }
 
 const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
+  const navigate = useNavigate();
   const { editTrip, removeTrip } = useTrips(1);
   const [editedTrip, setEditedTrip] = useState<UpdateTripDto>({
     tripId: trip.tripId,
@@ -60,7 +62,7 @@ const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
     };
 
     await editTrip(trip.tripId, editedTripWithRequiredFields);
-    setCurrentView('trips');
+    navigate('/');
   };
 
   const handleDeleteTrip = () => setShowConfirmation(true);
@@ -68,7 +70,7 @@ const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
   const confirmDelete = async () => {
     await removeTrip(trip.tripId);
     setShowConfirmation(false);
-    setCurrentView('trips');
+    navigate('/');
   };
 
   return (
@@ -178,7 +180,7 @@ const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
 
             <div className="flex gap-4 mt-6">
               <button
-                onClick={() => setCurrentView('trips')}
+                onClick={() => navigate('/')}
                 className={`px-6 py-3 border rounded-lg transition-colors ${
                   theme === 'dark' 
                     ? 'border-slate-600 text-white hover:bg-slate-700' 
