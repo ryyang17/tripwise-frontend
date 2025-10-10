@@ -1,7 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
-import { useTrips } from '../hooks/useTrip';
-import { View, Trip, UpdateTripDto } from "../types";
+import { useTrips } from '../../hooks/useTrip';
+import { View, Trip, UpdateTripDto } from "../../types";
 
 interface EditTripProps {
   trip: Trip;

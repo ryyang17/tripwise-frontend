@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Trip } from '../types';
+import { Trip } from '../../types';
 import TripsList from './TripsList';
 import CreateTrip from './CreateTrip';
 import EditTrip from './EditTrip';
-import { View } from '../types';
+import { View } from '../../types';
 
 interface TripsManagerProps {
   initialTrips: Trip[];

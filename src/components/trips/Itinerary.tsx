@@ -1,7 +1,8 @@
-﻿import React, { useState } from 'react';
+﻿
+import React, { useState } from 'react';
 import { MapPin, Clock, DollarSign, Plus, Edit2, Trash2, X } from 'lucide-react';
-import { useItinerary } from '../hooks/useItinerary';
-import { Activity, CreateActivityDto, UpdateActivityDto } from '../types/itinerary';
+import { useItinerary } from '../../hooks/useItinerary';
+import { Activity, CreateActivityDto, UpdateActivityDto } from '../../types/itinerary';
 
 interface ItineraryProps {
   tripId: number;

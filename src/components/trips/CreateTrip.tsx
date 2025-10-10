@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
-import { useTrips } from "../hooks/useTrip";
-import { View, Trip } from "../types";
+import { useTrips } from "../../hooks/useTrip";
+import { View, Trip } from "../../types";
 
 interface CreateTripProps {
   theme: 'dark' | 'light';
@@ -12,9 +12,12 @@ interface CreateTripProps {
 
 type Transportation = "plane" | "car" | "bus" | "train";
 
+
 const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
+  //note: get addTrip handler from custom hook
   const { addTrip } = useTrips(1);
 
+  //note: local state for new trip form
   const [newTrip, setNewTrip] = useState<{
     tripName: string;
     destination: string;
@@ -31,6 +34,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
     description: ''
   });
 
+  //note: transportation options for selection
   const transportationOptions: { value: Transportation; label: string; icon: any }[] = [
     { value: 'plane', label: 'Plane', icon: Plane },
     { value: 'car', label: 'Car', icon: Car },
@@ -38,9 +42,12 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
     { value: 'train', label: 'Train', icon: Train }
   ];
 
+  //note: main handler for creating a trip
   const handleCreateTrip = async () => {
+    //note: validate required fields
     if (!newTrip.tripName || !newTrip.destination || !newTrip.startDate || !newTrip.endDate) return;
 
+    //note: prepare trip object for API
     const tripToAdd = {
       userId: 1,
       tripId: 0,
@@ -54,7 +61,9 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
       isActive: true
     };
 
+    //note: call API to add trip
     await addTrip(tripToAdd);
+    //note: reset form state
     setNewTrip({
       tripName: '',
       destination: '',
@@ -63,6 +72,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
       transportation: 'plane',
       description: ''
     });
+    //note: navigate to dashboard after creation
     setCurrentView('dashboard');
   };
 
@@ -80,7 +90,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
               <input
                 type="text"
                 value={newTrip.tripName}
-                onChange={e => setNewTrip({...newTrip, tripName: e.target.value})}
+                //note: update tripName in state
+                onChange={e => setNewTrip({ ...newTrip, tripName: e.target.value })}
                 placeholder="Enter your trip name"
                 className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
               />
@@ -94,7 +105,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
                 <input
                   type="text"
                   value={newTrip.destination}
-                  onChange={e => setNewTrip({...newTrip, destination: e.target.value})}
+                  //note: update destination in state
+                  onChange={e => setNewTrip({ ...newTrip, destination: e.target.value })}
                   placeholder="Enter destination"
                   className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
                 />
@@ -110,7 +122,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
                   <input
                     type="date"
                     value={newTrip.startDate}
-                    onChange={e => setNewTrip({...newTrip, startDate: e.target.value})}
+                    //note: update startDate in state
+                    onChange={e => setNewTrip({ ...newTrip, startDate: e.target.value })}
                     className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
                   />
                 </div>
@@ -123,7 +136,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
                   <input
                     type="date"
                     value={newTrip.endDate}
-                    onChange={e => setNewTrip({...newTrip, endDate: e.target.value})}
+                    //note: update endDate in state
+                    onChange={e => setNewTrip({ ...newTrip, endDate: e.target.value })}
                     className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
                   />
                 </div>
@@ -135,7 +149,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Description</label>
               <textarea
                 value={newTrip.description}
-                onChange={e => setNewTrip({...newTrip, description: e.target.value})}
+                //note: update description in state
+                onChange={e => setNewTrip({ ...newTrip, description: e.target.value })}
                 placeholder="Enter trip description"
                 rows={4}
                 className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
@@ -155,7 +170,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
                   return (
                     <button
                       key={option.value}
-                      onClick={() => setNewTrip({...newTrip, transportation: option.value})}
+                      //note: update transportation in state
+                      onClick={() => setNewTrip({ ...newTrip, transportation: option.value })}
                       className={`p-4 border rounded-lg transition-all duration-300 flex flex-col items-center gap-2 ${
                         newTrip.transportation === option.value 
                           ? theme === 'dark'
@@ -176,6 +192,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
 
             <div className="flex gap-4 mt-6">
               <button
+                //note: cancel and go back to dashboard
                 onClick={() => setCurrentView('dashboard')}
                 className={`flex-1 px-6 py-3 border rounded-lg transition-colors ${
                   theme === 'dark' 
@@ -186,6 +203,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ setCurrentView, theme }) => {
                 Cancel
               </button>
               <button
+                //note: submit form and create trip
                 onClick={handleCreateTrip}
                 className={`flex-1 px-6 py-3 rounded-lg transition-colors ${
                   theme === 'dark' 

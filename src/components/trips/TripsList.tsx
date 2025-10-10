@@ -1,7 +1,7 @@
 import React from "react";
 import { MapPin, Calendar, Plane, Car, Bus, Train, Euro } from "lucide-react";
-import { Trip } from "../types";
-import { View } from "../types";
+import { Trip } from "../../types";
+import { View } from "../../types";
 
 interface BudgetCategory { spent: number; }
 interface Budget { tripId: number; totalBudget: number; currency: string; categories: BudgetCategory[]; }

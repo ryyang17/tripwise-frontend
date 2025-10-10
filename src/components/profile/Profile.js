@@ -65,4 +65,4 @@ const Profile = ({ setCurrentView, user, trips, theme }) => {
   );
 };
 
-export default Profile;
+export default Profile; // Moved to profile/Profile.js

@@ -1,5 +1,6 @@
-﻿import React, { useState, useEffect } from "react";
-import { getBudgetByTrip, setBudgetForTrip } from "../services/apiTrips";
+﻿
+import React, { useState, useEffect } from "react";
+import { getBudgetByTrip, setBudgetForTrip } from "../../services/apiTrips";
 
 interface Category {
   name: string;
@@ -34,7 +35,7 @@ interface BudgetOverviewProps {
   tripId: number;
 }
 
-const BudgetOverview: React.FC<BudgetOverviewProps> = ({ 
+const BudgetOverview: React.FC<BudgetOverviewProps> = ({
   setCurrentView, 
   trips, 
   budgets, 
@@ -85,9 +86,9 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({
     }
   };
 
-  return (
-    <div className={`p-6 ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-white text-gray-900'}`}>
-      <div className="flex items-center justify-between mb-6">
+  return ( 
+    <div className={`p-6 ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-white text-gray-900'}`}> 
+  <div className="flex items-center justify-between mb-6"> 
         <button
           onClick={() => setCurrentView('dashboard')}
           className={`flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
@@ -106,13 +107,13 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({
         </h2>
       </div>
       
-      {tripsWithBudgets.map(trip => trip.budget && (
-        <div 
-          key={trip.id} 
-          className={`p-6 rounded-lg mb-6 shadow-lg ${
-            theme === 'dark' ? 'bg-slate-800' : 'bg-white'
-          }`}
-        >
+  {tripsWithBudgets.map(trip => trip.budget && ( 
+          <div 
+            key={trip.id} 
+            className={`p-6 rounded-lg mb-6 shadow-lg ${ 
+              theme === 'dark' ? 'bg-slate-800' : 'bg-white' 
+            }`} 
+          > 
           <div className="flex justify-between items-center mb-6">
             <h3 className={`text-2xl font-bold ${
               theme === 'dark' ? 'text-white' : 'text-gray-900'
@@ -241,10 +242,10 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({
             ))}
           </div>
 
-          {trip.budget.notes && (
-            <div className={`mt-6 p-4 rounded-lg ${
-              theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'
-            }`}>
+          {trip.budget.notes && ( 
+            <div className={`mt-6 p-4 rounded-lg ${ 
+              theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50' 
+            }`}> 
               <h4 className={`font-medium mb-2 ${
                 theme === 'dark' ? 'text-white' : 'text-gray-900'
               }`}>Notes</h4>
@@ -274,9 +275,9 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({
       <div className={`mt-8 p-6 rounded-lg shadow-lg ${
         theme === 'dark' ? 'bg-slate-800' : 'bg-white'
       }`}>
-        <h3 className={`text-xl font-bold mb-4 ${
-          theme === 'dark' ? 'text-white' : 'text-gray-900'
-        }`}>
+        <h3 className={`text-xl font-bold mb-4 ${ 
+          theme === 'dark' ? 'text-white' : 'text-gray-900' 
+        }`}> 
           Set or Update Budget
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

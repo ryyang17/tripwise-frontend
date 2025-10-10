@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import Dashboard from './components/Dashboard';
-import Profile from './components/Profile';
-import CreateTrip from './components/CreateTrip';
-import EditTrip from './components/EditTrip';
-import TripsList from './components/TripsList';
-import BudgetOverview from './components/BudgetOverview';
-import Itinerary from './components/Itinerary';
+import Dashboard from './components/dashboard/Dashboard';
+import Profile from './components/profile/Profile';
+import CreateTrip from './components/trips/CreateTrip';
+import EditTrip from './components/trips/EditTrip';
+import TripsList from './components/trips/TripsList';
+import BudgetOverview from './components/budget/BudgetOverview';
+import Itinerary from './components/trips/Itinerary';
 import { useTrips } from './hooks/useTrip';
 
 function App() {

@@ -1,6 +1,6 @@
-import React from 'react';
-import BudgetManager from './BudgetManager';
-import HealthCheck from "./APICheck";
+
+import BudgetManager from '../budget/BudgetManager';
+import HealthCheck from "../common/APICheck";
 
 
 
