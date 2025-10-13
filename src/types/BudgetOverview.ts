@@ -4,6 +4,7 @@ export interface Budget {
   totalBudget: number;
   currency: string;
   createdDate: string;
+  categories?: { name: string; spent: number }[];
 }
 
 export interface CreateBudgetDto {

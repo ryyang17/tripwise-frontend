@@ -4,7 +4,7 @@ import { Trip } from "../../types";
 import { useNavigate } from 'react-router-dom';
 
 interface BudgetCategory { spent: number; }
-interface Budget { tripId: number; totalBudget: number; currency: string; categories: BudgetCategory[]; }
+interface Budget { budgetId: number; tripId: number; totalBudget: number; currency: string; categories?: BudgetCategory[]; }
 
 interface TripsListProps {
   trips: Trip[];
@@ -61,7 +61,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {trips.map((trip) => {
             const tripBudget = budgets?.find((b) => b.tripId === trip.tripId);
-            const totalSpent = tripBudget?.categories.reduce((sum, cat) => sum + cat.spent, 0) || 0;
+            const totalSpent = tripBudget?.categories?.reduce((sum, cat) => sum + cat.spent, 0) || 0;
 
             return (
               <div
@@ -124,45 +124,32 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
                     )}
                   </div>
 
-                  <div className="mt-6 flex gap-2">
+                  <div className="mt-6 flex gap-2 flex-wrap">
                     <button
                       onClick={() => {
                         setSelectedTrip(trip);
                         navigate(`/trips/edit/${trip.tripId}`);
                       }}
-                      className={`flex-1 px-4 py-2 rounded-lg ${
-                        theme === "dark"
-                          ? "bg-slate-700 text-white hover:bg-slate-600"
-                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                      }`}
+                      className={`flex-1 px-4 py-2 rounded-lg ${theme === "dark" ? "bg-slate-700 text-white hover:bg-slate-600" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
                     >
                       Edit
                     </button>
                     <button
-                      onClick={() => {
-                        setSelectedTrip(trip);
-                        navigate(`/trips/itinerary/${trip.tripId}`);
-                      }}
-                      className={`flex-1 px-4 py-2 rounded-lg ${
-                        theme === "dark"
-                          ? "bg-green-600 text-white hover:bg-green-700"
-                          : "bg-green-500 text-white hover:bg-green-600"
-                      }`}
+                      onClick={() => navigate(`/itinerary/${trip.tripId}`)}
+                      className={`flex-1 px-4 py-2 rounded-lg flex items-center justify-center gap-2 ${theme === "dark" ? "bg-yellow-600 text-white hover:bg-yellow-700" : "bg-yellow-500 text-white hover:bg-yellow-600"}`}
                     >
-                      Itinerary
+                      <span><svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3" /></svg></span>
+                      Activities
                     </button>
                     <button
-                      onClick={() => {
-                        setSelectedTrip(trip);
-                        navigate(`/trips/budget/${trip.tripId}`);
-                      }}
-                      className={`flex-1 px-4 py-2 rounded-lg ${
-                        theme === "dark"
-                          ? "bg-blue-600 text-white hover:bg-blue-700"
-                          : "bg-blue-500 text-white hover:bg-blue-600"
-                      }`}
+                      onClick={() => tripBudget
+                        ? navigate(`/budget/edit/${trip.tripId}/${tripBudget.budgetId}`)
+                        : navigate(`/budget/create/${trip.tripId}`)
+                      }
+                      className={`flex-1 px-4 py-2 rounded-lg flex items-center justify-center gap-2 ${theme === "dark" ? "bg-blue-600 text-white hover:bg-blue-700" : "bg-blue-500 text-white hover:bg-blue-600"}`}
                     >
-                      Budget
+                      <Euro className="w-5 h-5 inline" />
+                      {tripBudget ? "Budget bewerken" : "Budget toevoegen"}
                     </button>
                   </div>
                 </div>

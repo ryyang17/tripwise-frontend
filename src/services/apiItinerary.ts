@@ -1,6 +1,6 @@
 import { Activity, CreateActivityDto, UpdateActivityDto } from "../types/itinerary";
 
-const API_BASE_URL = "http://localhost:8080/api";
+const API_BASE_URL = "http://localhost:8080/api/trips";
 
 // Fetch all activities for a trip
 export async function getActivities(tripId: number): Promise<Activity[]> {
