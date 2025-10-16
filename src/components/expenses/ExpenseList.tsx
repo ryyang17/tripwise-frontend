@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Receipt, Plus, Edit2, Trash2, DollarSign, Calendar, Tag, ExternalLink, PieChart } from 'lucide-react';
+import { Receipt, Plus, Edit2, Trash2, DollarSign, Calendar, Tag, ExternalLink, PieChart, AlertTriangle, TrendingUp, BarChart3 } from 'lucide-react';
 import { useExpense } from '../../hooks/useExpense';
+import { useBudget } from '../../hooks/useBudget';
 
 interface ExpenseListProps {
   theme: 'dark' | 'light';
@@ -12,12 +13,15 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
   const tripId = Number(id);
   const navigate = useNavigate();
   const { expenses, fetchExpenses, deleteExpense, loading } = useExpense(tripId);
+  const { budget, fetchBudget } = useBudget();
   const [categoryTotals, setCategoryTotals] = useState<{ [key: string]: number }>({});
   const [totalExpenses, setTotalExpenses] = useState(0);
+  const [viewMode, setViewMode] = useState<'list' | 'charts'>('list');
 
   useEffect(() => {
     fetchExpenses();
-  }, [fetchExpenses]);
+    fetchBudget(tripId);
+  }, [fetchExpenses, fetchBudget, tripId]);
 
   useEffect(() => {
     // Calculate totals by category
@@ -57,35 +61,148 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
     }).format(amount);
   };
 
+  // Get category colors
+  const getCategoryColor = (index: number) => {
+    const colors = [
+      { bg: 'bg-blue-500', border: 'border-blue-500' },
+      { bg: 'bg-green-500', border: 'border-green-500' },
+      { bg: 'bg-yellow-500', border: 'border-yellow-500' },
+      { bg: 'bg-red-500', border: 'border-red-500' },
+      { bg: 'bg-purple-500', border: 'border-purple-500' },
+      { bg: 'bg-pink-500', border: 'border-pink-500' },
+      { bg: 'bg-indigo-500', border: 'border-indigo-500' },
+      { bg: 'bg-orange-500', border: 'border-orange-500' },
+    ];
+    return colors[index % colors.length];
+  };
+
+  // Calculate category percentages
+  const categoryPercentages = Object.entries(categoryTotals).map(([category, amount], index) => ({
+    category,
+    amount,
+    percentage: (amount / totalExpenses) * 100,
+    color: getCategoryColor(index)
+  }));
+
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
       <div className={`max-w-6xl mx-auto`}>
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
             <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Receipt className="inline-block mr-2 mb-1" size={32} />
-              Expenses
+              Expenses Overview
             </h2>
             <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-              Track and manage your trip expenses
+              Track and analyze your trip expenses
             </p>
           </div>
-          <button
-            onClick={() => navigate(`/expenses/${tripId}/create`)}
-            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
-              theme === 'dark'
-                ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                : 'bg-blue-500 hover:bg-blue-600 text-white'
-            }`}
-          >
-            <Plus size={20} />
-            Add Expense
-          </button>
+          <div className="flex gap-3">
+            <div className={`flex rounded-lg overflow-hidden border ${theme === 'dark' ? 'border-slate-600' : 'border-gray-300'}`}>
+              <button
+                onClick={() => setViewMode('list')}
+                className={`px-4 py-2 text-sm font-medium transition-colors ${
+                  viewMode === 'list'
+                    ? theme === 'dark'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-blue-500 text-white'
+                    : theme === 'dark'
+                    ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
+                    : 'bg-white text-gray-700 hover:bg-gray-100'
+                }`}
+              >
+                List View
+              </button>
+              <button
+                onClick={() => setViewMode('charts')}
+                className={`px-4 py-2 text-sm font-medium transition-colors ${
+                  viewMode === 'charts'
+                    ? theme === 'dark'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-blue-500 text-white'
+                    : theme === 'dark'
+                    ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
+                    : 'bg-white text-gray-700 hover:bg-gray-100'
+                }`}
+              >
+                <PieChart className="inline-block mr-1 mb-0.5" size={16} />
+                Charts
+              </button>
+            </div>
+            <button
+              onClick={() => navigate(`/expenses/${tripId}/create`)}
+              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
+                theme === 'dark'
+                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                  : 'bg-blue-500 hover:bg-blue-600 text-white'
+              }`}
+            >
+              <Plus size={20} />
+              Add Expense
+            </button>
+          </div>
         </div>
 
+        {/* Overspending Alert */}
+        {budget && totalExpenses > budget.totalBudget && (
+          <div className="mb-6 p-4 rounded-lg bg-red-50 dark:bg-red-900 dark:bg-opacity-20 border-l-4 border-red-500">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="text-red-500" size={24} />
+              <div>
+                <h4 className={`font-semibold ${theme === 'dark' ? 'text-red-300' : 'text-red-800'}`}>
+                  Budget Exceeded!
+                </h4>
+                <p className={`text-sm ${theme === 'dark' ? 'text-red-200' : 'text-red-700'}`}>
+                  You've spent {formatCurrency(totalExpenses - budget.totalBudget)} more than your budget of {formatCurrency(budget.totalBudget)}.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Near Budget Warning */}
+        {budget && totalExpenses > budget.totalBudget * 0.8 && totalExpenses <= budget.totalBudget && (
+          <div className="mb-6 p-4 rounded-lg bg-yellow-50 dark:bg-yellow-900 dark:bg-opacity-20 border-l-4 border-yellow-500">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="text-yellow-500" size={24} />
+              <div>
+                <h4 className={`font-semibold ${theme === 'dark' ? 'text-yellow-300' : 'text-yellow-800'}`}>
+                  Approaching Budget Limit
+                </h4>
+                <p className={`text-sm ${theme === 'dark' ? 'text-yellow-200' : 'text-yellow-700'}`}>
+                  You've used {((totalExpenses / budget.totalBudget) * 100).toFixed(1)}% of your budget. Only {formatCurrency(budget.totalBudget - totalExpenses)} remaining.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* No Budget Warning */}
+        {!budget && expenses.length > 0 && (
+          <div className="mb-6 p-4 rounded-lg bg-blue-50 dark:bg-blue-900 dark:bg-opacity-20 border-l-4 border-blue-500">
+            <div className="flex items-center gap-3">
+              <TrendingUp className="text-blue-500" size={24} />
+              <div>
+                <h4 className={`font-semibold ${theme === 'dark' ? 'text-blue-300' : 'text-blue-800'}`}>
+                  No Budget Set
+                </h4>
+                <p className={`text-sm ${theme === 'dark' ? 'text-blue-200' : 'text-blue-700'}`}>
+                  Set a budget for this trip to track your spending.{' '}
+                  <button
+                    onClick={() => navigate(`/budget/create/${tripId}`)}
+                    className="underline font-semibold hover:no-underline"
+                  >
+                    Create Budget
+                  </button>
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {/* Total Expenses Card */}
           <div className={`p-6 rounded-xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
             <div className="flex items-center justify-between mb-4">
@@ -101,6 +218,72 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
               {expenses.length} {expenses.length === 1 ? 'expense' : 'expenses'}
             </p>
           </div>
+
+          {/* Budget Comparison Card */}
+          {budget && (
+            <div className={`p-6 rounded-xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+              <div className="flex items-center justify-between mb-4">
+                <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  Budget Status
+                </h3>
+                {totalExpenses > budget.totalBudget ? (
+                  <AlertTriangle className="text-red-500" size={24} />
+                ) : (
+                  <TrendingUp className="text-green-500" size={24} />
+                )}
+              </div>
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    Budget:
+                  </span>
+                  <span className={`text-sm font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    {formatCurrency(budget.totalBudget)}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                    Spent:
+                  </span>
+                  <span className={`text-sm font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    {formatCurrency(totalExpenses)}
+                  </span>
+                </div>
+                <div className="border-t pt-2 mt-2">
+                  <div className="flex justify-between items-center">
+                    <span className={`text-sm font-semibold ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                      {totalExpenses > budget.totalBudget ? 'Over Budget:' : 'Remaining:'}
+                    </span>
+                    <span className={`text-lg font-bold ${
+                      totalExpenses > budget.totalBudget
+                        ? 'text-red-500'
+                        : theme === 'dark' ? 'text-green-400' : 'text-green-600'
+                    }`}>
+                      {formatCurrency(Math.abs(budget.totalBudget - totalExpenses))}
+                    </span>
+                  </div>
+                </div>
+                {/* Progress Bar */}
+                <div className="mt-4">
+                  <div className={`h-2 rounded-full ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`}>
+                    <div
+                      className={`h-2 rounded-full transition-all ${
+                        totalExpenses > budget.totalBudget
+                          ? 'bg-red-500'
+                          : totalExpenses > budget.totalBudget * 0.8
+                          ? 'bg-yellow-500'
+                          : 'bg-green-500'
+                      }`}
+                      style={{ width: `${Math.min((totalExpenses / budget.totalBudget) * 100, 100)}%` }}
+                    />
+                  </div>
+                  <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+                    {((totalExpenses / budget.totalBudget) * 100).toFixed(1)}% of budget used
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Category Breakdown Card */}
           <div className={`p-6 rounded-xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
@@ -129,6 +312,73 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
             </div>
           </div>
         </div>
+
+        {/* Enhanced Category Visualization with Bar Charts */}
+        {viewMode === 'charts' && categoryPercentages.length > 0 && (
+          <div className={`p-6 rounded-xl shadow-lg mb-8 ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+            <h3 className={`text-xl font-semibold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <BarChart3 className="inline-block mr-2 mb-1" size={24} />
+              Spending Breakdown by Category
+            </h3>
+            <div className="space-y-6">
+              {categoryPercentages.sort((a, b) => b.amount - a.amount).map(({ category, amount, percentage, color }) => (
+                <div key={category} className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                      <div className={`w-4 h-4 rounded ${color.bg}`}></div>
+                      <span className={`font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                        {category}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        {percentage.toFixed(1)}%
+                      </span>
+                      <span className={`text-lg font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                        {formatCurrency(amount)}
+                      </span>
+                    </div>
+                  </div>
+                  {/* Bar Chart */}
+                  <div className={`h-8 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'} overflow-hidden`}>
+                    <div
+                      className={`h-full ${color.bg} transition-all duration-700 ease-out flex items-center justify-end pr-3`}
+                      style={{ width: `${percentage}%` }}
+                    >
+                      {percentage > 15 && (
+                        <span className="text-white text-xs font-semibold">{percentage.toFixed(0)}%</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            
+            {/* Visual Summary */}
+            <div className="mt-8 pt-6 border-t">
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div>
+                  <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
+                    {Object.keys(categoryTotals).length}
+                  </p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Categories</p>
+                </div>
+                <div>
+                  <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
+                    {formatCurrency(totalExpenses)}
+                  </p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Total Spent</p>
+                </div>
+                <div>
+                  <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`}>
+                    {formatCurrency(totalExpenses / expenses.length || 0)}
+                  </p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>Avg / Expense</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Expenses List */}
         {loading ? (

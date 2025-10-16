@@ -1,11 +1,11 @@
 import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../types/ExpenseCategory";
 
-const API_BASE_URL = "http://localhost:8080/api/expenses";
+const API_BASE_URL = "http://localhost:8080/api";
 
 // Fetch all expenses for a trip
 export async function getExpenses(tripId: number): Promise<Expense[]> {
-  const response = await fetch(`${API_BASE_URL}/trip/${tripId}`);
+  const response = await fetch(`${API_BASE_URL}/trips/${tripId}/expenses`);
   if (!response.ok) return [];
   const contentType = response.headers.get("content-type");
   if (!contentType || !contentType.includes("application/json")) return [];
@@ -16,7 +16,7 @@ export async function getExpenses(tripId: number): Promise<Expense[]> {
 
 // Add a new expense
 export async function addExpense(tripId: number, expenseData: Omit<Expense, "expenseId" | "createdDate">): Promise<Expense> {
-  const response = await fetch(`${API_BASE_URL}/trip/${tripId}`, {
+  const response = await fetch(`${API_BASE_URL}/trips/${tripId}/expenses`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(expenseData),
@@ -31,7 +31,7 @@ export async function addExpense(tripId: number, expenseData: Omit<Expense, "exp
 
 // Update an expense
 export async function updateExpense(expenseId: number, expenseData: Partial<Expense>): Promise<Expense> {
-  const response = await fetch(`${API_BASE_URL}/${expenseId}`, {
+  const response = await fetch(`${API_BASE_URL}/expenses/${expenseId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(expenseData),
@@ -46,7 +46,7 @@ export async function updateExpense(expenseId: number, expenseData: Partial<Expe
 
 // Delete an expense
 export async function deleteExpense(expenseId: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/${expenseId}`, {
+  const response = await fetch(`${API_BASE_URL}/expenses/${expenseId}`, {
     method: "DELETE",
   });
   if (!response.ok) {

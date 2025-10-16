@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Receipt, DollarSign } from 'lucide-react';
+import { Receipt, DollarSign, AlertTriangle } from 'lucide-react';
 import { useExpense } from '../../hooks/useExpense';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
+import { useBudget } from '../../hooks/useBudget';
 import { Expense } from '../../types/expense';
 
 interface CreateExpenseProps {
@@ -13,8 +14,9 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
   const { id } = useParams();
   const tripId = Number(id);
   const navigate = useNavigate();
-  const { addExpense } = useExpense(tripId);
+  const { addExpense, expenses, fetchExpenses } = useExpense(tripId);
   const { categories, fetchActiveCategories } = useExpenseCategory();
+  const { budget, fetchBudget } = useBudget();
 
   const [form, setForm] = useState<Omit<Expense, 'expenseId' | 'createdDate'>>({
     tripId,
@@ -27,10 +29,18 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
   });
 
   const [submitLoading, setSubmitLoading] = useState(false);
+  const [totalExpenses, setTotalExpenses] = useState(0);
 
   useEffect(() => {
     fetchActiveCategories();
-  }, [fetchActiveCategories]);
+    fetchExpenses();
+    fetchBudget(tripId);
+  }, [fetchActiveCategories, fetchExpenses, fetchBudget, tripId]);
+
+  useEffect(() => {
+    const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+    setTotalExpenses(total);
+  }, [expenses]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -64,6 +74,16 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
     }
   };
 
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(amount);
+  };
+
+  const newTotal = totalExpenses + form.amount;
+  const willExceedBudget = budget && newTotal > budget.totalBudget;
+
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
       <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
@@ -76,6 +96,68 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
             Track your spending for this trip
           </p>
         </div>
+
+        {/* Budget Info Banner */}
+        {budget && (
+          <div className={`mb-6 p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-100'}`}>
+            <div className="flex justify-between items-center mb-2">
+              <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                Budget Overview
+              </span>
+            </div>
+            <div className="space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>Total Budget:</span>
+                <span className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  {formatCurrency(budget.totalBudget)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>Already Spent:</span>
+                <span className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  {formatCurrency(totalExpenses)}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>Remaining:</span>
+                <span className={`font-semibold ${
+                  budget.totalBudget - totalExpenses < 0 ? 'text-red-500' : theme === 'dark' ? 'text-green-400' : 'text-green-600'
+                }`}>
+                  {formatCurrency(budget.totalBudget - totalExpenses)}
+                </span>
+              </div>
+              {form.amount > 0 && (
+                <div className="flex justify-between pt-2 border-t mt-2">
+                  <span className={`font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                    After this expense:
+                  </span>
+                  <span className={`font-bold ${
+                    willExceedBudget ? 'text-red-500' : theme === 'dark' ? 'text-white' : 'text-gray-900'
+                  }`}>
+                    {formatCurrency(budget.totalBudget - newTotal)}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Warning if will exceed budget */}
+        {willExceedBudget && form.amount > 0 && (
+          <div className="mb-6 p-4 rounded-lg bg-red-50 dark:bg-red-900 dark:bg-opacity-20 border-l-4 border-red-500">
+            <div className="flex items-center gap-3">
+              <AlertTriangle className="text-red-500" size={20} />
+              <div>
+                <h4 className={`font-semibold text-sm ${theme === 'dark' ? 'text-red-300' : 'text-red-800'}`}>
+                  Warning: This will exceed your budget!
+                </h4>
+                <p className={`text-xs ${theme === 'dark' ? 'text-red-200' : 'text-red-700'}`}>
+                  You'll be {formatCurrency(newTotal - budget.totalBudget)} over budget.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Description */}
