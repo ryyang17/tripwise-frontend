@@ -1,6 +1,6 @@
 import React from "react";
 import { MapPin, Calendar, Plane, Car, Bus, Train } from "lucide-react";
-import { Trip } from "../../types";
+import { Trip, isTripActive } from "../../types";
 import { useNavigate } from 'react-router-dom';
 
 interface TripsListProps {
@@ -64,11 +64,11 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
                 <div className="flex justify-between items-start mb-4">
                   <h3 className="text-xl font-bold">{trip.tripName}</h3>
                   <div className={`px-3 py-1 rounded-full text-sm ${
-                    trip.isActive
+                    isTripActive(trip.endDate)
                       ? "bg-green-100 text-green-800"
                       : "bg-gray-100 text-gray-800"
                   }`}>
-                    {trip.isActive ? "Active" : "Inactive"}
+                    {isTripActive(trip.endDate) ? "Active" : "Inactive"}
                   </div>
                 </div>
 

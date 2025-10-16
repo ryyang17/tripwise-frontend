@@ -1,5 +1,23 @@
 export type View = 'dashboard' | 'create' | 'edit' | 'list' | 'profile'| 'budgetManager'| 'trips' | 'itinerary';
 
+export type Transportation = 'plane' | 'car' | 'bus' | 'train';
+
+// Helper function to safely convert string to Transportation type
+export const toTransportation = (value: string | Transportation): Transportation => {
+  const validTransportations: Transportation[] = ['plane', 'car', 'bus', 'train'];
+  const normalized = value.toLowerCase() as Transportation;
+  return validTransportations.includes(normalized) ? normalized : 'plane';
+};
+
+// Helper function to check if a trip is active based on endDate
+export const isTripActive = (endDate: string): boolean => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0); // Reset to start of day for accurate comparison
+  const tripEndDate = new Date(endDate);
+  tripEndDate.setHours(0, 0, 0, 0);
+  return tripEndDate >= today;
+};
+
 export interface Trip {
   tripId: number;
   userId: number;
@@ -8,9 +26,9 @@ export interface Trip {
   endDate: string;    // Will be converted to/from LocalDate
   destination: string;
   description: string;
-  transportation: string;
+  transportation: string;  // Backend sends string, we convert it to Transportation
   createdDate: string; // Will be converted to/from LocalDateTime
-  isActive: boolean;
+  isActive: boolean;  // READ ONLY - Berekend door backend op basis van endDate
 }
 
 export interface CreateTripDto {
@@ -20,10 +38,11 @@ export interface CreateTripDto {
   endDate: string;
   destination: string;
   description: string;
-  transportation: string;
+  transportation: Transportation;
+  // isActive NIET meesturen - wordt automatisch berekend door backend
 }
 
 export interface UpdateTripDto extends CreateTripDto {
   tripId: number;
-  isActive: boolean;
+  // isActive NIET meesturen - wordt automatisch berekend door backend
 }

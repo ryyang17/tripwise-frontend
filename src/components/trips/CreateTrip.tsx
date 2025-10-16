@@ -2,15 +2,13 @@ import React, { useState } from 'react';
 import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
 import { useTrips } from "../../hooks/useTrip";
 import { useNavigate } from 'react-router-dom';
-import { Trip } from "../../types";
+import { Trip, Transportation } from "../../types";
 
 interface CreateTripProps {
   theme: 'dark' | 'light';
   trips: Trip[];
   setTrips: React.Dispatch<React.SetStateAction<Trip[]>>;
 }
-
-type Transportation = "plane" | "car" | "bus" | "train";
 
 const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
   const navigate = useNavigate();
@@ -46,16 +44,13 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
   const handleCreateTrip = async () => {
     if (!newTrip.tripName || !newTrip.destination || !newTrip.startDate || !newTrip.endDate) return;
     const tripToAdd = {
-      userId: 1,
-      tripId: 0,
       tripName: newTrip.tripName,
       destination: newTrip.destination,
       startDate: newTrip.startDate,
       endDate: newTrip.endDate,
       transportation: newTrip.transportation,
-      description: newTrip.description,
-      createdDate: new Date().toISOString(),
-      isActive: true
+      description: newTrip.description
+      // isActive wordt automatisch berekend door backend op basis van endDate
     };
     await addTrip(tripToAdd);
     setNewTrip({

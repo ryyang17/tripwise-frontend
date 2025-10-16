@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { getTrips, createTrip, updateTrip, deleteTrip } from "../services/apiTrips";
 
 // Gebruik de Trip interface uit het gedeelde types bestand
-import type { Trip } from "../types/index";
+import type { Trip, UpdateTripDto, CreateTripDto } from "../types/index";
 
 export function useTrips(userId: number) {
   const [trips, setTrips] = useState<Trip[]>([]);
@@ -24,9 +24,18 @@ export function useTrips(userId: number) {
   };
 
   // Voeg een nieuwe trip toe
-  const addTrip = async (tripData: Omit<Trip, "id">) => {
+  const addTrip = async (tripData: Omit<CreateTripDto, "userId">) => {
     try {
-      const newTrip = await createTrip({ ...tripData, userId });
+      const createData: CreateTripDto = {
+        userId,
+        tripName: tripData.tripName,
+        startDate: tripData.startDate,
+        endDate: tripData.endDate,
+        destination: tripData.destination,
+        description: tripData.description,
+        transportation: tripData.transportation
+      };
+      const newTrip = await createTrip(createData);
       setTrips((prev: Trip[]) => [...prev, newTrip]);
       return newTrip;
     } catch (err: any) {
@@ -36,7 +45,7 @@ export function useTrips(userId: number) {
   };
 
   // Update een bestaande trip
-  const editTrip = async (tripId: number, tripData: Omit<Trip, "TripId">) => {
+  const editTrip = async (tripId: number, tripData: UpdateTripDto) => {
     try {
       const updated: Trip = await updateTrip(tripId, tripData);
       setTrips((prev: Trip[]) =>

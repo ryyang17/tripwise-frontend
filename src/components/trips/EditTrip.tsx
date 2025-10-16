@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
 import { useTrips } from '../../hooks/useTrip';
-import { View, Trip, UpdateTripDto } from "../../types";
+import { View, Trip, UpdateTripDto, Transportation, toTransportation } from "../../types";
 import { useNavigate } from 'react-router-dom';
 
 interface EditTripProps {
@@ -24,12 +24,12 @@ const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
     endDate: trip.endDate,
     destination: trip.destination,
     description: trip.description || '',
-    transportation: trip.transportation as "plane" | "car" | "bus" | "train",
-    isActive: trip.isActive
+    transportation: toTransportation(trip.transportation)
+    // isActive wordt automatisch berekend door backend
   });
   const [showConfirmation, setShowConfirmation] = useState(false);
 
-  const transportationOptions = [
+  const transportationOptions: Array<{ value: Transportation; label: string; icon: any }> = [
     { value: 'plane', label: 'Plane', icon: Plane },
     { value: 'car', label: 'Car', icon: Car },
     { value: 'bus', label: 'Bus', icon: Bus },
@@ -45,23 +45,15 @@ const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
       endDate: trip.endDate,
       destination: trip.destination,
       description: trip.description || '',
-      transportation: trip.transportation,
-      isActive: trip.isActive
+      transportation: toTransportation(trip.transportation)
+      // isActive wordt automatisch berekend door backend
     });
   }, [trip]);
 
   const handleUpdateTrip = async () => {
     if (!editedTrip.tripName || !editedTrip.destination || !editedTrip.startDate || !editedTrip.endDate) return;
 
-    // Add missing fields to match Omit<Trip, "id">
-    const editedTripWithRequiredFields = {
-      ...editedTrip,
-      createdDate: trip.createdDate,
-      active: trip.isActive,
-      transportation: editedTrip.transportation as "plane" | "car" | "bus" | "train"
-    };
-
-    await editTrip(trip.tripId, editedTripWithRequiredFields);
+    await editTrip(trip.tripId, editedTrip);
     navigate('/');
   };
 
@@ -70,7 +62,7 @@ const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
   const confirmDelete = async () => {
     await removeTrip(trip.tripId);
     setShowConfirmation(false);
-    navigate('/');
+    navigate('trips');
   };
 
   return (
