@@ -1,0 +1,233 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Receipt, DollarSign } from 'lucide-react';
+import { useExpense } from '../../hooks/useExpense';
+import { useExpenseCategory } from '../../hooks/useExpenseCategory';
+import { Expense } from '../../types/expense';
+
+interface EditExpenseProps {
+  theme: 'dark' | 'light';
+}
+
+const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
+  const { id, expenseId } = useParams();
+  const tripId = Number(id);
+  const expenseIdNum = Number(expenseId);
+  const navigate = useNavigate();
+  const { expenses, fetchExpenses, updateExpense } = useExpense(tripId);
+  const { categories, fetchActiveCategories } = useExpenseCategory();
+
+  const [form, setForm] = useState<Partial<Expense>>({
+    description: '',
+    amount: 0,
+    category: { categoryId: 0, categoryName: '', isActive: true, createdDate: '' },
+    expenseDate: '',
+    receiptUrl: '',
+    isValidated: false
+  });
+
+  const [submitLoading, setSubmitLoading] = useState(false);
+
+  useEffect(() => {
+    fetchExpenses();
+    fetchActiveCategories();
+  }, [fetchExpenses, fetchActiveCategories]);
+
+  useEffect(() => {
+    const expense = expenses.find(exp => exp.expenseId === expenseIdNum);
+    if (expense) {
+      setForm({
+        description: expense.description,
+        amount: expense.amount,
+        category: expense.category,
+        expenseDate: expense.expenseDate,
+        receiptUrl: expense.receiptUrl,
+        isValidated: expense.isValidated
+      });
+    }
+  }, [expenses, expenseIdNum]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    if (name === 'categoryId') {
+      const selectedCategory = categories.find(cat => cat.categoryId === Number(value));
+      if (selectedCategory) {
+        setForm({ ...form, category: selectedCategory });
+      }
+    } else {
+      setForm({
+        ...form,
+        [name]: name === 'amount' ? Number(value) : value
+      });
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.category?.categoryId) {
+      alert('Please select a category');
+      return;
+    }
+    setSubmitLoading(true);
+    try {
+      await updateExpense(expenseIdNum, form);
+      navigate(`/expenses/${tripId}`);
+    } catch (error) {
+      console.error('Failed to update expense:', error);
+    } finally {
+      setSubmitLoading(false);
+    }
+  };
+
+  return (
+    <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
+      <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+        <div className="mb-8">
+          <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <Receipt className="inline-block mr-2 mb-1" size={32} />
+            Edit Expense
+          </h2>
+          <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+            Update expense details
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Description */}
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              Description *
+            </label>
+            <input
+              type="text"
+              name="description"
+              value={form.description}
+              onChange={handleChange}
+              placeholder="e.g., Hotel accommodation"
+              className={`w-full px-4 py-3 rounded-lg border ${
+                theme === 'dark'
+                  ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
+                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+              } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              required
+            />
+          </div>
+
+          {/* Amount */}
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              <DollarSign className="inline-block mr-1 mb-1" size={16} />
+              Amount *
+            </label>
+            <input
+              type="number"
+              name="amount"
+              value={form.amount}
+              onChange={handleChange}
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              className={`w-full px-4 py-3 rounded-lg border ${
+                theme === 'dark'
+                  ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
+                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+              } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              required
+            />
+          </div>
+
+          {/* Category */}
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              Category *
+            </label>
+            <select
+              name="categoryId"
+              value={form.category?.categoryId || 0}
+              onChange={handleChange}
+              className={`w-full px-4 py-3 rounded-lg border ${
+                theme === 'dark'
+                  ? 'bg-slate-700 border-slate-600 text-white'
+                  : 'bg-white border-gray-300 text-gray-900'
+              } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              required
+            >
+              <option value="">Select a category</option>
+              {categories.map(cat => (
+                <option key={cat.categoryId} value={cat.categoryId}>
+                  {cat.categoryName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Expense Date */}
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              Date *
+            </label>
+            <input
+              type="date"
+              name="expenseDate"
+              value={form.expenseDate}
+              onChange={handleChange}
+              className={`w-full px-4 py-3 rounded-lg border ${
+                theme === 'dark'
+                  ? 'bg-slate-700 border-slate-600 text-white'
+                  : 'bg-white border-gray-300 text-gray-900'
+              } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              required
+            />
+          </div>
+
+          {/* Receipt URL (optional) */}
+          <div>
+            <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              Receipt URL (optional)
+            </label>
+            <input
+              type="url"
+              name="receiptUrl"
+              value={form.receiptUrl}
+              onChange={handleChange}
+              placeholder="https://..."
+              className={`w-full px-4 py-3 rounded-lg border ${
+                theme === 'dark'
+                  ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
+                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
+              } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+            />
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex gap-4 pt-6">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className={`flex-1 px-6 py-3 rounded-lg border ${
+                theme === 'dark'
+                  ? 'border-slate-600 text-gray-300 hover:bg-slate-700'
+                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+              } font-medium transition-colors`}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitLoading}
+              className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors ${
+                theme === 'dark'
+                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                  : 'bg-blue-500 hover:bg-blue-600 text-white'
+              } disabled:opacity-50 disabled:cursor-not-allowed`}
+            >
+              {submitLoading ? 'Updating...' : 'Update Expense'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default EditExpense;
