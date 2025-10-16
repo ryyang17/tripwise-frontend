@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+
+import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useBudget } from "../../hooks/useBudget";
 
@@ -10,101 +11,121 @@ const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
   const { tripId: routeTripId } = useParams();
   const tripId = Number(routeTripId);
   const navigate = useNavigate();
-    const { budget, addBudget, updateBudget, fetchBudget } = useBudget();
-    const [totalBudget, setTotalBudget] = useState<number>(0);
-    const [currency, setCurrency] = useState<string>("USD");
+  const { budget, addBudget, updateBudget, fetchBudget } = useBudget();
+  const [form, setForm] = useState<{ totalBudget?: number; currency?: string }>({
+    totalBudget: 0,
+    currency: 'USD',
+  });
+ 
+  const [submitLoading, setSubmitLoading] = useState(false);
 
-    React.useEffect(() => {
-      fetchBudget(tripId);
-    }, [tripId, fetchBudget]);
+  useEffect(() => {
+    fetchBudget(tripId);
+  }, [tripId, fetchBudget]);
 
-    React.useEffect(() => {
-      if (budget && !Array.isArray(budget) && budget.tripId === tripId) {
-        setTotalBudget(budget.totalBudget || 0);
-        setCurrency(budget.currency || "USD");
-      } else {
-        setTotalBudget(0);
-        setCurrency("USD");
+  useEffect(() => {
+    if (budget) {
+      const budgetTripId = budget.trip?.tripId || budget.tripId;
+      if (budgetTripId === tripId) {
+        setForm({
+          totalBudget: budget.totalBudget,
+          currency: budget.currency || 'USD',
+        });
       }
-    }, [budget, tripId]);
+    }
+  }, [budget, tripId]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setForm({
+      ...form,
+      [name]: name === 'totalBudget' ? Number(value) : value,
+    });
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (budget && !Array.isArray(budget)) {
-      await updateBudget(budget.budgetId, { totalBudget, currency });
+    setSubmitLoading(true);
+    const budgetTripId = budget?.trip?.tripId || budget?.tripId;
+    if (budget && budgetTripId === tripId) {
+      await updateBudget(tripId, {
+        totalBudget: form.totalBudget ?? 0,
+        currency: form.currency ?? 'USD',
+      });
     } else {
-      await addBudget(tripId, { totalBudget, currency });
+      await addBudget(tripId, {
+        totalBudget: form.totalBudget ?? 0,
+        currency: form.currency ?? 'USD',
+      });
     }
     await fetchBudget(tripId);
+    setSubmitLoading(false);
+    navigate('/');
   };
 
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
-      <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
-        <div className="mb-8">
-          <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Budget Setup</h2>
-          <p className={`mb-8 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>Stel hier het budget in voor je trip.</p>
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Trip ID</label>
-              <input
-                type="text"
-                value={tripId}
-                disabled
-                className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
-                required
-              />
-            </div>
-            <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Totaal Budget</label>
-              <input
-                type="number"
-                value={totalBudget}
-                onChange={e => setTotalBudget(Number(e.target.value))}
-                placeholder="Voer het totale budget in"
-                className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
-                required
-              />
-            </div>
-            <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Valuta</label>
-              <select
-                value={currency}
-                onChange={e => setCurrency(e.target.value)}
-                className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus-border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
-              >
-                <option value="USD">USD</option>
-                <option value="EUR">EUR</option>
-                <option value="GBP">GBP</option>
-              </select>
-            </div>
-            <div className="flex gap-4 mt-6">
-              <button
-                type="button"
-                onClick={() => navigate("/budget")}
-                className={`flex-1 px-6 py-3 border rounded-lg transition-colors ${theme === 'dark' ? 'border-slate-600 text-white bg-slate-700 hover:bg-slate-600' : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'}`}
-              >
-                Back to Overview
-              </button>
-              <button
-                type="submit"
-                className={`flex-1 px-6 py-3 rounded-lg transition-colors ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
-              >
-                {budget ? "Update" : "Create"} Budget
-              </button>
-            </div>
-          </form>
-          {budget && !Array.isArray(budget) && (
-            <div className={`mt-8 p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700 text-white' : 'bg-gray-100 text-gray-900'}`}>
-              <h3 className="font-bold mb-2">Huidig Budget</h3>
-              <div><span className="font-semibold">Totaal:</span> {budget.totalBudget} {budget.currency}</div>
-              <div><span className="font-semibold">Aangemaakt op:</span> {budget.createdDate ? new Date(budget.createdDate).toLocaleDateString() : '-'}</div>
-            </div>
-          )}
-        </div>
+      <div className={`max-w-md mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+        <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Budget Setup</h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className={`block mb-1 font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Total Budget</label>
+            <input
+              type="number"
+              name="totalBudget"
+              value={form.totalBudget}
+              onChange={handleChange}
+              className={`w-full border rounded px-3 py-2 ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+              required
+              min={0}
+            />
+          </div>
+          <div>
+            <label className={`block mb-1 font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>Currency</label>
+            <select
+              name="currency"
+              value={form.currency}
+              onChange={handleChange}
+              className={`w-full border rounded px-3 py-2 ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+            >
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </div>
+          <div className="flex gap-4 mt-6">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className={`px-6 py-3 border rounded-lg transition-colors ${theme === 'dark' ? 'border-slate-600 text-white hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={`px-6 py-3 rounded-lg transition-colors ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+            >
+              {budget ? "Update" : "Create"} Budget
+            </button>
+          </div>
+        </form>
+  {submitLoading && <div className="mt-4 text-center text-gray-500">Saving...</div>}
+        {budget && (budget.trip?.tripId === tripId || budget.tripId === tripId) && (
+          <div className={`mt-8 p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700 text-white' : 'bg-gray-100 text-gray-900'}`}>
+            <h3 className="font-bold mb-2">Current Budget</h3>
+            <div><span className="font-semibold">Total:</span> {budget.totalBudget} {budget.currency}</div>
+            <div><span className="font-semibold">Created:</span> {budget.createdDate ? new Date(budget.createdDate).toLocaleDateString() : '-'}</div>
+            <button
+              className={`mt-4 px-6 py-3 rounded-lg transition-colors ${theme === 'dark' ? 'bg-green-600 text-white hover:bg-green-700' : 'bg-green-500 text-white hover:bg-green-600'}`}
+              onClick={() => navigate(`/trips/${tripId}/budget/${budget.budgetId}/edit`)}
+            >
+              Edit Budget
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
-}
+};
 
 export default CreateBudget;

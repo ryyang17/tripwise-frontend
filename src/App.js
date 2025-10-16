@@ -12,6 +12,7 @@ import Itinerary from './components/trips/Itinerary';
 import CreateBudget from './components/budget/CreateBudget';
 import EditBudget from './components/budget/EditBudget';
 import { useTrips } from './hooks/useTrip';
+import { getBudget } from './services/apiBudget';
 
 function AppContent() {
   const { trips, setTrips } = useTrips(1);
@@ -21,7 +22,25 @@ function AppContent() {
     name: 'John Doe',
     bio: 'Adventure seeker and travel enthusiast.'
   });
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
+  const { toggleTheme } = useTheme();
+  // Fetch budgets for all trips
+  React.useEffect(() => {
+    const fetchBudgets = async () => {
+      if (trips && trips.length > 0) {
+        try {
+          const budgetPromises = trips.map(trip => getBudget(trip.tripId));
+          const budgetResults = await Promise.all(budgetPromises);
+          const validBudgets = budgetResults.filter(budget => budget !== null);
+          setBudgets(validBudgets);
+        } catch (error) {
+          console.error('Error fetching budgets:', error);
+          setBudgets([]);
+        }
+      }
+    };
+    fetchBudgets();
+  }, [trips]);
 
   const appProps = {
     trips,
@@ -38,7 +57,7 @@ function AppContent() {
     <Router>
       <div className={`App min-h-screen ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-white text-black'}`}> 
         <Routes>
-          <Route path="/" element={<Dashboard {...appProps} />} />
+          <Route path="/" element={<Dashboard {...appProps} toggleTheme={toggleTheme} />} />
           <Route path="/profile" element={<Profile {...appProps} />} />
           <Route path="/trips" element={<TripsList {...appProps} budgets={budgets} setBudgets={setBudgets} />} />
           <Route path="/trips/create" element={<CreateTrip {...appProps} />} />

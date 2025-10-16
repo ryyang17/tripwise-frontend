@@ -1,5 +1,5 @@
 import React from 'react';
-import BudgetManager from '../budget/BudgetManager';
+//import BudgetManager from '../budget/BudgetManager';
 import HealthCheck from "../common/APICheck";
 import { useNavigate, Link } from 'react-router-dom';
 
@@ -8,9 +8,10 @@ interface DashboardProps {
   trips: Array<any>;
   budgets: any;
   setBudgets: (budgets: any) => void;
+  toggleTheme: () => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, setBudgets }) => {
+const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, setBudgets, toggleTheme }) => {
   const bgClass = theme === 'dark'
     ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white'
     : 'bg-gradient-to-br from-white via-gray-100 to-white text-black';
@@ -36,6 +37,9 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, setBudgets
             <Link to="/trips/create" className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Plan a Trip</Link>
             <Link to="/trips" className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Itineraries</Link>
             <Link to="/budget" className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Budget Overview</Link>
+            <button onClick={toggleTheme} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+              {theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}
+            </button>
           </div>
         </div>
       </div>
@@ -69,16 +73,39 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, setBudgets
             </div>
           </div>
           {/* Budget Overview */}
+            
           <div>
-            {trips[0] && (
-              <BudgetManager
-                trips={[trips[0]]}
-                theme={theme}
-                budgets={budgets}
-                currentView="overview"
-                setCurrentView={() => {}}
-              />
-            )}
+            <h2 className={`text-2xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              Budget Overview
+            </h2>
+            <div className="space-y-4">
+              {trips.map((trip) => {
+                const budget = budgets?.find((b: any) => 
+                  (b.trip?.tripId === trip.tripId) || (b.tripId === trip.tripId)
+                );
+                return (
+                  <div key={trip.tripId} className={`p-4 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4 ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
+                    <div>
+                      <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{trip.tripName}</h3>
+                      <div className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                        Budget: {budget ? `${budget.totalBudget} ${budget.currency}` : 'No budget'}
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        className={`px-4 py-2 rounded-lg ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+                        onClick={() => budget
+                          ? navigate(`/budget/edit/${trip.tripId}/${budget.budgetId}`)
+                          : navigate(`/budget/create/${trip.tripId}`)
+                        }
+                      >
+                        {budget ? 'Edit Budget' : 'Create Budget'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
