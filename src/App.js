@@ -17,6 +17,7 @@ import EditExpense from './components/expenses/EditExpense';
 import CategoryManager from './components/expenses/CategoryManager';
 import CreateCategory from './components/expenses/CreateCategory';
 import EditCategory from './components/expenses/EditCategory';
+import BudgetOverview from './components/budget/BudgetOverview';
 import { useTrips } from './hooks/useTrip';
 import { getBudget } from './services/apiBudget';
 
@@ -76,6 +77,7 @@ function AppContent() {
           <Route path="/itinerary/:id/edit/:activityId" element={<EditActivity theme={theme} />} />
           <Route path="/budget/create/:tripId" element={<CreateBudget theme={theme} />} />
           <Route path="/budget/edit/:tripId/:budgetId" element={<EditBudget theme={theme} />} />
+          <Route path="/budget/overview" element={<BudgetOverview {...appProps} />} />
           <Route path="/expenses/:id" element={<ExpenseList theme={theme} />} />
           <Route path="/expenses/:id/create" element={<CreateExpense theme={theme} />} />
           <Route path="/expenses/:id/edit/:expenseId" element={<EditExpense theme={theme} />} />
