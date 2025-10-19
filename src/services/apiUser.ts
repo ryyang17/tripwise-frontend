@@ -68,6 +68,7 @@ export const updateUser = async (userId: number, userData: UpdateUserRequest): P
   try {
     // Ensure all required fields are included in the request
     const completeUserData: UpdateUserRequest = {
+      username: userData.username || userData.email.split('@')[0], // Generate username from email if not provided
       name: userData.name,
       email: userData.email,
       bio: userData.bio || '',

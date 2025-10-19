@@ -4,6 +4,8 @@ import { Receipt, DollarSign } from 'lucide-react';
 import { useExpense } from '../../hooks/useExpense';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
 import { Expense } from '../../types/expense';
+import { useCurrency } from '../../hooks/useCurrency';
+import CurrencySelector from '../common/CurrencySelector';
 
 interface EditExpenseProps {
   theme: 'dark' | 'light';
@@ -17,14 +19,19 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
   const { expenses, fetchExpenses, updateExpense } = useExpense(tripId);
   const { categories, fetchActiveCategories } = useExpenseCategory();
 
+  const { preferredCurrency, formatCurrency: formatCurrencyAmount, convertAmount } = useCurrency();
   const [form, setForm] = useState<Partial<Expense>>({
     description: '',
     amount: 0,
+    originalAmount: 0,
+    currency: preferredCurrency || 'EUR',
     category: { categoryId: 0, categoryName: '', isActive: true, createdDate: '' },
     expenseDate: '',
     receiptUrl: '',
     isValidated: false
   });
+  const [convertedAmount, setConvertedAmount] = useState<number | null>(null);
+  const [isConverting, setIsConverting] = useState(false);
 
   const [submitLoading, setSubmitLoading] = useState(false);
 
@@ -39,13 +46,15 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
       setForm({
         description: expense.description,
         amount: expense.amount,
+        originalAmount: expense.originalAmount ?? expense.amount,
+        currency: expense.currency ?? preferredCurrency ?? 'EUR',
         category: expense.category,
         expenseDate: expense.expenseDate,
         receiptUrl: expense.receiptUrl,
         isValidated: expense.isValidated
       });
     }
-  }, [expenses, expenseIdNum]);
+  }, [expenses, expenseIdNum, preferredCurrency]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -54,11 +63,57 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
       if (selectedCategory) {
         setForm({ ...form, category: selectedCategory });
       }
+    } else if (name === 'originalAmount') {
+      const originalAmount = Number(value);
+      setForm({
+        ...form,
+        originalAmount,
+        amount: originalAmount // wordt geupdate bij conversie
+      });
+      const currency = form.currency ?? preferredCurrency ?? 'EUR';
+      if (currency !== preferredCurrency && originalAmount > 0) {
+        handleCurrencyConversion(originalAmount, currency);
+      } else {
+        setConvertedAmount(null);
+      }
     } else {
       setForm({
         ...form,
         [name]: name === 'amount' ? Number(value) : value
       });
+    }
+  };
+
+  // Handle currency conversion
+  const handleCurrencyConversion = async (amount: number, fromCurrency: string) => {
+    if (fromCurrency === preferredCurrency || amount <= 0) {
+      setConvertedAmount(null);
+      setForm(prev => ({ ...prev, amount: prev.originalAmount }));
+      return;
+    }
+    setIsConverting(true);
+    try {
+      const converted = await convertAmount(amount, fromCurrency, preferredCurrency);
+      if (converted !== null) {
+        setConvertedAmount(converted);
+        setForm(prev => ({ ...prev, amount: converted }));
+      }
+    } catch (error) {
+      console.error('Currency conversion failed:', error);
+    } finally {
+      setIsConverting(false);
+    }
+  };
+
+  // Handle currency selector change
+  const handleCurrencyChange = (currencyCode: string) => {
+    setForm(prev => ({ ...prev, currency: currencyCode }));
+    const originalAmount = form.originalAmount ?? 0;
+    if (originalAmount > 0 && currencyCode !== preferredCurrency) {
+      handleCurrencyConversion(originalAmount, currencyCode);
+    } else {
+      setConvertedAmount(null);
+      setForm(prev => ({ ...prev, amount: originalAmount }));
     }
   };
 
@@ -113,16 +168,26 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
             />
           </div>
 
+          {/* Currency Selection */}
+          <div>
+            <CurrencySelector
+              value={form.currency ?? 'EUR'}
+              onChange={handleCurrencyChange}
+              theme={theme}
+              label="Expense Currency"
+            />
+          </div>
+
           {/* Amount */}
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
               <DollarSign className="inline-block mr-1 mb-1" size={16} />
-              Amount *
+              Amount in {form.currency} *
             </label>
             <input
               type="number"
-              name="amount"
-              value={form.amount}
+              name="originalAmount"
+              value={form.originalAmount}
               onChange={handleChange}
               step="0.01"
               min="0"
@@ -134,6 +199,34 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
               } focus:outline-none focus:ring-2 focus:ring-blue-500`}
               required
             />
+            {/* Currency Conversion Display */}
+            {(form.currency ?? 'EUR') !== preferredCurrency && (form.originalAmount ?? 0) > 0 && (
+              <div className={`mt-2 p-3 rounded-lg ${
+                theme === 'dark' ? 'bg-slate-700 border border-slate-600' : 'bg-gray-50 border border-gray-200'
+              }`}>
+                <div className="flex items-center justify-between">
+                  <span className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                    Converted to {preferredCurrency}:
+                  </span>
+                  {isConverting ? (
+                    <span className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                      Converting...
+                    </span>
+                  ) : convertedAmount !== null ? (
+                    <span className={`text-sm font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {formatCurrencyAmount(convertedAmount, preferredCurrency)}
+                    </span>
+                  ) : (
+                    <span className={`text-sm text-red-500`}>
+                      Conversion failed
+                    </span>
+                  )}
+                </div>
+                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                  This converted amount will be used for budget calculations
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Category */}

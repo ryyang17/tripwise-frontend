@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Receipt, Plus, Edit2, Trash2, DollarSign, Calendar, Tag, ExternalLink, PieChart, AlertTriangle, TrendingUp, BarChart3 } from 'lucide-react';
+import { Receipt, Plus, Edit2, Trash2, DollarSign, Calendar, Tag, ExternalLink, PieChart, AlertTriangle, TrendingUp, BarChart3, ArrowRightLeft } from 'lucide-react';
 import { useExpense } from '../../hooks/useExpense';
 import { useBudget } from '../../hooks/useBudget';
+import { useCurrency } from '../../hooks/useCurrency';
 
 interface ExpenseListProps {
   theme: 'dark' | 'light';
@@ -14,6 +15,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
   const navigate = useNavigate();
   const { expenses, fetchExpenses, deleteExpense, loading } = useExpense(tripId);
   const { budget, fetchBudget } = useBudget();
+  const { preferredCurrency, formatCurrency: formatCurrencyAmount, getCurrencySymbol } = useCurrency();
   const [categoryTotals, setCategoryTotals] = useState<{ [key: string]: number }>({});
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [viewMode, setViewMode] = useState<'list' | 'charts'>('list');
@@ -54,11 +56,9 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
     });
   };
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount);
+  const formatCurrency = (amount: number, currencyCode?: string) => {
+    const currency = currencyCode || preferredCurrency;
+    return formatCurrencyAmount(amount, currency);
   };
 
   // Get category colors
@@ -446,8 +446,21 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                   <div className="flex items-center gap-4">
                     <div className="text-right">
                       <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
-                        {formatCurrency(expense.amount)}
+                        {formatCurrency(expense.amount, preferredCurrency)}
                       </p>
+                      {expense.currency && expense.currency !== preferredCurrency && expense.originalAmount && (
+                        <div className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                          <div className="flex items-center gap-1">
+                            <ArrowRightLeft size={12} />
+                            <span>
+                              {formatCurrency(expense.originalAmount, expense.currency)}
+                            </span>
+                          </div>
+                          <p className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+                            Original in {expense.currency}
+                          </p>
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex gap-2">

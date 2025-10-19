@@ -83,6 +83,7 @@ export const useUser = (userId?: number) => {
     try {
       // Ensure all fields are included
       const completeUserData: UpdateUserRequest = {
+        username: userData.username || userData.email.split('@')[0], // Generate username from email if not provided
         name: userData.name,
         email: userData.email,
         bio: userData.bio || '',

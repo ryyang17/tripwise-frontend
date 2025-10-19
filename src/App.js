@@ -21,13 +21,11 @@ import { useTrips } from './hooks/useTrip';
 import { getBudget } from './services/apiBudget';
 
 function AppContent() {
-  const { trips, setTrips } = useTrips(1);
+  // TODO: Replace with real userId from authentication/session
+  const userId = 1;
+  const { trips, setTrips } = useTrips(userId);
   const [budgets, setBudgets] = React.useState([]);
   const [selectedTrip, setSelectedTrip] = React.useState(null);
-  const [user] = React.useState({
-    name: 'John Doe',
-    bio: 'Adventure seeker and travel enthusiast.'
-  });
   const { theme } = useTheme();
   const { toggleTheme } = useTheme();
   // Fetch budgets for all trips
@@ -53,10 +51,10 @@ function AppContent() {
     setTrips,
     budgets,
     setBudgets,
-    user,
     theme,
     selectedTrip,
-    setSelectedTrip
+    setSelectedTrip,
+    userId // Pass userId to all components
   };
 
   return (
@@ -64,7 +62,7 @@ function AppContent() {
       <div className={`App min-h-screen ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-white text-black'}`}> 
         <Routes>
           <Route path="/" element={<Dashboard {...appProps} toggleTheme={toggleTheme} />} />
-          <Route path="/profile" element={<Profile {...appProps} />} />
+          <Route path="/profile" element={<Profile userId={userId} {...appProps} />} />
           <Route path="/trips" element={<TripsList {...appProps} budgets={budgets} setBudgets={setBudgets} />} />
           <Route path="/trips/create" element={<CreateTrip {...appProps} />} />
           <Route path="/trips/edit/:id" element={<EditTrip {...appProps} trip={selectedTrip} />} />

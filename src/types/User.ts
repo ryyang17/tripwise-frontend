@@ -1,5 +1,6 @@
 export interface User {
   userId?: number;
+  username: string; // Backend requires this field
   name: string;
   email: string;
   bio: string;

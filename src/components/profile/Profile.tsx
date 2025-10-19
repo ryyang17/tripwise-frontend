@@ -2,17 +2,17 @@ import React, { useState, useEffect } from 'react';
 import { User, LogOut, Edit3, Mail, MapPin, Calendar, Globe, X, Check, Loader } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../hooks/useUser';
+import { useCurrency } from '../../hooks/useCurrency';
+import CurrencySelector from '../common/CurrencySelector';
 
 interface ProfileProps {
-  user: {
-    name: string;
-    bio: string;
-  };
+  userId: number;
   trips: any[];
   theme: 'dark' | 'light';
 }
 
 interface UserProfile {
+  username: string;
   name: string;
   email: string;
   bio: string;
@@ -24,49 +24,26 @@ interface UserProfile {
   currency: string;
 }
 
-const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
+const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [showLogoutMessage, setShowLogoutMessage] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
-  
-  // Using the mock userId = 1 (since we don't have authentication yet)
-  const MOCK_USER_ID = 1;
-  const { user: apiUser, loading, error, updateUserProfile } = useUser(MOCK_USER_ID);
-
-  // Mock user profile with additional data
-  const [profile, setProfile] = useState<UserProfile>({
-    name: user.name || 'John Doe',
-    email: 'john.doe@example.com',
-    bio: user.bio || 'Adventure seeker and travel enthusiast.',
-    location: 'San Francisco, CA',
-    joinDate: 'January 2024',
-    favoriteDestination: 'Tokyo, Japan',
-    travelStyle: 'Adventure',
-    notifications: true,
-    currency: 'USD'
-  });
-
-  // Form state for editing
-  const [editForm, setEditForm] = useState<UserProfile>(profile);
+  const { user: apiUser, loading, error, updateUserProfile } = useUser(userId);
+  const { updatePreferredCurrency, getCurrencyInfo } = useCurrency();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [editForm, setEditForm] = useState<UserProfile | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof UserProfile, string>>>({});
 
   // Load user data from API when available
   useEffect(() => {
     if (apiUser) {
-      const loadedProfile: UserProfile = {
-        name: apiUser.name,
-        email: apiUser.email,
-        bio: apiUser.bio || '',
-        location: apiUser.location || '',
-        joinDate: apiUser.joinDate || 'January 2024',
-        favoriteDestination: apiUser.favoriteDestination || '',
-        travelStyle: apiUser.travelStyle || 'Adventure',
-        notifications: apiUser.notifications ?? true,
-        currency: apiUser.currency || 'USD'
+      const safeUser: UserProfile = {
+        ...apiUser,
+        joinDate: apiUser.joinDate ?? '',
       };
-      setProfile(loadedProfile);
-      setEditForm(loadedProfile);
+      setProfile(safeUser);
+      setEditForm(safeUser);
     }
   }, [apiUser]);
 
@@ -82,6 +59,11 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
   const validateForm = (): boolean => {
     const newErrors: Partial<Record<keyof UserProfile, string>> = {};
     
+    if (!editForm) {
+      setErrors(newErrors);
+      return false;
+    }
+
     if (!editForm.name.trim()) {
       newErrors.name = 'Name is required';
     }
@@ -101,9 +83,11 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
   };
 
   const handleEditClick = () => {
-    setEditForm(profile);
-    setErrors({});
-    setIsEditing(true);
+    if (profile) {
+      setEditForm(profile);
+      setErrors({});
+      setIsEditing(true);
+    }
   };
 
   const handleCancelEdit = () => {
@@ -113,34 +97,17 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
   };
 
   const handleSaveProfile = async () => {
-    if (validateForm()) {
+    if (validateForm() && editForm) {
       try {
-        // Prepare the complete user data with all fields
-        const userDataToUpdate = {
-          name: editForm.name,
-          email: editForm.email,
-          bio: editForm.bio,
-          location: editForm.location,
-          joinDate: editForm.joinDate,
-          favoriteDestination: editForm.favoriteDestination,
-          travelStyle: editForm.travelStyle,
-          notifications: editForm.notifications,
-          currency: editForm.currency
-        };
-
-        // Call the API to update the user
-        await updateUserProfile(MOCK_USER_ID, userDataToUpdate);
-        
-        // Update local state
+        await updateUserProfile(userId, editForm);
+        // Update preferred currency in the currency hook
+        updatePreferredCurrency(editForm.currency);
         setProfile(editForm);
         setIsEditing(false);
-        
-        // Show success message
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3000);
       } catch (err) {
         console.error('Failed to update profile:', err);
-        // You can add error handling UI here if needed
         alert('Failed to update profile. Please try again.');
       }
     }
@@ -149,13 +116,11 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
     const checked = (e.target as HTMLInputElement).checked;
-    
+    if (!editForm) return;
     setEditForm({
       ...editForm,
       [name]: type === 'checkbox' ? checked : value
     });
-    
-    // Clear error for this field
     if (errors[name as keyof UserProfile]) {
       setErrors({
         ...errors,
@@ -190,7 +155,6 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
           >
             ← Back to Dashboard
           </button>
-          
           {/* Status Messages */}
           <div className="flex gap-2">
             {loading && (
@@ -203,7 +167,6 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                 Loading...
               </div>
             )}
-            
             {saveSuccess && (
               <div className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
                 theme === 'dark' 
@@ -214,7 +177,6 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                 Profile updated successfully!
               </div>
             )}
-            
             {showLogoutMessage && (
               <div className={`px-4 py-2 rounded-lg ${
                 theme === 'dark' 
@@ -224,7 +186,6 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                 Logout functionality will be implemented with authentication
               </div>
             )}
-            
             {error && (
               <div className={`px-4 py-2 rounded-lg ${
                 theme === 'dark' 
@@ -241,60 +202,61 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
         <div className={`rounded-2xl shadow-lg overflow-hidden ${cardClass}`}>
           <div className="p-8">
             {/* Profile Header */}
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-8 gap-6">
-              <div className="flex items-start gap-6">
-                <div className={`w-24 h-24 rounded-full flex items-center justify-center ${
-                  theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'
-                }`}>
-                  <User className={`w-12 h-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
-                </div>
-                <div>
-                  <h2 className={`text-3xl font-bold mb-2 ${textClass}`}>{profile.name}</h2>
-                  <p className={`mb-2 ${subtextClass}`}>{profile.bio}</p>
-                  <div className={`flex flex-wrap gap-4 text-sm ${subtextClass}`}>
-                    <div className="flex items-center gap-1">
-                      <Mail className="w-4 h-4" />
-                      <span>{profile.email}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <MapPin className="w-4 h-4" />
-                      <span>{profile.location}</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Calendar className="w-4 h-4" />
-                      <span>Joined {profile.joinDate}</span>
+            {profile && (
+              <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-8 gap-6">
+                <div className="flex items-start gap-6">
+                  <div className={`w-24 h-24 rounded-full flex items-center justify-center ${
+                    theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'
+                  }`}>
+                    <User className={`w-12 h-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
+                  </div>
+                  <div>
+                    <h2 className={`text-3xl font-bold mb-2 ${textClass}`}>{profile.name}</h2>
+                    <p className={`mb-2 ${subtextClass}`}>{profile.bio}</p>
+                    <div className={`flex flex-wrap gap-4 text-sm ${subtextClass}`}>
+                      <div className="flex items-center gap-1">
+                        <Mail className="w-4 h-4" />
+                        <span>{profile.email}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <MapPin className="w-4 h-4" />
+                        <span>{profile.location}</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Calendar className="w-4 h-4" />
+                        <span>Joined {profile.joinDate}</span>
+                      </div>
                     </div>
                   </div>
                 </div>
+                {!isEditing && (
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <button
+                      onClick={handleLogout}
+                      className={`px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${
+                        theme === 'dark'
+                          ? 'border-2 border-slate-600 text-gray-300 hover:bg-slate-700'
+                          : 'border-2 border-gray-300 text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Log Out
+                    </button>
+                    <button
+                      onClick={handleEditClick}
+                      className={`px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${
+                        theme === 'dark'
+                          ? 'bg-blue-600 text-white hover:bg-blue-700'
+                          : 'bg-blue-500 text-white hover:bg-blue-600'
+                      }`}
+                    >
+                      <Edit3 className="w-4 h-4" />
+                      Edit Profile
+                    </button>
+                  </div>
+                )}
               </div>
-              
-              {!isEditing && (
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button
-                    onClick={handleLogout}
-                    className={`px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${
-                      theme === 'dark'
-                        ? 'border-2 border-slate-600 text-gray-300 hover:bg-slate-700'
-                        : 'border-2 border-gray-300 text-gray-700 hover:bg-gray-50'
-                    }`}
-                  >
-                    <LogOut className="w-4 h-4" />
-                    Log Out
-                  </button>
-                  <button
-                    onClick={handleEditClick}
-                    className={`px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${
-                      theme === 'dark'
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'bg-blue-500 text-white hover:bg-blue-600'
-                    }`}
-                  >
-                    <Edit3 className="w-4 h-4" />
-                    Edit Profile
-                  </button>
-                </div>
-              )}
-            </div>
+            )}
 
             {/* Edit Profile Form */}
             {isEditing ? (
@@ -302,6 +264,22 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                 <h3 className={`text-xl font-bold mb-6 ${textClass}`}>Edit Profile Information</h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Username */}
+                  <div>
+                    <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>
+                      Username <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="username"
+                      value={editForm?.username || ''}
+                      onChange={handleInputChange}
+                      className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
+                      placeholder="Enter your username"
+                    />
+                    {errors.username && <p className="text-red-500 text-sm mt-1">{errors.username}</p>}
+                  </div>
+
                   {/* Name */}
                   <div>
                     <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>
@@ -310,7 +288,7 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                     <input
                       type="text"
                       name="name"
-                      value={editForm.name}
+                      value={editForm?.name || ''}
                       onChange={handleInputChange}
                       className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
                       placeholder="Enter your name"
@@ -319,14 +297,14 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                   </div>
 
                   {/* Email */}
-                  <div>
+                  <div className="md:col-span-2">
                     <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>
                       Email <span className="text-red-500">*</span>
                     </label>
                     <input
                       type="email"
                       name="email"
-                      value={editForm.email}
+                      value={editForm?.email || ''}
                       onChange={handleInputChange}
                       className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
                       placeholder="Enter your email"
@@ -340,7 +318,7 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                     <input
                       type="text"
                       name="location"
-                      value={editForm.location}
+                      value={editForm?.location || ''}
                       onChange={handleInputChange}
                       className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
                       placeholder="Your location"
@@ -353,7 +331,7 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                     <input
                       type="text"
                       name="favoriteDestination"
-                      value={editForm.favoriteDestination}
+                      value={editForm?.favoriteDestination || ''}
                       onChange={handleInputChange}
                       className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
                       placeholder="Your favorite destination"
@@ -365,7 +343,7 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                     <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>Travel Style</label>
                     <select
                       name="travelStyle"
-                      value={editForm.travelStyle}
+                      value={editForm?.travelStyle || 'Adventure'}
                       onChange={handleInputChange}
                       className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
                     >
@@ -381,30 +359,23 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
 
                   {/* Currency */}
                   <div>
-                    <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>Preferred Currency</label>
-                    <select
-                      name="currency"
-                      value={editForm.currency}
-                      onChange={handleInputChange}
-                      className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
-                    >
-                      <option value="USD">USD - US Dollar</option>
-                      <option value="EUR">EUR - Euro</option>
-                      <option value="GBP">GBP - British Pound</option>
-                      <option value="JPY">JPY - Japanese Yen</option>
-                      <option value="AUD">AUD - Australian Dollar</option>
-                      <option value="CAD">CAD - Canadian Dollar</option>
-                    </select>
+                    <CurrencySelector
+                      value={editForm?.currency || 'EUR'}
+                      onChange={(currency) => handleInputChange({ target: { name: 'currency', value: currency } } as any)}
+                      theme={theme}
+                      label="Preferred Currency"
+                      className="w-full"
+                    />
                   </div>
 
                   {/* Bio - Full Width */}
                   <div className="md:col-span-2">
                     <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>
-                      Bio ({editForm.bio.length}/200)
+                      Bio ({(editForm?.bio || '').length}/200)
                     </label>
                     <textarea
                       name="bio"
-                      value={editForm.bio}
+                      value={editForm?.bio || ''}
                       onChange={handleInputChange}
                       rows={3}
                       maxLength={200}
@@ -420,7 +391,7 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                       <input
                         type="checkbox"
                         name="notifications"
-                        checked={editForm.notifications}
+                        checked={editForm?.notifications ?? false}
                         onChange={handleInputChange}
                         className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                       />
@@ -477,21 +448,29 @@ const Profile: React.FC<ProfileProps> = ({ user, trips, theme }) => {
                     <p className={`text-sm ${subtextClass}`}>Favorite Destination</p>
                     <p className={`font-medium flex items-center gap-2 ${textClass}`}>
                       <Globe className="w-4 h-4" />
-                      {profile.favoriteDestination}
+                      {profile?.favoriteDestination}
                     </p>
                   </div>
                   <div>
                     <p className={`text-sm ${subtextClass}`}>Travel Style</p>
-                    <p className={`font-medium ${textClass}`}>{profile.travelStyle}</p>
+                    <p className={`font-medium ${textClass}`}>{profile?.travelStyle}</p>
                   </div>
                   <div>
                     <p className={`text-sm ${subtextClass}`}>Preferred Currency</p>
-                    <p className={`font-medium ${textClass}`}>{profile.currency}</p>
+                    <p className={`font-medium ${textClass}`}>
+                      {profile?.currency ? (
+                        <>
+                          {getCurrencyInfo(profile.currency)?.symbol} {profile.currency} - {getCurrencyInfo(profile.currency)?.name}
+                        </>
+                      ) : (
+                        'Not specified'
+                      )}
+                    </p>
                   </div>
                   <div>
                     <p className={`text-sm ${subtextClass}`}>Email Notifications</p>
                     <p className={`font-medium ${textClass}`}>
-                      {profile.notifications ? 'Enabled' : 'Disabled'}
+                      {profile?.notifications ? 'Enabled' : 'Disabled'}
                     </p>
                   </div>
                 </div>
