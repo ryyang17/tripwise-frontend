@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Receipt, Plus, Edit2, Trash2, DollarSign, Calendar, Tag, ExternalLink, PieChart, AlertTriangle, TrendingUp, BarChart3, ArrowRightLeft } from 'lucide-react';
+import { Receipt, Plus, Edit2, Trash2, DollarSign, Calendar, Tag, ExternalLink, PieChart, AlertTriangle, TrendingUp, BarChart3, ArrowRightLeft, Download } from 'lucide-react';
 import { useExpense } from '../../hooks/useExpense';
 import { useBudget } from '../../hooks/useBudget';
 import { useCurrency } from '../../hooks/useCurrency';
+import { PDFExportService } from '../../services/pdfExportService';
 
 interface ExpenseListProps {
   theme: 'dark' | 'light';
@@ -15,7 +16,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
   const navigate = useNavigate();
   const { expenses, fetchExpenses, deleteExpense, loading } = useExpense(tripId);
   const { budget, fetchBudget } = useBudget();
-  const { preferredCurrency, formatCurrency: formatCurrencyAmount, getCurrencySymbol } = useCurrency();
+  const { preferredCurrency, formatCurrency: formatCurrencyAmount } = useCurrency();
   const [categoryTotals, setCategoryTotals] = useState<{ [key: string]: number }>({});
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [viewMode, setViewMode] = useState<'list' | 'charts'>('list');
@@ -45,6 +46,19 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
       } catch (error) {
         console.error('Failed to delete expense:', error);
       }
+    }
+  };
+
+  const handleExportBudgetToPDF = async () => {
+    try {
+      if (!budget) {
+        alert('No budget found for this trip');
+        return;
+      }
+      await PDFExportService.exportBudgetToPDF(budget, expenses, preferredCurrency);
+    } catch (error) {
+      console.error('Error exporting budget to PDF:', error);
+      alert('Failed to export budget to PDF. Please try again.');
     }
   };
 
@@ -130,6 +144,17 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                 Charts
               </button>
             </div>
+            <button
+              onClick={handleExportBudgetToPDF}
+              className={`flex items-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors ${
+                theme === 'dark'
+                  ? 'bg-purple-600 hover:bg-purple-700 text-white'
+                  : 'bg-purple-500 hover:bg-purple-600 text-white'
+              }`}
+            >
+              <Download size={16} />
+              Export PDF
+            </button>
             <button
               onClick={() => navigate(`/expenses/${tripId}/create`)}
               className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${

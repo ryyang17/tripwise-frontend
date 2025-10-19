@@ -1,7 +1,12 @@
 import React from "react";
-import { MapPin, Calendar, Plane, Car, Bus, Train } from "lucide-react";
+import { MapPin, Calendar, Plane, Car, Bus, Train, Download } from "lucide-react";
 import { Trip, isTripActive } from "../../types";
 import { useNavigate } from 'react-router-dom';
+import { PDFExportService } from "../../services/pdfExportService";
+import { getActivities } from "../../services/apiItinerary";
+import { getExpenses } from "../../services/apiExpense";
+import { getBudget } from "../../services/apiBudget";
+import { useCurrency } from "../../hooks/useCurrency";
 
 interface TripsListProps {
   trips: Trip[];
@@ -13,12 +18,54 @@ interface TripsListProps {
 
 const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedTrip, theme }) => {
   const navigate = useNavigate();
+  const { preferredCurrency } = useCurrency();
   const transportationOptions = [
     { value: "plane", label: "Plane", icon: Plane },
     { value: "car", label: "Car", icon: Car },
     { value: "bus", label: "Bus", icon: Bus },
     { value: "train", label: "Train", icon: Train },
   ];
+
+  const handleExportTripToPDF = async (trip: Trip) => {
+    try {
+      // Show loading state
+      const exportButton = document.querySelector(`[data-trip-id="${trip.tripId}"] .export-btn`) as HTMLButtonElement;
+      if (exportButton) {
+        exportButton.textContent = 'Exporting...';
+        exportButton.disabled = true;
+      }
+
+      // Fetch all related data
+      const [activitiesData, expensesData, budgetData] = await Promise.allSettled([
+        getActivities(trip.tripId),
+        getExpenses(trip.tripId),
+        getBudget(trip.tripId)
+      ]);
+
+      const activities = activitiesData.status === 'fulfilled' ? activitiesData.value : undefined;
+      const expenses = expensesData.status === 'fulfilled' ? expensesData.value : undefined;
+      const budget = budgetData.status === 'fulfilled' ? budgetData.value || undefined : undefined;
+
+      // Export to PDF with all data
+      await PDFExportService.exportTripToPDF(trip, activities, expenses, budget, preferredCurrency);
+      
+      // Reset button state
+      if (exportButton) {
+        exportButton.textContent = 'Export PDF';
+        exportButton.disabled = false;
+      }
+    } catch (error) {
+      console.error('Error exporting trip to PDF:', error);
+      alert('Failed to export trip to PDF. Please try again.');
+      
+      // Reset button state on error
+      const exportButton = document.querySelector(`[data-trip-id="${trip.tripId}"] .export-btn`) as HTMLButtonElement;
+      if (exportButton) {
+        exportButton.textContent = 'Export PDF';
+        exportButton.disabled = false;
+      }
+    }
+  };
 
   const bgClass = theme === "dark" ? "bg-slate-900" : "bg-gray-50";
   const textClass = theme === "dark" ? "text-white" : "text-gray-900";
@@ -58,6 +105,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
           {trips.map((trip) => (
             <div
               key={trip.tripId}
+              data-trip-id={trip.tripId}
               className={`${cardClass} rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow`}
             >
               <div className="p-6">
@@ -130,6 +178,13 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
                   >
                     <span><svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></span>
                     Expenses
+                  </button>
+                  <button
+                    onClick={() => handleExportTripToPDF(trip)}
+                    className={`export-btn flex-1 px-4 py-2 rounded-lg flex items-center justify-center gap-2 ${theme === "dark" ? "bg-purple-600 text-white hover:bg-purple-700" : "bg-purple-500 text-white hover:bg-purple-600"}`}
+                  >
+                    <Download className="w-4 h-4" />
+                    Export PDF
                   </button>
                 </div>
               </div>
