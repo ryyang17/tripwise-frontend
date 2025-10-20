@@ -5,6 +5,9 @@ export type Transportation = 'plane' | 'car' | 'bus' | 'train';
 // Re-export User types
 export type { User, UserProfile, CreateUserRequest, UpdateUserRequest } from './User';
 
+// Re-export TripParticipant types
+export type { TripParticipant, SharedExpenseSplit, CreateSharedExpenseDto } from './TripParticipant';
+
 // Helper function to safely convert string to Transportation type
 export const toTransportation = (value: string | Transportation): Transportation => {
   const validTransportations: Transportation[] = ['plane', 'car', 'bus', 'train'];

@@ -1,9 +1,9 @@
 
-import { useState, useEffect } from "react";
-import { getTrips, createTrip, updateTrip, deleteTrip } from "../services/apiTrips";
+import { useState, useEffect, useCallback } from "react";
+import { getTrips, createTrip, updateTrip, deleteTrip, getTripParticipants, addTripParticipant, removeTripParticipant } from "../services/apiTrips";
 
 // Gebruik de Trip interface uit het gedeelde types bestand
-import type { Trip, UpdateTripDto, CreateTripDto } from "../types/index";
+import type { Trip, UpdateTripDto, CreateTripDto, TripParticipant } from "../types/index";
 
 export function useTrips(userId: number) {
   const [trips, setTrips] = useState<Trip[]>([]);
@@ -87,4 +87,73 @@ export function useTrips(userId: number) {
 
 
   return { trips, loading, error, fetchTrips, addTrip, editTrip, removeTrip };
+}
+
+// Hook for managing trip participants
+export function useTripParticipants(tripId: number) {
+  const [participants, setParticipants] = useState<TripParticipant[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Fetch participants for a specific trip
+  const fetchTripParticipants = useCallback(async (id: number = tripId) => {
+    if (!id) return;
+    
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getTripParticipants(id);
+      setParticipants(data);
+    } catch (err: any) {
+      setError(err.message);
+      console.error('Error fetching trip participants:', err);
+    } finally {
+      setLoading(false);
+    }
+  }, [tripId]);
+
+  // Add participant to trip
+  const addParticipant = async (participantData: Omit<TripParticipant, 'participantId' | 'tripId'>) => {
+    try {
+      setLoading(true);
+      const newParticipant = await addTripParticipant(tripId, participantData);
+      setParticipants(prev => [...prev, newParticipant]);
+      return newParticipant;
+    } catch (err: any) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Remove participant from trip
+  const removeParticipant = async (participantId: number) => {
+    try {
+      setLoading(true);
+      await removeTripParticipant(participantId);
+      setParticipants(prev => prev.filter(p => p.participantId !== participantId));
+    } catch (err: any) {
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch participants on mount
+  useEffect(() => {
+    if (tripId) {
+      fetchTripParticipants(tripId);
+    }
+  }, [tripId, fetchTripParticipants]);
+
+  return { 
+    participants, 
+    loading, 
+    error, 
+    fetchTripParticipants, 
+    addParticipant, 
+    removeParticipant 
+  };
 }

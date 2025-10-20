@@ -6,6 +6,7 @@ import Profile from './components/profile/Profile';
 import CreateTrip from './components/trips/CreateTrip';
 import EditTrip from './components/trips/EditTrip';
 import TripsList from './components/trips/TripsList';
+import TripParticipantsManager from './components/trips/TripParticipantsManager';
 import CreateActivity from './components/trips/CreateActivity';
 import EditActivity from './components/trips/EditActivity';
 import Itinerary from './components/trips/Itinerary';
@@ -13,6 +14,7 @@ import CreateBudget from './components/budget/CreateBudget';
 import EditBudget from './components/budget/EditBudget';
 import ExpenseList from './components/expenses/ExpenseList';
 import CreateExpense from './components/expenses/CreateExpense';
+import CreateSharedExpensePage from './components/expenses/CreateSharedExpensePage';
 import EditExpense from './components/expenses/EditExpense';
 import CategoryManager from './components/expenses/CategoryManager';
 import CreateCategory from './components/expenses/CreateCategory';
@@ -67,6 +69,7 @@ function AppContent() {
           <Route path="/trips" element={<TripsList {...appProps} budgets={budgets} setBudgets={setBudgets} />} />
           <Route path="/trips/create" element={<CreateTrip {...appProps} />} />
           <Route path="/trips/edit/:id" element={<EditTrip {...appProps} trip={selectedTrip} />} />
+          <Route path="/trips/:id/participants" element={<TripParticipantsManager theme={theme} />} />
           <Route path="/itinerary/:id" element={<Itinerary 
             tripId={selectedTrip?.tripId}
             theme={theme}
@@ -80,7 +83,8 @@ function AppContent() {
           <Route path="/budget/overview" element={<BudgetOverview {...appProps} />} />
           <Route path="/expenses/:id" element={<ExpenseList theme={theme} />} />
           <Route path="/expenses/:id/create" element={<CreateExpense theme={theme} />} />
-          <Route path="/expenses/:id/edit/:expenseId" element={<EditExpense theme={theme} />} />
+          <Route path="/expenses/:id/create-shared" element={<CreateSharedExpensePage theme={theme} />} />
+          <Route path="/expenses/edit/:expenseId" element={<EditExpense theme={theme} />} />
           <Route path="/categories" element={<CategoryManager theme={theme} />} />
           <Route path="/categories/create" element={<CreateCategory theme={theme} />} />
           <Route path="/categories/edit/:id" element={<EditCategory theme={theme} />} />

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Receipt, Plus, Edit2, Trash2, DollarSign, Calendar, Tag, ExternalLink, PieChart, AlertTriangle, TrendingUp, BarChart3, ArrowRightLeft, Download } from 'lucide-react';
+import { Receipt, Plus, Edit2, Trash2, DollarSign, Calendar, Tag, ExternalLink, PieChart, AlertTriangle, TrendingUp, BarChart3, ArrowRightLeft, Download, Users } from 'lucide-react';
 import { useExpense } from '../../hooks/useExpense';
 import { useBudget } from '../../hooks/useBudget';
 import { useCurrency } from '../../hooks/useCurrency';
@@ -145,6 +145,17 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
               </button>
             </div>
             <button
+              onClick={() => navigate(`/trips/${tripId}/participants`)}
+              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
+                theme === 'dark'
+                  ? 'bg-gray-600 hover:bg-gray-700 text-white'
+                  : 'bg-gray-500 hover:bg-gray-600 text-white'
+              }`}
+            >
+              <Users size={20} />
+              Manage Participants
+            </button>
+            <button
               onClick={handleExportBudgetToPDF}
               className={`flex items-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors ${
                 theme === 'dark'
@@ -164,7 +175,18 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
               }`}
             >
               <Plus size={20} />
-              Add Expense
+              Personal Expense
+            </button>
+            <button
+              onClick={() => navigate(`/expenses/${tripId}/create-shared`)}
+              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
+                theme === 'dark'
+                  ? 'bg-green-600 hover:bg-green-700 text-white'
+                  : 'bg-green-500 hover:bg-green-600 text-white'
+              }`}
+            >
+              <Users size={20} />
+              Shared Expense
             </button>
           </div>
         </div>

@@ -13,6 +13,11 @@ export interface Expense {
 	createdDate: string; // LocalDateTime as ISO string
 	receiptUrl: string;
 	isValidated: boolean;
+	// Shared expense fields
+	paidById?: number; // participant ID who paid
+	splitWith?: number[]; // array of participant IDs who share the expense
+	splitEvenly?: boolean; // whether to split evenly or use custom splits
+	isSharedExpense?: boolean; // flag to indicate if this is a shared expense
 }
 
 // Interface for currency exchange rates
