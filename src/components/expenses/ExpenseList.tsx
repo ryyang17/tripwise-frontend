@@ -467,6 +467,21 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                         <Tag className="inline-block mr-1 mb-0.5" size={12} />
                         {expense.category.categoryName}
                       </span>
+                      {(expense.isSharedExpense === true || 
+                        (expense.paidById !== null && expense.paidById !== undefined && expense.paidById > 0) || 
+                        (expense.splitWith !== null && expense.splitWith !== undefined && 
+                         Array.isArray(expense.splitWith) && expense.splitWith.length > 0)) && (
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            theme === 'dark'
+                              ? 'bg-green-900 text-green-200'
+                              : 'bg-green-100 text-green-800'
+                          }`}
+                        >
+                          <Users className="inline-block mr-1 mb-0.5" size={12} />
+                          Shared
+                        </span>
+                      )}
                     </div>
 
                     <div className={`flex flex-wrap gap-4 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
@@ -512,13 +527,27 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
 
                     <div className="flex gap-2">
                       <button
-                        onClick={() => navigate(`/expenses/${tripId}/edit/${expense.expenseId}`)}
+                        onClick={() => {
+                          // Check multiple indicators for shared expense
+                          const isShared = expense.isSharedExpense || 
+                                         expense.paidById !== undefined || 
+                                         expense.splitWith !== undefined;
+                          const editRoute = isShared 
+                            ? `/expenses/${tripId}/edit-shared/${expense.expenseId}`
+                            : `/expenses/${tripId}/edit/${expense.expenseId}`;
+                          
+                          navigate(editRoute);
+                        }}
                         className={`p-2 rounded-lg transition-colors ${
                           theme === 'dark'
                             ? 'hover:bg-slate-700 text-blue-400'
                             : 'hover:bg-gray-100 text-blue-600'
                         }`}
-                        title="Edit expense"
+                        title={
+                          expense.isSharedExpense || expense.paidById !== undefined || expense.splitWith !== undefined
+                            ? "Edit shared expense" 
+                            : "Edit expense"
+                        }
                       >
                         <Edit2 size={20} />
                       </button>

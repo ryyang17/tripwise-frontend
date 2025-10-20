@@ -135,3 +135,17 @@ export async function createSharedExpense(tripId: number, expenseData: CreateSha
   }
   return response.json();
 }
+
+// Update a shared expense
+export async function updateSharedExpense(tripId: number, expenseId: number, expenseData: CreateSharedExpenseDto): Promise<any> {
+  const response = await fetch(`${API_BASE_URL}/${tripId}/shared-expenses/${expenseId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(expenseData),
+  });
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.message || "Failed to update shared expense");
+  }
+  return response.json();
+}
