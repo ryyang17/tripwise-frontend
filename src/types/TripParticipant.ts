@@ -27,5 +27,5 @@ export interface CreateSharedExpenseDto {
   paidByParticipantId: number; // Updated to match backend
   splitWithParticipantIds: number[]; // Updated to match backend
   splitEvenly: boolean;
-  customSplits?: SharedExpenseSplit[]; // for non-even splits
+  customSplits?: Record<string, number>; // participant ID as key, amount as value
 }

@@ -35,7 +35,7 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
     paidByParticipantId: 0,
     splitWithParticipantIds: [],
     splitEvenly: true,
-    customSplits: []
+    customSplits: {}
   });
 
   useEffect(() => {
@@ -84,20 +84,18 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
     setForm(prev => ({
       ...prev,
       splitEvenly,
-      customSplits: splitEvenly ? [] : prev.customSplits
+      customSplits: splitEvenly ? {} : prev.customSplits
     }));
   };
 
   const handleCustomSplitChange = (participantId: number, amount: number) => {
     setForm(prev => {
-      const currentCustomSplits = prev.customSplits || [];
-      const existingSplitIndex = currentCustomSplits.findIndex(split => split.participantId === participantId);
-      const newCustomSplits = [...currentCustomSplits];
+      const newCustomSplits = { ...(prev.customSplits || {}) };
       
-      if (existingSplitIndex >= 0) {
-        newCustomSplits[existingSplitIndex] = { participantId, amount };
+      if (amount > 0) {
+        newCustomSplits[participantId.toString()] = amount;
       } else {
-        newCustomSplits.push({ participantId, amount });
+        delete newCustomSplits[participantId.toString()];
       }
       
       return {
@@ -115,7 +113,8 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
     if (form.splitWithParticipantIds.length === 0) return 'Please select at least one participant to split with';
     
     if (!form.splitEvenly) {
-      const totalCustomSplit = (form.customSplits || []).reduce((sum, split) => sum + split.amount, 0);
+      const customSplits = form.customSplits || {};
+      const totalCustomSplit = Object.values(customSplits).reduce((sum, amount) => sum + amount, 0);
       if (Math.abs(totalCustomSplit - form.amount) > 0.01) {
         return 'Custom split amounts must equal the total expense amount';
       }
@@ -460,7 +459,8 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
               </h3>
               <div className="space-y-3">
                 {selectedParticipants.map(participant => {
-                  const customSplit = (form.customSplits || []).find(split => split.participantId === participant.participantId);
+                  const customSplits = form.customSplits || {};
+                  const customAmount = customSplits[participant.participantId.toString()] || 0;
                   return (
                     <div key={participant.participantId} className="flex items-center gap-4">
                       <span className={`flex-1 font-medium ${
@@ -479,7 +479,7 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
                           step="0.01"
                           min="0"
                           placeholder="0.00"
-                          value={customSplit?.amount || ''}
+                          value={customAmount || ''}
                           onChange={(e) => handleCustomSplitChange(participant.participantId, Number(e.target.value))}
                           className={`w-24 px-3 py-2 rounded border ${
                             theme === 'dark'
@@ -493,7 +493,7 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
                 })}
                 <div className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   Total: {formatCurrencyAmount(
-                    (form.customSplits || []).reduce((sum, split) => sum + split.amount, 0),
+                    Object.values(form.customSplits || {}).reduce((sum, amount) => sum + amount, 0),
                     form.currency
                   )} / {formatCurrencyAmount(form.amount, form.currency)}
                 </div>

@@ -18,6 +18,7 @@ export interface Expense {
 	splitWith?: number[]; // array of participant IDs who share the expense
 	splitEvenly?: boolean; // whether to split evenly or use custom splits
 	isSharedExpense?: boolean; // flag to indicate if this is a shared expense
+	customSplits?: Record<string, number>; // participant ID as key, amount as value
 }
 
 // Interface for currency exchange rates
