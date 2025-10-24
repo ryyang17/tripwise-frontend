@@ -1,22 +1,32 @@
-﻿import React from 'react';
+﻿import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { MapPin, Clock, DollarSign, Plus, Edit2, Trash2 } from 'lucide-react';
+import { MapPin, Clock, DollarSign, Plus, Edit2, Trash2, Map, List } from 'lucide-react';
 import { useItinerary } from '../../hooks/useItinerary';
-import { Activity } from '../../types/itinerary';
 import { useNavigate } from 'react-router-dom';
+import { Theme } from '../../types';
+import RoutePlanner from '../maps/RoutePlanner';
 
 interface ItineraryProps {
   tripId: number;
-  theme: 'dark' | 'light';
+  theme: Theme;
   startDate: string;
   endDate: string;
+  tripDestination?: string;
+  tripDestinationCoords?: { lat: number; lng: number };
 }
 
-const Itinerary: React.FC<ItineraryProps> = ({ tripId, theme }) => {
+const Itinerary: React.FC<ItineraryProps> = ({ 
+  tripId, 
+  theme, 
+  tripDestination, 
+  tripDestinationCoords 
+}) => {
   const params = useParams();
   const realTripId = tripId ?? (params.id ? Number(params.id) : undefined);
   const navigate = useNavigate();
   const { activities, removeActivity } = useItinerary(realTripId);
+  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  
   const buttonClass = theme === 'dark' 
     ? 'bg-blue-600 text-white hover:bg-blue-700' 
     : 'bg-blue-500 text-white hover:bg-blue-600';
@@ -29,9 +39,24 @@ const Itinerary: React.FC<ItineraryProps> = ({ tripId, theme }) => {
     }
   };
 
+  // Prepare activities for route planner
+  const activitiesForRoute = activities.map(activity => ({
+    id: activity.activityId?.toString() || `temp_${Date.now()}`,
+    name: activity.name,
+    location: activity.location,
+    locationDetails: activity.locationDetails,
+    time: activity.time
+  }));
+
+  const handleRouteUpdate = (waypoints: Array<{ lat: number; lng: number; name: string; id: string }>) => {
+    // This could be used to update activity order or save route preferences
+    console.log('Route updated:', waypoints);
+  };
+
   return (
     <div className={`min-h-screen p-6 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
-      <div className={`max-w-4xl mx-auto p-6 rounded-lg shadow-lg ${theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900'}`}>
+      <div className={`max-w-6xl mx-auto p-6 rounded-lg shadow-lg ${theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900'}`}>
+        {/* Header with view mode toggle */}
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-4">
             <button
@@ -48,64 +73,105 @@ const Itinerary: React.FC<ItineraryProps> = ({ tripId, theme }) => {
               Add Activity
             </button>
           </div>
-        </div>
-        {activities.length === 0 ? (
-          <div className={`text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-            <p className="text-lg mb-2">No activities yet</p>
-            <p className="text-sm">Click "Add Activity" to start planning your itinerary</p>
+          
+          {/* View Mode Toggle */}
+          <div className={`flex rounded-lg border ${theme === 'dark' ? 'border-slate-600' : 'border-gray-300'} overflow-hidden`}>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`px-4 py-2 flex items-center gap-2 transition-colors ${
+                viewMode === 'list'
+                  ? theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'
+                  : theme === 'dark' ? 'bg-slate-700 text-gray-300 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              <List size={16} />
+              List View
+            </button>
+            <button
+              onClick={() => setViewMode('map')}
+              className={`px-4 py-2 flex items-center gap-2 transition-colors ${
+                viewMode === 'map'
+                  ? theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'
+                  : theme === 'dark' ? 'bg-slate-700 text-gray-300 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              <Map size={16} />
+              Map & Route
+            </button>
           </div>
+        </div>
+
+        {/* Content based on view mode */}
+        {viewMode === 'map' ? (
+          <RoutePlanner
+            theme={theme}
+            tripDestination={tripDestination}
+            tripDestinationCoords={tripDestinationCoords}
+            activities={activitiesForRoute}
+            onRouteUpdate={handleRouteUpdate}
+          />
         ) : (
-          <div className="space-y-6">
-            {activities.map(activity => (
-              <div
-                key={activity.activityId}
-                className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'} hover:shadow-md transition-shadow`}
-              >
-                <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-semibold mb-2">{activity.name}</h3>
-                    <div className="space-y-2">
-                      {activity.time && (
-                        <div className="flex items-center gap-2">
-                          <Clock className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
-                          <span className="text-sm">{activity.time}</span>
+          // List View
+          <>
+            {activities.length === 0 ? (
+              <div className={`text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                <p className="text-lg mb-2">No activities yet</p>
+                <p className="text-sm">Click "Add Activity" to start planning your itinerary</p>
+              </div>
+            ) : (
+              <div className="space-y-6">
+                {activities.map(activity => (
+                  <div
+                    key={activity.activityId}
+                    className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'} hover:shadow-md transition-shadow`}
+                  >
+                    <div className="flex justify-between items-start">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold mb-2">{activity.name}</h3>
+                        <div className="space-y-2">
+                          {activity.time && (
+                            <div className="flex items-center gap-2">
+                              <Clock className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
+                              <span className="text-sm">{activity.time}</span>
+                            </div>
+                          )}
+                          {activity.location && (
+                            <div className="flex items-center gap-2">
+                              <MapPin className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
+                              <span className="text-sm">{activity.location}</span>
+                            </div>
+                          )}
+                          {activity.estimatedCost > 0 && (
+                            <div className="flex items-center gap-2">
+                              <DollarSign className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
+                              <span className="text-sm">${activity.estimatedCost.toFixed(2)}</span>
+                            </div>
+                          )}
+                          {activity.description && (
+                            <p className={`mt-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>{activity.description}</p>
+                          )}
                         </div>
-                      )}
-                      {activity.location && (
-                        <div className="flex items-center gap-2">
-                          <MapPin className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
-                          <span className="text-sm">{activity.location}</span>
-                        </div>
-                      )}
-                      {activity.estimatedCost > 0 && (
-                        <div className="flex items-center gap-2">
-                          <DollarSign className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
-                          <span className="text-sm">${activity.estimatedCost.toFixed(2)}</span>
-                        </div>
-                      )}
-                      {activity.description && (
-                        <p className={`mt-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>{activity.description}</p>
-                      )}
+                      </div>
+                      <div className="flex gap-2 ml-4">
+                        <button
+                          onClick={() => navigate(`/itinerary/${realTripId}/edit/${activity.activityId}`)}
+                          className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
+                        >
+                          <Edit2 size={16} className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />
+                        </button>
+                        <button
+                          onClick={() => activity.activityId && handleDeleteActivity(activity.activityId)}
+                          className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
+                        >
+                          <Trash2 size={16} className={theme === 'dark' ? 'text-red-400' : 'text-red-500'} />
+                        </button>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex gap-2 ml-4">
-                    <button
-                      onClick={() => navigate(`/itinerary/${realTripId}/edit/${activity.activityId}`)}
-                      className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
-                    >
-                      <Edit2 size={16} className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />
-                    </button>
-                    <button
-                      onClick={() => activity.activityId && handleDeleteActivity(activity.activityId)}
-                      className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
-                    >
-                      <Trash2 size={16} className={theme === 'dark' ? 'text-red-400' : 'text-red-500'} />
-                    </button>
-                  </div>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
       </div>
     </div>

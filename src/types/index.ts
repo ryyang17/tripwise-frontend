@@ -33,6 +33,7 @@ export interface Trip {
   startDate: string;  // Will be converted to/from LocalDate
   endDate: string;    // Will be converted to/from LocalDate
   destination: string;
+  destinationCoords?: { lat: number; lng: number }; // New for map integration
   description: string;
   transportation: string;  // Backend sends string, we convert it to Transportation
   createdDate: string; // Will be converted to/from LocalDateTime
@@ -45,6 +46,7 @@ export interface CreateTripDto {
   startDate: string;
   endDate: string;
   destination: string;
+  destinationCoords?: { lat: number; lng: number };
   description: string;
   transportation: Transportation;
   // isActive NIET meesturen - wordt automatisch berekend door backend

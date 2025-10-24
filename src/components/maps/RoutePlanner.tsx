@@ -1,0 +1,352 @@
+import React, { useState, useEffect } from 'react';
+import { Plus, X, MapPin, Route, Clock, Navigation } from 'lucide-react';
+import LeafletMapComponent from './LeafletMapComponent';
+import { Location } from '../../types/itinerary';
+import { Theme } from '../../types';
+
+interface RoutePlannerProps {
+  theme: Theme;
+  tripDestination?: string;
+  tripDestinationCoords?: { lat: number; lng: number };
+  activities?: Array<{
+    id: string;
+    name: string;
+    location: string;
+    locationDetails?: Location;
+    time: string;
+  }>;
+  onRouteUpdate?: (waypoints: Array<{ lat: number; lng: number; name: string; id: string }>) => void;
+}
+
+interface Waypoint {
+  id: string;
+  name: string;
+  location: Location;
+  order: number;
+  estimatedTravelTime?: string;
+}
+
+const RoutePlanner: React.FC<RoutePlannerProps> = ({
+  theme,
+  tripDestination,
+  tripDestinationCoords,
+  activities = [],
+  onRouteUpdate
+}) => {
+  const [waypoints, setWaypoints] = useState<Waypoint[]>([]);
+  const [isAddingWaypoint, setIsAddingWaypoint] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+
+  // Initialize with trip destination if available
+  useEffect(() => {
+    if (tripDestination && tripDestinationCoords && waypoints.length === 0) {
+      const destinationWaypoint: Waypoint = {
+        id: 'destination',
+        name: tripDestination,
+        location: {
+          address: tripDestination,
+          latitude: tripDestinationCoords.lat,
+          longitude: tripDestinationCoords.lng
+        },
+        order: 0
+      };
+      setWaypoints([destinationWaypoint]);
+    }
+  }, [tripDestination, tripDestinationCoords, waypoints.length]);
+
+  // Initialize with activity locations
+  useEffect(() => {
+    if (activities.length > 0 && waypoints.length <= 1) {
+      const activityWaypoints: Waypoint[] = activities
+        .filter(activity => activity.locationDetails?.latitude && activity.locationDetails?.longitude)
+        .map((activity, index) => ({
+          id: activity.id,
+          name: activity.name,
+          location: activity.locationDetails!,
+          order: waypoints.length + index
+        }));
+      
+      setWaypoints(prev => [...prev, ...activityWaypoints]);
+    }
+  }, [activities, waypoints.length]);
+
+  const handleLocationSelect = (location: Location) => {
+    setSelectedLocation(location);
+  };
+
+  const addWaypoint = () => {
+    if (selectedLocation) {
+      const newWaypoint: Waypoint = {
+        id: `waypoint_${Date.now()}`,
+        name: selectedLocation.address,
+        location: selectedLocation,
+        order: waypoints.length
+      };
+      setWaypoints(prev => [...prev, newWaypoint]);
+      setSelectedLocation(null);
+      setIsAddingWaypoint(false);
+    }
+  };
+
+  const removeWaypoint = (id: string) => {
+    setWaypoints(prev => prev.filter(wp => wp.id !== id).map((wp, index) => ({ ...wp, order: index })));
+  };
+
+  const reorderWaypoints = (dragIndex: number, hoverIndex: number) => {
+    const draggedWaypoint = waypoints[dragIndex];
+    const newWaypoints = [...waypoints];
+    newWaypoints.splice(dragIndex, 1);
+    newWaypoints.splice(hoverIndex, 0, draggedWaypoint);
+    setWaypoints(newWaypoints.map((wp, index) => ({ ...wp, order: index })));
+  };
+
+  const moveWaypointUp = (index: number) => {
+    if (index > 0) {
+      reorderWaypoints(index, index - 1);
+    }
+  };
+
+  const moveWaypointDown = (index: number) => {
+    if (index < waypoints.length - 1) {
+      reorderWaypoints(index, index + 1);
+    }
+  };
+
+  // Prepare markers for map
+  const markers = waypoints.map((waypoint, index) => ({
+    position: {
+      lat: waypoint.location.latitude!,
+      lng: waypoint.location.longitude!
+    },
+    title: `${index + 1}. ${waypoint.name}`,
+    id: waypoint.id
+  }));
+
+  // Prepare waypoints for route calculation
+  const routeWaypoints = waypoints
+    .filter(wp => wp.location.latitude && wp.location.longitude)
+    .map(wp => ({
+      lat: wp.location.latitude!,
+      lng: wp.location.longitude!
+    }));
+
+  // Update parent component when route changes
+  useEffect(() => {
+    if (onRouteUpdate && waypoints.length > 0) {
+      const routeData = waypoints.map(wp => ({
+        lat: wp.location.latitude!,
+        lng: wp.location.longitude!,
+        name: wp.name,
+        id: wp.id
+      }));
+      onRouteUpdate(routeData);
+    }
+  }, [waypoints, onRouteUpdate]);
+
+  return (
+    <div className={`space-y-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h2 className="text-2xl font-bold flex items-center">
+            <Route className="w-6 h-6 mr-2" />
+            Daily Route Planner
+          </h2>
+          <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            Plan your daily route and optimize travel between activities
+          </p>
+        </div>
+        <button
+          onClick={() => setIsAddingWaypoint(true)}
+          className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
+            theme === 'dark'
+              ? 'bg-blue-600 hover:bg-blue-700 text-white'
+              : 'bg-blue-500 hover:bg-blue-600 text-white'
+          } transition-colors`}
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add Location</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Waypoints List */}
+        <div className="lg:col-span-1">
+          <div className={`rounded-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg p-4`}>
+            <h3 className="text-lg font-semibold mb-4 flex items-center">
+              <MapPin className="w-5 h-5 mr-2" />
+              Route Stops ({waypoints.length})
+            </h3>
+            
+            {waypoints.length === 0 ? (
+              <p className={`text-center py-8 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                No stops added yet. Click "Add Location" to start planning your route.
+              </p>
+            ) : (
+              <div className="space-y-2 max-h-96 overflow-y-auto">
+                {waypoints.map((waypoint, index) => (
+                  <div
+                    key={waypoint.id}
+                    className={`p-3 rounded-lg border ${
+                      theme === 'dark'
+                        ? 'bg-slate-700 border-slate-600'
+                        : 'bg-gray-50 border-gray-200'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center space-x-2">
+                          <span className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${
+                            theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'
+                          }`}>
+                            {index + 1}
+                          </span>
+                          <span className="font-medium text-sm">{waypoint.name}</span>
+                        </div>
+                        <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                          {waypoint.location.address}
+                        </p>
+                        {waypoint.estimatedTravelTime && (
+                          <div className="flex items-center mt-1 text-xs text-blue-500">
+                            <Clock className="w-3 h-3 mr-1" />
+                            {waypoint.estimatedTravelTime}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex flex-col space-y-1">
+                        <button
+                          onClick={() => moveWaypointUp(index)}
+                          disabled={index === 0}
+                          className={`p-1 rounded text-xs ${
+                            index === 0
+                              ? 'text-gray-400 cursor-not-allowed'
+                              : theme === 'dark'
+                              ? 'text-gray-300 hover:text-white hover:bg-slate-600'
+                              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200'
+                          }`}
+                        >
+                          ↑
+                        </button>
+                        <button
+                          onClick={() => moveWaypointDown(index)}
+                          disabled={index === waypoints.length - 1}
+                          className={`p-1 rounded text-xs ${
+                            index === waypoints.length - 1
+                              ? 'text-gray-400 cursor-not-allowed'
+                              : theme === 'dark'
+                              ? 'text-gray-300 hover:text-white hover:bg-slate-600'
+                              : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200'
+                          }`}
+                        >
+                          ↓
+                        </button>
+                        <button
+                          onClick={() => removeWaypoint(waypoint.id)}
+                          className={`p-1 rounded text-xs ${
+                            theme === 'dark'
+                              ? 'text-red-400 hover:text-red-300 hover:bg-red-900/20'
+                              : 'text-red-600 hover:text-red-700 hover:bg-red-100'
+                          }`}
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Route Summary - Placeholder for future implementation */}
+            {waypoints.length >= 2 && (
+              <div className={`mt-4 p-3 rounded-lg border-t ${
+                theme === 'dark' ? 'border-slate-600' : 'border-gray-200'
+              }`}>
+                <h4 className="font-medium text-sm mb-2 flex items-center">
+                  <Navigation className="w-4 h-4 mr-1" />
+                  Route Summary
+                </h4>
+                <div className="space-y-1 text-xs">
+                  <div>Waypoints: {waypoints.length} stops</div>
+                  <div>Route planning available</div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Map */}
+        <div className="lg:col-span-2">
+          <LeafletMapComponent
+            theme={theme}
+            height="500px"
+            markers={markers}
+            showRoutes={waypoints.length >= 2}
+            waypoints={routeWaypoints}
+            onLocationSelect={isAddingWaypoint ? handleLocationSelect : undefined}
+            enableLocationSearch={isAddingWaypoint}
+            center={waypoints.length > 0 ? {
+              lat: waypoints[0].location.latitude!,
+              lng: waypoints[0].location.longitude!
+            } : undefined}
+          />
+
+          {/* Add Waypoint Modal */}
+          {isAddingWaypoint && (
+            <div className={`mt-4 p-4 rounded-lg border ${
+              theme === 'dark'
+                ? 'bg-slate-800 border-slate-600'
+                : 'bg-blue-50 border-blue-200'
+            }`}>
+              <div className="flex justify-between items-center mb-3">
+                <h4 className="font-medium">Add New Location</h4>
+                <button
+                  onClick={() => {
+                    setIsAddingWaypoint(false);
+                    setSelectedLocation(null);
+                  }}
+                  className={`text-gray-400 hover:text-gray-600`}
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className={`text-sm mb-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                Search for a location or click on the map to select a point.
+              </p>
+              {selectedLocation && (
+                <div className="space-y-3">
+                  <div className={`p-2 rounded border ${
+                    theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-200'
+                  }`}>
+                    <p className="text-sm font-medium">Selected:</p>
+                    <p className="text-xs text-gray-500">{selectedLocation.address}</p>
+                  </div>
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={addWaypoint}
+                      className="flex-1 px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm transition-colors"
+                    >
+                      Add to Route
+                    </button>
+                    <button
+                      onClick={() => setSelectedLocation(null)}
+                      className={`px-3 py-2 rounded-lg text-sm transition-colors ${
+                        theme === 'dark'
+                          ? 'bg-slate-600 hover:bg-slate-500 text-gray-300'
+                          : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
+                      }`}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default RoutePlanner;
