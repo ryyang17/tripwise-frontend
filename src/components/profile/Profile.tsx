@@ -13,7 +13,6 @@ interface ProfileProps {
 
 interface UserProfile {
   username: string;
-  name: string;
   email: string;
   bio: string;
   location: string;
@@ -60,21 +59,20 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
     const newErrors: Partial<Record<keyof UserProfile, string>> = {};
     
     if (!editForm) {
-      setErrors(newErrors);
+      console.error('Edit form is null during validation');
       return false;
     }
 
-    if (!editForm.name.trim()) {
-      newErrors.name = 'Name is required';
-    }
+    const email = editForm.email || '';
+    const bio = editForm.bio || '';
     
-    if (!editForm.email.trim()) {
+    if (!email.trim()) {
       newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.email)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       newErrors.email = 'Invalid email format';
     }
     
-    if (editForm.bio.length > 200) {
+    if (bio.length > 200) {
       newErrors.bio = 'Bio must be less than 200 characters';
     }
 
@@ -99,7 +97,8 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
   const handleSaveProfile = async () => {
     if (validateForm() && editForm) {
       try {
-        await updateUserProfile(userId, editForm);
+        // Add name field to match API requirements, using username as name
+        await updateUserProfile(userId, { ...editForm, name: editForm.username });
         // Update preferred currency in the currency hook
         updatePreferredCurrency(editForm.currency);
         setProfile(editForm);
@@ -211,7 +210,7 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
                     <User className={`w-12 h-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
                   </div>
                   <div>
-                    <h2 className={`text-3xl font-bold mb-2 ${textClass}`}>{profile.name}</h2>
+                    <h2 className={`text-3xl font-bold mb-2 ${textClass}`}>{profile.username}</h2>
                     <p className={`mb-2 ${subtextClass}`}>{profile.bio}</p>
                     <div className={`flex flex-wrap gap-4 text-sm ${subtextClass}`}>
                       <div className="flex items-center gap-1">
@@ -278,22 +277,6 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
                       placeholder="Enter your username"
                     />
                     {errors.username && <p className="text-red-500 text-sm mt-1">{errors.username}</p>}
-                  </div>
-
-                  {/* Name */}
-                  <div>
-                    <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>
-                      Name <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={editForm?.name || ''}
-                      onChange={handleInputChange}
-                      className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
-                      placeholder="Enter your name"
-                    />
-                    {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
                   </div>
 
                   {/* Email */}

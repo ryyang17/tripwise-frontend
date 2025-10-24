@@ -39,8 +39,19 @@ export const useUser = (userId?: number) => {
     setError(null);
     try {
       const data = await userService.getUserById(id);
-      setUser(data);
-      return data;
+      // Format the date using the joinDate field
+      const formattedData = {
+        ...data,
+        joinDate: data.createdDate 
+          ? new Date(data.createdDate).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric'
+            })
+          : undefined
+      };
+      setUser(formattedData);
+      return formattedData;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch user';
       setError(errorMessage);
@@ -81,6 +92,9 @@ export const useUser = (userId?: number) => {
     setLoading(true);
     setError(null);
     try {
+      // Get the current user to preserve the created date
+      const currentUser = await userService.getUserById(id);
+      
       // Ensure all fields are included
       const completeUserData: UpdateUserRequest = {
         username: userData.username || userData.email.split('@')[0], // Generate username from email if not provided
@@ -90,13 +104,24 @@ export const useUser = (userId?: number) => {
         location: userData.location || '',
         joinDate: userData.joinDate,
         favoriteDestination: userData.favoriteDestination || '',
-        travelStyle: userData.travelStyle || 'Adventure',
+        travelStyle: userData.travelStyle || '',
         notifications: userData.notifications ?? true,
-        currency: userData.currency || 'USD'
+        currency: userData.currency || ''
       };
 
       const updatedUser = await userService.updateUser(id, completeUserData);
-      setUser(updatedUser);
+      // Format the date using the existing createdDate
+      const formattedUser = {
+        ...updatedUser,
+        joinDate: currentUser.createdDate 
+          ? new Date(currentUser.createdDate).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric'
+            })
+          : undefined
+      };
+      setUser(formattedUser);
       
       // Update in the users list if it exists
       setUsers(prevUsers => 
