@@ -2,6 +2,8 @@ export type View = 'dashboard' | 'create' | 'edit' | 'list' | 'profile'| 'budget
 
 export type Transportation = 'plane' | 'car' | 'bus' | 'train';
 
+export type Theme = 'dark' | 'light';
+
 // Re-export User types
 export type { User, UserProfile, CreateUserRequest, UpdateUserRequest } from './User';
 

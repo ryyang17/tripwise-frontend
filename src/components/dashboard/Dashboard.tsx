@@ -1,17 +1,16 @@
 import React from 'react';
-//import BudgetManager from '../budget/BudgetManager';
 import HealthCheck from "../common/APICheck";
 import { useNavigate, Link } from 'react-router-dom';
+import { Theme } from '../../types';
 
 interface DashboardProps {
-  theme: 'dark' | 'light';
+  theme: Theme;
   trips: Array<any>;
   budgets: any;
-  setBudgets: (budgets: any) => void;
   toggleTheme: () => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, setBudgets, toggleTheme }) => {
+const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleTheme }) => {
   const bgClass = theme === 'dark'
     ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white'
     : 'bg-gradient-to-br from-white via-gray-100 to-white text-black';

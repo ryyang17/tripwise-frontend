@@ -3,6 +3,7 @@ import { Trip } from '../types';
 import { Budget } from '../types/Budget';
 import { Activity } from '../types/itinerary';
 import { Expense } from '../types/expense';
+import { formatCurrency } from './apiCurrency';
 
 export class PDFExportService {
   private static createHeader(doc: jsPDF, title: string): number {
@@ -39,14 +40,6 @@ export class PDFExportService {
     return new Date(dateString).toLocaleDateString();
   }
 
-  private static formatCurrency(amount: number, preferredCurrency: string): string {
-    // Use the user's preferred currency for PDF exports
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: preferredCurrency
-    }).format(amount);
-  }
-
   static async exportTripToPDF(
     trip: Trip,
     activities?: Activity[],
@@ -77,13 +70,13 @@ export class PDFExportService {
     if (budget) {
       yPosition += 10;
       yPosition = this.addSectionHeader(doc, 'Budget Information', yPosition);
-      yPosition = this.addKeyValue(doc, 'Total Budget', this.formatCurrency(budget.totalBudget, preferredCurrency), yPosition);
+      yPosition = this.addKeyValue(doc, 'Total Budget', formatCurrency(budget.totalBudget, preferredCurrency), yPosition);
       
       if (expenses && expenses.length > 0) {
         const totalSpent = expenses.reduce((sum, expense) => sum + expense.amount, 0);
         const remaining = budget.totalBudget - totalSpent;
-        yPosition = this.addKeyValue(doc, 'Total Spent', this.formatCurrency(totalSpent, preferredCurrency), yPosition);
-        yPosition = this.addKeyValue(doc, 'Remaining', this.formatCurrency(remaining, preferredCurrency), yPosition);
+        yPosition = this.addKeyValue(doc, 'Total Spent', formatCurrency(totalSpent, preferredCurrency), yPosition);
+        yPosition = this.addKeyValue(doc, 'Remaining', formatCurrency(remaining, preferredCurrency), yPosition);
       }
     }
 
@@ -147,7 +140,7 @@ export class PDFExportService {
         
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
-        yPosition = this.addKeyValue(doc, 'Amount', this.formatCurrency(expense.amount, preferredCurrency), yPosition);
+        yPosition = this.addKeyValue(doc, 'Amount', formatCurrency(expense.amount, preferredCurrency), yPosition);
         yPosition = this.addKeyValue(doc, 'Category', expense.category.categoryName, yPosition);
         yPosition = this.addKeyValue(doc, 'Date', this.formatDate(expense.expenseDate), yPosition);
         yPosition = this.addKeyValue(doc, 'Validated', expense.isValidated ? 'Yes' : 'No', yPosition);
@@ -177,7 +170,7 @@ export class PDFExportService {
       yPosition = this.addKeyValue(doc, 'Destination', budget.trip.destination, yPosition);
     }
     
-    yPosition = this.addKeyValue(doc, 'Total Budget', this.formatCurrency(budget.totalBudget, preferredCurrency), yPosition);
+    yPosition = this.addKeyValue(doc, 'Total Budget', formatCurrency(budget.totalBudget, preferredCurrency), yPosition);
     yPosition = this.addKeyValue(doc, 'Currency', preferredCurrency, yPosition);
     
     if (budget.createdDate) {
@@ -193,8 +186,8 @@ export class PDFExportService {
       const remaining = budget.totalBudget - totalSpent;
       const percentageUsed = ((totalSpent / budget.totalBudget) * 100).toFixed(1);
       
-      yPosition = this.addKeyValue(doc, 'Total Spent', this.formatCurrency(totalSpent, preferredCurrency), yPosition);
-      yPosition = this.addKeyValue(doc, 'Remaining', this.formatCurrency(remaining, preferredCurrency), yPosition);
+      yPosition = this.addKeyValue(doc, 'Total Spent', formatCurrency(totalSpent, preferredCurrency), yPosition);
+      yPosition = this.addKeyValue(doc, 'Remaining', formatCurrency(remaining, preferredCurrency), yPosition);
       yPosition = this.addKeyValue(doc, 'Budget Used', `${percentageUsed}%`, yPosition);
 
       // Expenses by Category
@@ -212,7 +205,7 @@ export class PDFExportService {
       yPosition = this.addSectionHeader(doc, 'Expenses by Category', yPosition);
       
       Object.entries(expensesByCategory).forEach(([category, data]) => {
-        yPosition = this.addKeyValue(doc, category, `${this.formatCurrency(data.total, preferredCurrency)} (${data.count} items)`, yPosition);
+        yPosition = this.addKeyValue(doc, category, `${formatCurrency(data.total, preferredCurrency)} (${data.count} items)`, yPosition);
       });
 
       // Detailed Expenses List
@@ -233,7 +226,7 @@ export class PDFExportService {
         
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
-        yPosition = this.addKeyValue(doc, 'Amount', this.formatCurrency(expense.amount, preferredCurrency), yPosition);
+        yPosition = this.addKeyValue(doc, 'Amount', formatCurrency(expense.amount, preferredCurrency), yPosition);
         yPosition = this.addKeyValue(doc, 'Category', expense.category.categoryName, yPosition);
         yPosition = this.addKeyValue(doc, 'Date', this.formatDate(expense.expenseDate), yPosition);
         

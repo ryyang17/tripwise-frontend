@@ -3,24 +3,13 @@ import { User, LogOut, Edit3, Mail, MapPin, Calendar, Globe, X, Check, Loader } 
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../hooks/useUser';
 import { useCurrency } from '../../hooks/useCurrency';
+import { UserProfile, Theme } from '../../types';
 import CurrencySelector from '../common/CurrencySelector';
 
 interface ProfileProps {
   userId: number;
   trips: any[];
-  theme: 'dark' | 'light';
-}
-
-interface UserProfile {
-  username: string;
-  email: string;
-  bio: string;
-  location: string;
-  joinDate: string;
-  favoriteDestination: string;
-  travelStyle: string;
-  notifications: boolean;
-  currency: string;
+  theme: Theme;
 }
 
 const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {

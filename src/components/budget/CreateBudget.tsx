@@ -2,9 +2,10 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useBudget } from "../../hooks/useBudget";
+import { Theme } from "../../types";
 
 interface CreateBudgetProps {
-  theme?: 'dark' | 'light';
+  theme?: Theme;
 }
 
 const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
