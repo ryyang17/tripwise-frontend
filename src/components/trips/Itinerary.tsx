@@ -1,10 +1,11 @@
 ﻿import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { MapPin, Clock, DollarSign, Plus, Edit2, Trash2, Map, List } from 'lucide-react';
+import { MapPin, Clock, DollarSign, Plus, Edit2, Trash2, Map, List, BookmarkCheck } from 'lucide-react';
 import { useItinerary } from '../../hooks/useItinerary';
 import { useNavigate } from 'react-router-dom';
 import { Theme } from '../../types';
 import RoutePlanner from '../maps/RoutePlanner';
+import BookingManager from '../bookings/BookingManager';
 
 interface ItineraryProps {
   tripId: number;
@@ -25,8 +26,8 @@ const Itinerary: React.FC<ItineraryProps> = ({
   // Prioritize URL parameter over prop to ensure correct tripId
   const realTripId = params.id ? Number(params.id) : tripId;
   const navigate = useNavigate();
-  const { activities, removeActivity, fetchActivities } = useItinerary(realTripId);
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const { activities, removeActivity } = useItinerary(realTripId);
+  const [viewMode, setViewMode] = useState<'list' | 'map' | 'bookings'>('list');
   
   const buttonClass = theme === 'dark' 
     ? 'bg-blue-600 text-white hover:bg-blue-700' 
@@ -116,7 +117,7 @@ const Itinerary: React.FC<ItineraryProps> = ({
               }`}
             >
               <List size={16} />
-              List View
+              Activities
             </button>
             <button
               onClick={() => setViewMode('map')}
@@ -128,6 +129,17 @@ const Itinerary: React.FC<ItineraryProps> = ({
             >
               <Map size={16} />
               Map & Route
+            </button>
+            <button
+              onClick={() => setViewMode('bookings')}
+              className={`px-4 py-2 flex items-center gap-2 transition-colors ${
+                viewMode === 'bookings'
+                  ? theme === 'dark' ? 'bg-blue-600 text-white' : 'bg-blue-500 text-white'
+                  : theme === 'dark' ? 'bg-slate-700 text-gray-300 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              <BookmarkCheck size={16} />
+              Bookings
             </button>
           </div>
         </div>
@@ -144,6 +156,14 @@ const Itinerary: React.FC<ItineraryProps> = ({
               onRouteUpdate={handleRouteUpdate}
             />
           </div>
+        ) : viewMode === 'bookings' ? (
+          <BookingManager
+            theme={theme}
+            tripId={realTripId}
+            tripDestination={tripDestination}
+            tripStartDate={activities.find(a => a.date)?.date}
+            tripEndDate={activities.reverse().find(a => a.date)?.date}
+          />
         ) : (
           // List View - Grouped by Date
           <>

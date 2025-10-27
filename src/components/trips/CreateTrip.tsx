@@ -3,6 +3,8 @@ import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
 import { useTrips } from "../../hooks/useTrip";
 import { useNavigate } from 'react-router-dom';
 import { Trip, Transportation } from "../../types";
+import BookingIntegration from "../bookings/BookingIntegration";
+import { SavedBookingOption } from "../../types/booking";
 
 interface CreateTripProps {
   theme: 'dark' | 'light';
@@ -32,6 +34,9 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
     description: ''
   });
 
+  const [createdTrip, setCreatedTrip] = useState<Trip | null>(null);
+  const [showBookingIntegration, setShowBookingIntegration] = useState(false);
+
   //note: transportation options for selection
   const transportationOptions: { value: Transportation; label: string; icon: any }[] = [
     { value: 'plane', label: 'Plane', icon: Plane },
@@ -52,7 +57,21 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
       description: newTrip.description
       // isActive wordt automatisch berekend door backend op basis van endDate
     };
-    await addTrip(tripToAdd);
+    
+    try {
+      const createdTripData = await addTrip(tripToAdd);
+      setCreatedTrip(createdTripData);
+      setShowBookingIntegration(true);
+    } catch (error) {
+      console.error('Failed to create trip:', error);
+    }
+  };
+
+  const handleBookingSaved = (booking: SavedBookingOption) => {
+    console.log('Booking saved:', booking);
+  };
+
+  const handleFinishCreation = () => {
     setNewTrip({
       tripName: '',
       destination: '',
@@ -61,12 +80,15 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
       transportation: 'plane',
       description: ''
     });
+    setCreatedTrip(null);
+    setShowBookingIntegration(false);
     navigate('/');
   };
 
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
-      <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+      {!showBookingIntegration ? (
+        <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
         <div className="mb-8">
           <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Create a New Trip</h2>
           <p className={`mb-8 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>Fill in the details for your upcoming adventure!</p>
@@ -205,6 +227,54 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
           </div>
         </div>
       </div>
+      ) : (
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className={`p-6 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+            <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              Trip Created Successfully! 🎉
+            </h2>
+            <p className={`mb-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+              Your trip "{createdTrip?.tripName}" has been created. Now you can search and save flight and hotel options for your trip.
+            </p>
+            <div className="flex gap-4">
+              <button
+                onClick={handleFinishCreation}
+                className={`px-6 py-3 rounded-lg transition-colors ${
+                  theme === 'dark' 
+                    ? 'bg-gray-600 text-white hover:bg-gray-700' 
+                    : 'bg-gray-500 text-white hover:bg-gray-600'
+                }`}
+              >
+                Skip Booking Search
+              </button>
+            </div>
+          </div>
+
+          {createdTrip && (
+            <BookingIntegration
+              theme={theme}
+              tripId={createdTrip.tripId}
+              tripDestination={createdTrip.destination}
+              tripStartDate={createdTrip.startDate}
+              tripEndDate={createdTrip.endDate}
+              onBookingSaved={handleBookingSaved}
+            />
+          )}
+
+          <div className={`p-6 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+            <button
+              onClick={handleFinishCreation}
+              className={`w-full px-6 py-3 rounded-lg transition-colors ${
+                theme === 'dark' 
+                  ? 'bg-blue-600 text-white hover:bg-blue-700' 
+                  : 'bg-blue-500 text-white hover:bg-blue-600'
+              }`}
+            >
+              Finish and Go to Dashboard
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -10,6 +10,18 @@ export type { User, UserProfile, CreateUserRequest, UpdateUserRequest } from './
 // Re-export TripParticipant types
 export type { TripParticipant, SharedExpenseSplit, CreateSharedExpenseDto } from './TripParticipant';
 
+// Re-export Booking types
+export type { 
+  FlightSearchParams, 
+  HotelSearchParams, 
+  FlightOffer, 
+  HotelOffer, 
+  SavedBookingOption,
+  FlightSearchResponse,
+  HotelSearchResponse,
+  LocationSearchResponse
+} from './booking';
+
 // Helper function to safely convert string to Transportation type
 export const toTransportation = (value: string | Transportation): Transportation => {
   const validTransportations: Transportation[] = ['plane', 'car', 'bus', 'train'];
