@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useCallback } from "react";
-import { getTrips, createTrip, updateTrip, deleteTrip, getTripParticipants, addTripParticipant, removeTripParticipant } from "../services/apiTrips";
+import { getTrips, createTrip, updateTrip, deleteTrip, getTripById, getTripParticipants, addTripParticipant, removeTripParticipant } from "../services/apiTrips";
 
 // Gebruik de Trip interface uit het gedeelde types bestand
 import type { Trip, UpdateTripDto, CreateTripDto, TripParticipant } from "../types/index";
@@ -156,4 +156,32 @@ export function useTripParticipants(tripId: number) {
     addParticipant, 
     removeParticipant 
   };
+}
+
+// Hook for getting a single trip by ID
+export function useSingleTrip(tripId: number) {
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchTrip = useCallback(async () => {
+    if (!tripId) return;
+    
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await getTripById(tripId);
+      setTrip(data);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [tripId]);
+
+  useEffect(() => {
+    fetchTrip();
+  }, [fetchTrip]);
+
+  return { trip, loading, error, refetch: fetchTrip };
 }

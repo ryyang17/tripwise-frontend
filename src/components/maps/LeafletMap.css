@@ -1,0 +1,37 @@
+/* Custom styles for Leaflet map to fix z-index issues */
+.leaflet-container {
+  z-index: 1 !important;
+}
+
+.leaflet-control-container {
+  z-index: 10 !important;
+}
+
+/* Ensure our search dropdown is always on top */
+.search-dropdown {
+  z-index: 1001 !important;
+  position: absolute !important;
+}
+
+/* Override Leaflet's default z-index for map panes */
+.leaflet-map-pane {
+  z-index: 1 !important;
+}
+
+.leaflet-overlay-pane {
+  z-index: 2 !important;
+}
+
+.leaflet-marker-pane {
+  z-index: 3 !important;
+}
+
+.leaflet-popup-pane {
+  z-index: 4 !important;
+}
+
+/* Search container should be above everything */
+.search-container {
+  position: relative !important;
+  z-index: 1000 !important;
+}

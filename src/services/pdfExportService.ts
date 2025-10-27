@@ -99,7 +99,7 @@ export class PDFExportService {
         
         doc.setFontSize(10);
         doc.setFont('helvetica', 'normal');
-        yPosition = this.addKeyValue(doc, 'Time', activity.time, yPosition);
+        yPosition = this.addKeyValue(doc, 'Time', activity.time || 'Not specified', yPosition);
         yPosition = this.addKeyValue(doc, 'Location', activity.location, yPosition);
         yPosition = this.addKeyValue(doc, 'Estimated Cost', activity.estimatedCost.toString(), yPosition);
         

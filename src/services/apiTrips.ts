@@ -10,6 +10,13 @@ export async function getTrips(userId: number): Promise<Trip[]> {
   return response.json();
 }
 
+// Fetch a single trip by ID
+export async function getTripById(tripId: number): Promise<Trip> {
+  const response = await fetch(`${API_BASE_URL}/${tripId}`);
+  if (!response.ok) throw new Error("Failed to fetch trip");
+  return response.json();
+}
+
 // Create a new trip
 export async function createTrip(tripData: CreateTripDto): Promise<Trip> {
   const response = await fetch(API_BASE_URL, {

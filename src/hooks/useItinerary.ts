@@ -9,12 +9,20 @@ export function useItinerary(tripId: number) {
 
     // Fetch all activities for a trip
     const fetchActivities = useCallback(async () => {
+        if (!tripId) {
+            setActivities([]);
+            setLoading(false);
+            return;
+        }
+        
         setLoading(true);
         try {
             const data = await getActivities(tripId);
+            console.log('Fetched activities for tripId', tripId, ':', data);
             setActivities(data);
             setError(null);
         } catch (err: any) {
+            console.error('Error fetching activities:', err);
             setError(err.message);
         } finally {
             setLoading(false);
@@ -23,12 +31,19 @@ export function useItinerary(tripId: number) {
 
     // Add a new activity
     const addActivity = async (activityData: CreateActivityDto) => {
+        if (!tripId) {
+            throw new Error('Trip ID is required to add an activity');
+        }
+        
         try {
             const newActivity = await createActivity(tripId, activityData);
-            setActivities(prev => [...prev, newActivity]);
+            console.log('Activity created, refetching activities...');
+            // Instead of manually updating state, refetch to ensure data consistency
+            await fetchActivities();
             setError(null);
             return newActivity;
         } catch (err: any) {
+            console.error('Error creating activity:', err);
             setError(err.message);
             throw err;
         }

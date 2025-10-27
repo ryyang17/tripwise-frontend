@@ -5,6 +5,7 @@ import { useItinerary } from '../../hooks/useItinerary';
 import { useNavigate } from 'react-router-dom';
 import { Theme } from '../../types';
 import RoutePlanner from '../maps/RoutePlanner';
+import LeafletMapComponent from '../maps/LeafletMapComponent';
 
 interface ItineraryProps {
   tripId: number;
@@ -22,9 +23,10 @@ const Itinerary: React.FC<ItineraryProps> = ({
   tripDestinationCoords 
 }) => {
   const params = useParams();
-  const realTripId = tripId ?? (params.id ? Number(params.id) : undefined);
+  // Prioritize URL parameter over prop to ensure correct tripId
+  const realTripId = params.id ? Number(params.id) : tripId;
   const navigate = useNavigate();
-  const { activities, removeActivity } = useItinerary(realTripId);
+  const { activities, removeActivity, fetchActivities } = useItinerary(realTripId);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   
   const buttonClass = theme === 'dark' 
@@ -39,14 +41,56 @@ const Itinerary: React.FC<ItineraryProps> = ({
     }
   };
 
+  // Group activities by date
+  const groupedActivities = activities.reduce((acc, activity) => {
+    const date = activity.date || 'No Date';
+    if (!acc[date]) {
+      acc[date] = [];
+    }
+    acc[date].push(activity);
+    return acc;
+  }, {} as Record<string, typeof activities>);
+
+  // Sort activities within each date by time
+  Object.keys(groupedActivities).forEach(date => {
+    groupedActivities[date].sort((a, b) => {
+      if (!a.time && !b.time) return 0;
+      if (!a.time) return 1;
+      if (!b.time) return -1;
+      return a.time.localeCompare(b.time);
+    });
+  });
+
+  // Sort dates
+  const sortedDates = Object.keys(groupedActivities).sort((a, b) => {
+    if (a === 'No Date') return 1;
+    if (b === 'No Date') return -1;
+    return new Date(a).getTime() - new Date(b).getTime();
+  });
+
   // Prepare activities for route planner
-  const activitiesForRoute = activities.map(activity => ({
-    id: activity.activityId?.toString() || `temp_${Date.now()}`,
-    name: activity.name,
-    location: activity.location,
-    locationDetails: activity.locationDetails,
-    time: activity.time
-  }));
+  const activitiesForRoute = activities
+    .filter(activity => activity.locationDetails?.latitude && activity.locationDetails?.longitude)
+    .map(activity => ({
+      id: activity.activityId?.toString() || `temp_${Date.now()}`,
+      name: activity.name,
+      location: activity.location,
+      locationDetails: activity.locationDetails,
+      time: activity.time || '00:00',
+      date: activity.date
+    }));
+
+  // Prepare markers for map view
+  const mapMarkers = activities
+    .filter(activity => activity.locationDetails?.latitude && activity.locationDetails?.longitude)
+    .map(activity => ({
+      id: activity.activityId?.toString() || `temp_${Date.now()}`,
+      position: {
+        lat: activity.locationDetails!.latitude!,
+        lng: activity.locationDetails!.longitude!
+      },
+      title: `${activity.name} ${activity.date ? `(${new Date(activity.date).toLocaleDateString()})` : ''}${activity.time ? ` - ${activity.time}` : ''}`
+    }));
 
   const handleRouteUpdate = (waypoints: Array<{ lat: number; lng: number; name: string; id: string }>) => {
     // This could be used to update activity order or save route preferences
@@ -103,15 +147,37 @@ const Itinerary: React.FC<ItineraryProps> = ({
 
         {/* Content based on view mode */}
         {viewMode === 'map' ? (
-          <RoutePlanner
-            theme={theme}
-            tripDestination={tripDestination}
-            tripDestinationCoords={tripDestinationCoords}
-            activities={activitiesForRoute}
-            onRouteUpdate={handleRouteUpdate}
-          />
+          <div className="space-y-6">
+            {/* Activities Map */}
+            <div className={`p-6 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
+              <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+                <MapPin className="w-5 h-5" />
+                Activities Map
+              </h3>
+              <LeafletMapComponent
+                theme={theme}
+                center={tripDestinationCoords}
+                height="400px"
+                markers={mapMarkers}
+                showRoutes={true}
+                waypoints={mapMarkers.map(m => m.position)}
+              />
+              <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                {mapMarkers.length} of {activities.length} activities have location data
+              </p>
+            </div>
+
+            {/* Route Planner */}
+            <RoutePlanner
+              theme={theme}
+              tripDestination={tripDestination}
+              tripDestinationCoords={tripDestinationCoords}
+              activities={activitiesForRoute}
+              onRouteUpdate={handleRouteUpdate}
+            />
+          </div>
         ) : (
-          // List View
+          // List View - Grouped by Date
           <>
             {activities.length === 0 ? (
               <div className={`text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -119,53 +185,82 @@ const Itinerary: React.FC<ItineraryProps> = ({
                 <p className="text-sm">Click "Add Activity" to start planning your itinerary</p>
               </div>
             ) : (
-              <div className="space-y-6">
-                {activities.map(activity => (
-                  <div
-                    key={activity.activityId}
-                    className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'} hover:shadow-md transition-shadow`}
-                  >
-                    <div className="flex justify-between items-start">
-                      <div className="flex-1">
-                        <h3 className="text-lg font-semibold mb-2">{activity.name}</h3>
-                        <div className="space-y-2">
-                          {activity.time && (
-                            <div className="flex items-center gap-2">
-                              <Clock className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
-                              <span className="text-sm">{activity.time}</span>
+              <div className="space-y-8">
+                {sortedDates.map(date => (
+                  <div key={date} className="space-y-4">
+                    {/* Date Header */}
+                    <div className={`sticky top-0 z-10 py-3 px-4 rounded-lg ${theme === 'dark' ? 'bg-slate-600' : 'bg-blue-100'}`}>
+                      <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-blue-900'}`}>
+                        {date === 'No Date' ? 'Unscheduled Activities' : new Date(date).toLocaleDateString('en-US', { 
+                          weekday: 'long', 
+                          year: 'numeric', 
+                          month: 'long', 
+                          day: 'numeric' 
+                        })}
+                      </h3>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-blue-700'}`}>
+                        {groupedActivities[date].length} {groupedActivities[date].length === 1 ? 'activity' : 'activities'}
+                      </p>
+                    </div>
+
+                    {/* Activities for this date */}
+                    <div className="space-y-4">
+                      {groupedActivities[date].map((activity, index) => (
+                        <div
+                          key={activity.activityId || `temp-${index}-${activity.name}`}
+                          className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'} hover:shadow-md transition-shadow`}
+                        >
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <h4 className="text-lg font-semibold mb-2">{activity.name}</h4>
+                              <div className="space-y-2">
+                                {activity.time && (
+                                  <div className="flex items-center gap-2">
+                                    <Clock className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
+                                    <span className="text-sm">{activity.time}</span>
+                                  </div>
+                                )}
+                                {activity.location && (
+                                  <div className="flex items-center gap-2">
+                                    <MapPin className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
+                                    <span className="text-sm">{activity.location}</span>
+                                    {activity.locationDetails && (
+                                      <span className={`text-xs ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
+                                        📍
+                                      </span>
+                                    )}
+                                  </div>
+                                )}
+                                {activity.estimatedCost > 0 && (
+                                  <div className="flex items-center gap-2">
+                                    <DollarSign className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
+                                    <span className="text-sm">${activity.estimatedCost.toFixed(2)}</span>
+                                  </div>
+                                )}
+                                {activity.description && (
+                                  <p className={`mt-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                                    {activity.description}
+                                  </p>
+                                )}
+                              </div>
                             </div>
-                          )}
-                          {activity.location && (
-                            <div className="flex items-center gap-2">
-                              <MapPin className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
-                              <span className="text-sm">{activity.location}</span>
+                            <div className="flex gap-2 ml-4">
+                              <button
+                                onClick={() => navigate(`/itinerary/${realTripId}/edit/${activity.activityId}`)}
+                                className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
+                              >
+                                <Edit2 size={16} className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />
+                              </button>
+                              <button
+                                onClick={() => activity.activityId && handleDeleteActivity(activity.activityId)}
+                                className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
+                              >
+                                <Trash2 size={16} className={theme === 'dark' ? 'text-red-400' : 'text-red-500'} />
+                              </button>
                             </div>
-                          )}
-                          {activity.estimatedCost > 0 && (
-                            <div className="flex items-center gap-2">
-                              <DollarSign className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
-                              <span className="text-sm">${activity.estimatedCost.toFixed(2)}</span>
-                            </div>
-                          )}
-                          {activity.description && (
-                            <p className={`mt-2 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>{activity.description}</p>
-                          )}
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex gap-2 ml-4">
-                        <button
-                          onClick={() => navigate(`/itinerary/${realTripId}/edit/${activity.activityId}`)}
-                          className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
-                        >
-                          <Edit2 size={16} className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />
-                        </button>
-                        <button
-                          onClick={() => activity.activityId && handleDeleteActivity(activity.activityId)}
-                          className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
-                        >
-                          <Trash2 size={16} className={theme === 'dark' ? 'text-red-400' : 'text-red-500'} />
-                        </button>
-                      </div>
+                      ))}
                     </div>
                   </div>
                 ))}

@@ -14,6 +14,7 @@ interface RoutePlannerProps {
     location: string;
     locationDetails?: Location;
     time: string;
+    date?: string;
   }>;
   onRouteUpdate?: (waypoints: Array<{ lat: number; lng: number; name: string; id: string }>) => void;
 }
@@ -54,17 +55,30 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
     }
   }, [tripDestination, tripDestinationCoords, waypoints.length]);
 
-  // Initialize with activity locations
+  // Initialize with activity locations - sorted by date and time
   useEffect(() => {
     if (activities.length > 0 && waypoints.length <= 1) {
-      const activityWaypoints: Waypoint[] = activities
+      const sortedActivities = [...activities]
         .filter(activity => activity.locationDetails?.latitude && activity.locationDetails?.longitude)
-        .map((activity, index) => ({
-          id: activity.id,
-          name: activity.name,
-          location: activity.locationDetails!,
-          order: waypoints.length + index
-        }));
+        .sort((a, b) => {
+          // First sort by date
+          const dateA = a.date || '9999-12-31';
+          const dateB = b.date || '9999-12-31';
+          if (dateA !== dateB) {
+            return dateA.localeCompare(dateB);
+          }
+          // Then sort by time
+          const timeA = a.time || '23:59';
+          const timeB = b.time || '23:59';
+          return timeA.localeCompare(timeB);
+        });
+
+      const activityWaypoints: Waypoint[] = sortedActivities.map((activity, index) => ({
+        id: activity.id,
+        name: `${activity.name}${activity.date ? ` (${new Date(activity.date).toLocaleDateString()})` : ''}${activity.time ? ` - ${activity.time}` : ''}`,
+        location: activity.locationDetails!,
+        order: waypoints.length + index
+      }));
       
       setWaypoints(prev => [...prev, ...activityWaypoints]);
     }

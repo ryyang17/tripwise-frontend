@@ -4,6 +4,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css';
 import 'leaflet-defaulticon-compatibility';
+import './LeafletMap.css';
 import { MapPin, Route, Search } from 'lucide-react';
 import { Location } from '../../types/itinerary';
 import { Theme } from '../../types';
@@ -112,6 +113,21 @@ const LeafletMapComponent: React.FC<LeafletMapComponentProps> = ({
   const [selectedLocation, setSelectedLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const mapRef = useRef<any>(null);
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  // Close search results when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
+        setSearchResults([]);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   // Search function using Nominatim
   const searchLocation = useCallback(async (query: string) => {
@@ -190,24 +206,24 @@ const LeafletMapComponent: React.FC<LeafletMapComponentProps> = ({
     <div className={`rounded-lg overflow-hidden ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
       {/* Search Input */}
       {enableLocationSearch && (
-        <div className="p-4 border-b border-gray-200 dark:border-slate-700">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <div className="p-4 border-b border-gray-200 dark:border-slate-700 search-container">
+          <div className="relative" ref={searchContainerRef}>
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 z-10" />
             <input
               type="text"
               placeholder="Search for a location..."
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
-              className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
+              className={`w-full pl-10 pr-4 py-3 rounded-lg border ${
                 theme === 'dark' 
                   ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' 
                   : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-              } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+              } focus:ring-2 focus:ring-blue-500 focus:border-transparent relative z-20`}
             />
             
             {/* Search Results Dropdown */}
             {(searchResults.length > 0 || isSearching) && (
-              <div className={`absolute top-full left-0 right-0 mt-1 rounded-lg border shadow-lg z-50 ${
+              <div className={`search-dropdown top-full left-0 right-0 mt-2 rounded-lg border shadow-xl max-h-64 overflow-y-auto ${
                 theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'
               }`}>
                 {isSearching ? (
@@ -237,7 +253,7 @@ const LeafletMapComponent: React.FC<LeafletMapComponentProps> = ({
       )}
 
       {/* Map Container */}
-      <div style={{ height }}>
+      <div style={{ height }} className="relative z-0">
         <MapContainer
           center={[center.lat, center.lng]}
           zoom={zoom}

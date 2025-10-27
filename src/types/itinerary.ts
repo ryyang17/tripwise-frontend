@@ -11,7 +11,8 @@ export interface Activity {
     tripId: number;
     name: string;
     description: string;
-    time: string;
+    date?: string; // Activity date (YYYY-MM-DD format)
+    time?: string; // Made optional to match backend (HH:MM format)
     location: string; // Keep as string for backward compatibility
     locationDetails?: Location; // New detailed location info
     estimatedCost: number;
@@ -22,7 +23,8 @@ export interface CreateActivityDto {
     tripId: number;
     name: string;
     description: string;
-    time: string;
+    date?: string; // Optional activity date
+    time?: string; // Made optional to match backend expectations
     location: string;
     locationDetails?: Location;
     estimatedCost: number;
