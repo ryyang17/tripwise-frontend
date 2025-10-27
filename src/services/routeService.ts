@@ -44,12 +44,17 @@ export class RouteService {
       });
 
       if (!response.ok) {
-        console.warn('OpenRouteService API error, falling back to simple line');
+        console.warn('OpenRouteService API error, falling back to simple line calculation');
         return this.createFallbackRoute(waypoints);
       }
 
       const data = await response.json();
       const route = data.routes[0];
+
+      console.log('Using OpenRouteService API route:', {
+        distance: route.summary.distance,
+        duration: route.summary.duration
+      });
 
       return {
         coordinates: route.geometry.coordinates.map((coord: [number, number]) => [coord[1], coord[0]]), // Convert back to [lat, lng]
@@ -78,10 +83,18 @@ export class RouteService {
       totalDistance += dist;
     }
 
+    const duration = (totalDistance / 1000) * 60 * 2.4; // 25 km/h average (2.5km = 6min)
+    
+    console.log('Using fallback route calculation:', {
+      distance: totalDistance,
+      duration: duration,
+      note: 'Based on straight-line distance at 25 km/h average (2.5km = 6min)'
+    });
+
     return {
       coordinates,
       distance: totalDistance,
-      duration: (totalDistance / 1000) * 60 * 3, // Rough estimate: 20 km/h average
+      duration: duration,
       instructions: ['Follow the route as indicated on the map']
     };
   }

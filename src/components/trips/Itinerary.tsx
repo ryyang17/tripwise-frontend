@@ -5,7 +5,6 @@ import { useItinerary } from '../../hooks/useItinerary';
 import { useNavigate } from 'react-router-dom';
 import { Theme } from '../../types';
 import RoutePlanner from '../maps/RoutePlanner';
-import LeafletMapComponent from '../maps/LeafletMapComponent';
 
 interface ItineraryProps {
   tripId: number;
@@ -80,18 +79,6 @@ const Itinerary: React.FC<ItineraryProps> = ({
       date: activity.date
     }));
 
-  // Prepare markers for map view
-  const mapMarkers = activities
-    .filter(activity => activity.locationDetails?.latitude && activity.locationDetails?.longitude)
-    .map(activity => ({
-      id: activity.activityId?.toString() || `temp_${Date.now()}`,
-      position: {
-        lat: activity.locationDetails!.latitude!,
-        lng: activity.locationDetails!.longitude!
-      },
-      title: `${activity.name} ${activity.date ? `(${new Date(activity.date).toLocaleDateString()})` : ''}${activity.time ? ` - ${activity.time}` : ''}`
-    }));
-
   const handleRouteUpdate = (waypoints: Array<{ lat: number; lng: number; name: string; id: string }>) => {
     // This could be used to update activity order or save route preferences
     console.log('Route updated:', waypoints);
@@ -148,25 +135,6 @@ const Itinerary: React.FC<ItineraryProps> = ({
         {/* Content based on view mode */}
         {viewMode === 'map' ? (
           <div className="space-y-6">
-            {/* Activities Map */}
-            <div className={`p-6 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-              <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
-                <MapPin className="w-5 h-5" />
-                Activities Map
-              </h3>
-              <LeafletMapComponent
-                theme={theme}
-                center={tripDestinationCoords}
-                height="400px"
-                markers={mapMarkers}
-                showRoutes={true}
-                waypoints={mapMarkers.map(m => m.position)}
-              />
-              <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                {mapMarkers.length} of {activities.length} activities have location data
-              </p>
-            </div>
-
             {/* Route Planner */}
             <RoutePlanner
               theme={theme}

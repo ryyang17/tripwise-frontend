@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, X, MapPin, Route, Clock, Navigation } from 'lucide-react';
 import LeafletMapComponent from './LeafletMapComponent';
 import { Location } from '../../types/itinerary';
 import { Theme } from '../../types';
+import { RouteService } from '../../services/routeService';
 
 interface RoutePlannerProps {
   theme: Theme;
@@ -27,6 +28,12 @@ interface Waypoint {
   estimatedTravelTime?: string;
 }
 
+interface RouteInfo {
+  totalDistance: number;
+  totalDuration: number;
+  instructions: string[];
+}
+
 const RoutePlanner: React.FC<RoutePlannerProps> = ({
   theme,
   tripDestination,
@@ -37,6 +44,8 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
   const [waypoints, setWaypoints] = useState<Waypoint[]>([]);
   const [isAddingWaypoint, setIsAddingWaypoint] = useState(false);
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+  const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
+  const [isCalculatingRoute, setIsCalculatingRoute] = useState(false);
 
   // Initialize with trip destination if available
   useEffect(() => {
@@ -83,6 +92,38 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
       setWaypoints(prev => [...prev, ...activityWaypoints]);
     }
   }, [activities, waypoints.length]);
+
+  const calculateRoute = useCallback(async () => {
+    if (waypoints.length >= 2) {
+      setIsCalculatingRoute(true);
+      try {
+        const routePoints = waypoints.map(wp => ({
+          lat: wp.location.latitude!,
+          lng: wp.location.longitude!
+        }));
+        
+        const route = await RouteService.calculateRoute(routePoints);
+        if (route) {
+          setRouteInfo({
+            totalDistance: route.distance,
+            totalDuration: route.duration,
+            instructions: route.instructions || []
+          });
+        }
+      } catch (error) {
+        console.error('Failed to calculate route:', error);
+        setRouteInfo(null);
+      } finally {
+        setIsCalculatingRoute(false);
+      }
+    } else {
+      setRouteInfo(null);
+    }
+  }, [waypoints]);
+
+  useEffect(() => {
+    calculateRoute();
+  }, [calculateRoute]);
 
   const handleLocationSelect = (location: Location) => {
     setSelectedLocation(location);
@@ -169,6 +210,11 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
           <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             Plan your daily route and optimize travel between activities
           </p>
+          {activities.length > 0 && (
+            <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+              {activities.filter(a => a.locationDetails?.latitude && a.locationDetails?.longitude).length} of {activities.length} activities have location data
+            </p>
+          )}
         </div>
         <button
           onClick={() => setIsAddingWaypoint(true)}
@@ -271,18 +317,52 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
               </div>
             )}
 
-            {/* Route Summary - Placeholder for future implementation */}
+            {/* Route Summary */}
             {waypoints.length >= 2 && (
               <div className={`mt-4 p-3 rounded-lg border-t ${
                 theme === 'dark' ? 'border-slate-600' : 'border-gray-200'
               }`}>
-                <h4 className="font-medium text-sm mb-2 flex items-center">
-                  <Navigation className="w-4 h-4 mr-1" />
-                  Route Summary
+                <h4 className="font-medium text-sm mb-2 flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Navigation className="w-4 h-4 mr-1" />
+                    Route Summary
+                    {isCalculatingRoute && (
+                      <span className="ml-2 text-xs text-blue-500">Calculating...</span>
+                    )}
+                  </div>
+                  <button
+                    onClick={calculateRoute}
+                    disabled={isCalculatingRoute}
+                    className={`text-xs px-2 py-1 rounded ${
+                      theme === 'dark' 
+                        ? 'bg-blue-600 hover:bg-blue-700 text-white disabled:bg-slate-600' 
+                        : 'bg-blue-500 hover:bg-blue-600 text-white disabled:bg-gray-400'
+                    } transition-colors`}
+                  >
+                    {isCalculatingRoute ? '...' : 'Refresh'}
+                  </button>
                 </h4>
                 <div className="space-y-1 text-xs">
                   <div>Waypoints: {waypoints.length} stops</div>
-                  <div>Route planning available</div>
+                  {routeInfo ? (
+                    <>
+                      <div className="flex items-center">
+                        <span className="w-2 h-2 bg-blue-500 rounded-full mr-2"></span>
+                        Distance: {RouteService.formatDistance(routeInfo.totalDistance)}
+                      </div>
+                      <div className="flex items-center">
+                        <Clock className="w-3 h-3 mr-1" />
+                        Duration: {RouteService.formatDuration(routeInfo.totalDuration)}
+                      </div>
+                      <div className={`text-xs ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
+                        ✓ Route calculated
+                      </div>
+                    </>
+                  ) : (
+                    <div className={`text-xs ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-600'}`}>
+                      Click on waypoints to calculate route
+                    </div>
+                  )}
                 </div>
               </div>
             )}
