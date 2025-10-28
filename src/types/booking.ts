@@ -8,7 +8,7 @@ export interface FlightSearchParams {
   returnDate?: string;
   adults: number;
   children?: number;
-  travelClass?: 'ECONOMY' | 'PREMIUM_ECONOMY' | 'BUSINESS' | 'FIRST';
+  travelClass?: 'ECONOMY';
 }
 
 export interface FlightOffer {
@@ -29,6 +29,10 @@ export interface FlightOffer {
   };
   validatingAirlineCodes: string[];
   travelerPricings: TravelerPricing[];
+  // Best price analysis properties
+  isBestPrice?: boolean;
+  savingsFromBest?: number;
+  priceRank?: number;
 }
 
 export interface FlightItinerary {
@@ -281,6 +285,12 @@ export interface FlightSearchResponse {
     count: number;
     links?: {
       self: string;
+    };
+    bestPriceAnalysis?: {
+      lowestPrice: string;
+      highestPrice: string;
+      averagePrice: string;
+      totalOptions: number;
     };
   };
   data: FlightOffer[];

@@ -11,9 +11,13 @@ import {
   BookmarkCheck,
   ExternalLink,
   Clock,
-  Euro
+  Euro,
+  TrendingDown,
+  Award,
+  AlertCircle,
+  CheckCircle
 } from 'lucide-react';
-import { ExternalBookingService } from '../../services/externalBookingService';
+import { ExternalBookingService } from './externalBookingService';
 import {
   FlightSearchParams,
   HotelSearchParams,
@@ -45,6 +49,8 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<BookingType>('flights');
   const [isLoading, setIsLoading] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [searchSuccess, setSearchSuccess] = useState<string | null>(null);
   
   // Flight search state
   const [flightParams, setFlightParams] = useState<FlightSearchParams>({
@@ -57,6 +63,7 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
     travelClass: 'ECONOMY'
   });
   const [flightResults, setFlightResults] = useState<FlightOffer[]>([]);
+  const [flightSearchMeta, setFlightSearchMeta] = useState<any>(null);
 
   // Hotel search state
   const [hotelParams, setHotelParams] = useState<HotelSearchParams>({
@@ -98,34 +105,159 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
   };
 
   const searchFlights = async () => {
+    // Reset previous messages
+    setSearchError(null);
+    setSearchSuccess(null);
+    
     if (!flightParams.origin || !flightParams.destination || !flightParams.departureDate) {
+      setSearchError('Please fill in all required fields: origin, destination, and departure date');
       return;
+    }
+
+    // Validate dates
+    const departureDate = new Date(flightParams.departureDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (departureDate < today) {
+      setSearchError('Departure date cannot be in the past');
+      return;
+    }
+
+    if (flightParams.returnDate) {
+      const returnDate = new Date(flightParams.returnDate);
+      if (returnDate <= departureDate) {
+        setSearchError('Return date must be after departure date');
+        return;
+      }
+    }
+
+    // Validate passenger count
+    if (!flightParams.adults || flightParams.adults < 1 || flightParams.adults > 9) {
+      setSearchError('Number of adults must be between 1 and 9');
+      return;
+    }
+
+    if (flightParams.children && (flightParams.children < 0 || flightParams.children > 8)) {
+      setSearchError('Number of children must be between 0 and 8');
+      return;
+    }
+
+    // Validate travel class
+    const validClasses = ['ECONOMY'];
+    if (!validClasses.includes(flightParams.travelClass || '')) {
+      console.warn('Invalid travel class, defaulting to ECONOMY');
+      setFlightParams(prev => ({ ...prev, travelClass: 'ECONOMY' }));
     }
 
     setIsLoading(true);
     try {
-      const response = await ExternalBookingService.searchFlights(flightParams);
-      setFlightResults(response.data);
+      console.log('Searching flights with params:', {
+        ...flightParams,
+        travelClass: flightParams.travelClass || 'ECONOMY'
+      });
+      
+      const response = await ExternalBookingService.searchFlights({
+        ...flightParams,
+        travelClass: flightParams.travelClass || 'ECONOMY'
+      });
+      
+      console.log('Flight search response:', response);
+      setFlightResults(response.data || []);
+      setFlightSearchMeta(response.meta || null);
+      
+      if (response.data?.length === 0) {
+        setSearchError('No flights found for your search criteria. Try different dates or airports.');
+      } else {
+        setSearchSuccess(`Found ${response.data?.length || 0} flight options!`);
+        // Clear success message after 3 seconds
+        setTimeout(() => setSearchSuccess(null), 3000);
+      }
     } catch (error) {
       console.error('Flight search failed:', error);
       setFlightResults([]);
+      setFlightSearchMeta(null);
+      
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      
+      if (errorMessage.includes('daily limit reached')) {
+        setSearchError('Daily API limit reached for flight searches. Please try again tomorrow.');
+      } else if (errorMessage.includes('API credentials missing')) {
+        setSearchError('API credentials not configured. Please contact administrator.');
+      } else {
+        setSearchError('Failed to search flights. Please check your search criteria and try again.');
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   const searchHotels = async () => {
+    // Reset previous messages
+    setSearchError(null);
+    setSearchSuccess(null);
+    
     if (!hotelParams.cityCode || !hotelParams.checkInDate || !hotelParams.checkOutDate) {
+      setSearchError('Please fill in all required fields: city, check-in date, and check-out date');
+      return;
+    }
+
+    // Validate dates
+    const checkInDate = new Date(hotelParams.checkInDate);
+    const checkOutDate = new Date(hotelParams.checkOutDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (checkInDate < today) {
+      setSearchError('Check-in date cannot be in the past');
+      return;
+    }
+
+    if (checkOutDate <= checkInDate) {
+      setSearchError('Check-out date must be after check-in date');
+      return;
+    }
+
+    // Validate guest count
+    if (!hotelParams.adults || hotelParams.adults < 1 || hotelParams.adults > 8) {
+      setSearchError('Number of adults must be between 1 and 8');
+      return;
+    }
+
+    if (!hotelParams.roomQuantity || hotelParams.roomQuantity < 1 || hotelParams.roomQuantity > 5) {
+      setSearchError('Number of rooms must be between 1 and 5');
       return;
     }
 
     setIsLoading(true);
     try {
+      console.log('Searching hotels with params:', hotelParams);
+      
       const response = await ExternalBookingService.searchHotels(hotelParams);
-      setHotelResults(response.data);
+      
+      console.log('Hotel search response:', response);
+      setHotelResults(response.data || []);
+      
+      if (response.data?.length === 0) {
+        setSearchError('No hotels found for your search criteria. Try different dates or location.');
+      } else {
+        setSearchSuccess(`Found ${response.data?.length || 0} hotel options!`);
+        // Clear success message after 3 seconds
+        setTimeout(() => setSearchSuccess(null), 3000);
+      }
     } catch (error) {
       console.error('Hotel search failed:', error);
       setHotelResults([]);
+      
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      
+      if (errorMessage.includes('daily limit reached')) {
+        setSearchError('Daily API limit reached for hotel searches. Please try again tomorrow.');
+      } else if (errorMessage.includes('API credentials missing')) {
+        setSearchError('API credentials not configured. Please contact administrator.');
+      } else {
+        setSearchError('Failed to search hotels. Please check your search criteria and try again.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -271,16 +403,54 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
       {/* Flight Search */}
       {activeTab === 'flights' && (
         <div className="space-y-6">
+          {/* Search Tips */}
+          <div className={`${themeClasses.card} border rounded-lg p-4 bg-gradient-to-r ${
+            theme === 'dark' 
+              ? 'from-blue-900/20 to-purple-900/20 border-blue-800' 
+              : 'from-blue-50 to-purple-50 border-blue-200'
+          }`}>
+            <div className="flex items-start gap-3">
+              <div className={`p-2 rounded-lg ${
+                theme === 'dark' ? 'bg-blue-600' : 'bg-blue-500'
+              }`}>
+                <TrendingDown className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className={`font-semibold mb-2 ${
+                  theme === 'dark' ? 'text-blue-300' : 'text-blue-900'
+                }`}>
+                  Find the Best Flight Deals
+                </h3>
+                <div className={`text-sm space-y-1 ${
+                  theme === 'dark' ? 'text-blue-200' : 'text-blue-800'
+                }`}>
+                  <div>• Use airport codes (e.g., LAX, JFK, LHR) for better results</div>
+                  <div>• Best prices are highlighted with badges</div>
+                  <div>• Compare direct vs connecting flights</div>
+                  <div>• Book early for better availability</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className={`${themeClasses.card} border rounded-lg p-4`}>
-            <h3 className="text-lg font-semibold mb-4">Search Flights</h3>
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Plane className="w-5 h-5" />
+              Search Flights
+              <span className={`text-sm font-normal px-2 py-1 rounded ${
+                theme === 'dark' ? 'bg-green-800 text-green-200' : 'bg-green-100 text-green-700'
+              }`}>
+                Economy Class Only
+              </span>
+            </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <div>
                 <label className="block text-sm font-medium mb-1">From</label>
                 <div className="relative">
                   <input
                     type="text"
-                    className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
-                    placeholder="Origin airport"
+                    className={`w-full px-3 py-2 pr-10 border rounded-md ${themeClasses.input}`}
+                    placeholder="e.g., New York, JFK, LAX"
                     value={flightParams.origin}
                     onChange={(e) => {
                       setFlightParams(prev => ({ ...prev, origin: e.target.value }));
@@ -290,6 +460,7 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                   />
                   <MapPin className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">Airport code or city name</div>
               </div>
 
               <div>
@@ -297,8 +468,8 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                 <div className="relative">
                   <input
                     type="text"
-                    className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
-                    placeholder="Destination airport"
+                    className={`w-full px-3 py-2 pr-10 border rounded-md ${themeClasses.input}`}
+                    placeholder="e.g., London, Paris, CDG"
                     value={flightParams.destination}
                     onChange={(e) => {
                       setFlightParams(prev => ({ ...prev, destination: e.target.value }));
@@ -307,6 +478,7 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                   />
                   <MapPin className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">Airport code or city name</div>
               </div>
 
               <div>
@@ -351,34 +523,54 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Class</label>
-                <select
-                  className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
-                  value={flightParams.travelClass}
-                  onChange={(e) => setFlightParams(prev => ({ ...prev, travelClass: e.target.value as any }))}
-                >
-                  <option value="ECONOMY">Economy</option>
-                  <option value="PREMIUM_ECONOMY">Premium Economy</option>
-                  <option value="BUSINESS">Business</option>
-                  <option value="FIRST">First</option>
-                </select>
+                <label className="block text-sm font-medium mb-1">Travel Class</label>
+                <div className={`w-full px-3 py-2 border rounded-md ${themeClasses.input} bg-gray-100 ${
+                  theme === 'dark' ? 'bg-gray-700' : 'bg-gray-100'
+                } cursor-not-allowed flex items-center justify-between`}>
+                  <span>Economy Class</span>
+                  <span className={`text-xs px-2 py-1 rounded ${
+                    theme === 'dark' ? 'bg-blue-800 text-blue-200' : 'bg-blue-100 text-blue-700'
+                  }`}>
+                    Only option
+                  </span>
+                </div>
+                <div className="text-xs opacity-60 mt-1">Standard seating and service</div>
               </div>
             </div>
 
+            {/* Feedback Messages */}
+            {searchError && (
+              <div className={`mb-4 p-3 rounded-lg flex items-center gap-2 ${
+                theme === 'dark' ? 'bg-red-900/20 text-red-300 border border-red-800' : 'bg-red-50 text-red-700 border border-red-200'
+              }`}>
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span className="text-sm">{searchError}</span>
+              </div>
+            )}
+
+            {searchSuccess && (
+              <div className={`mb-4 p-3 rounded-lg flex items-center gap-2 ${
+                theme === 'dark' ? 'bg-green-900/20 text-green-300 border border-green-800' : 'bg-green-50 text-green-700 border border-green-200'
+              }`}>
+                <CheckCircle className="w-4 h-4 flex-shrink-0" />
+                <span className="text-sm">{searchSuccess}</span>
+              </div>
+            )}
+
             <button
-              className={`${themeClasses.button} text-white px-6 py-2 rounded-md font-medium flex items-center gap-2 disabled:opacity-50`}
+              className={`${themeClasses.button} text-white px-6 py-2 rounded-md font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200`}
               onClick={searchFlights}
               disabled={isLoading || !flightParams.origin || !flightParams.destination || !flightParams.departureDate}
             >
               {isLoading ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                  Searching...
+                  Searching Flights...
                 </>
               ) : (
                 <>
                   <Search className="w-4 h-4" />
-                  Search Flights
+                  Search {flightParams.adults + (flightParams.children || 0)} Passenger{(flightParams.adults + (flightParams.children || 0)) > 1 ? 's' : ''} • Economy
                 </>
               )}
             </button>
@@ -387,62 +579,161 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
           {/* Flight Results */}
           {flightResults.length > 0 && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold">Flight Options</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-semibold">Flight Options ({flightResults.length})</h3>
+                {flightSearchMeta?.bestPriceAnalysis && (
+                  <div className="flex items-center gap-4 text-sm">
+                    <div className={`flex items-center gap-1 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
+                      <TrendingDown className="w-4 h-4" />
+                      <span>Best: €{flightSearchMeta.bestPriceAnalysis.lowestPrice}</span>
+                    </div>
+                    <div className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      Avg: €{flightSearchMeta.bestPriceAnalysis.averagePrice}
+                    </div>
+                  </div>
+                )}
+              </div>
+              
               {flightResults.map((flight) => {
                 const segment = flight.itineraries[0]?.segments[0];
                 const isSaved = savedBookings.some(b => b.type === 'flight' && (b.externalData as FlightOffer).id === flight.id);
+                const price = parseFloat(flight.price.total);
                 
                 return (
-                  <div key={flight.id} className={`${themeClasses.card} border rounded-lg p-4`}>
+                  <div key={flight.id} className={`${themeClasses.card} border rounded-lg p-4 relative overflow-hidden ${
+                    flight.isBestPrice ? 'ring-2 ring-green-500' : ''
+                  }`}>
+                    {/* Best Price Badge */}
+                    {flight.isBestPrice && (
+                      <div className="absolute top-0 right-0 bg-green-500 text-white px-3 py-1 text-xs font-bold rounded-bl-lg flex items-center gap-1">
+                        <Award className="w-3 h-3" />
+                        BEST PRICE
+                      </div>
+                    )}
+                    
+                    {/* Savings Badge */}
+                    {flight.savingsFromBest && flight.savingsFromBest > 0 && (
+                      <div className="absolute top-0 left-0 bg-orange-500 text-white px-2 py-1 text-xs rounded-br-lg">
+                        +€{flight.savingsFromBest.toFixed(2)} vs best
+                      </div>
+                    )}
+                    
                     <div className="flex justify-between items-start">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-4 mb-2">
-                          <div className="text-lg font-semibold">
+                      <div className="flex-1 pr-4">
+                        <div className="flex items-center gap-4 mb-3">
+                          <div className="text-lg font-semibold flex items-center gap-2">
                             {segment?.departure.iataCode} → {segment?.arrival.iataCode}
+                            {segment?.numberOfStops === 0 ? (
+                              <span className={`text-xs px-2 py-1 rounded-full ${
+                                theme === 'dark' ? 'bg-green-800 text-green-200' : 'bg-green-100 text-green-700'
+                              }`}>
+                                Direct
+                              </span>
+                            ) : (
+                              <span className={`text-xs px-2 py-1 rounded-full ${
+                                theme === 'dark' ? 'bg-orange-800 text-orange-200' : 'bg-orange-100 text-orange-700'
+                              }`}>
+                                {segment?.numberOfStops} stop{(segment?.numberOfStops || 0) > 1 ? 's' : ''}
+                              </span>
+                            )}
                           </div>
                           <div className="flex items-center gap-1 text-sm opacity-70">
                             <Clock className="w-3 h-3" />
                             {formatDuration(flight.itineraries[0]?.duration || '')}
                           </div>
                         </div>
-                        <div className="text-sm opacity-70 mb-2">
-                          Flight {segment?.carrierCode}{segment?.number} • {segment?.aircraft.code}
+                        
+                        <div className="text-sm opacity-70 mb-2 flex items-center gap-2">
+                          <span>Flight {segment?.carrierCode}{segment?.number}</span>
+                          <span>•</span>
+                          <span>{segment?.aircraft.code}</span>
+                          <span>•</span>
+                          <span className={`flex items-center gap-1 ${
+                            flight.numberOfBookableSeats <= 3 
+                              ? (theme === 'dark' ? 'text-red-400' : 'text-red-600')
+                              : (theme === 'dark' ? 'text-gray-400' : 'text-gray-600')
+                          }`}>
+                            {flight.numberOfBookableSeats <= 3 && <AlertCircle className="w-3 h-3" />}
+                            {flight.numberOfBookableSeats} seat{flight.numberOfBookableSeats !== 1 ? 's' : ''} left
+                          </span>
                         </div>
-                        <div className="flex items-center gap-4 text-sm">
-                          <span>{new Date(segment?.departure.at || '').toLocaleString()}</span>
-                          <span>→</span>
-                          <span>{new Date(segment?.arrival.at || '').toLocaleString()}</span>
+                        
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div>
+                            <div className="font-medium opacity-80">Departure</div>
+                            <div>{new Date(segment?.departure.at || '').toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            <div className="text-xs opacity-60">{new Date(segment?.departure.at || '').toLocaleDateString()}</div>
+                          </div>
+                          <div>
+                            <div className="font-medium opacity-80">Arrival</div>
+                            <div>{new Date(segment?.arrival.at || '').toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            <div className="text-xs opacity-60">{new Date(segment?.arrival.at || '').toLocaleDateString()}</div>
+                          </div>
+                        </div>
+                        
+                        {/* Additional flight details */}
+                        <div className="mt-3 flex items-center gap-4 text-xs">
+                          <span className={`px-2 py-1 rounded ${
+                            theme === 'dark' ? 'bg-blue-800 text-blue-200' : 'bg-blue-100 text-blue-700'
+                          }`}>
+                            {flight.travelerPricings[0]?.fareDetailsBySegment[0]?.cabin || 'Economy'}
+                          </span>
+                          <span className={`px-2 py-1 rounded ${
+                            theme === 'dark' ? 'bg-gray-700 text-gray-300' : 'bg-gray-100 text-gray-700'
+                          }`}>
+                            Fare: {flight.travelerPricings[0]?.fareDetailsBySegment[0]?.fareBasis}
+                          </span>
                         </div>
                       </div>
+                      
                       <div className="text-right">
-                        <div className="text-xl font-bold mb-2 flex items-center gap-1">
-                          <Euro className="w-4 h-4" />
-                          {parseFloat(flight.price.total).toFixed(2)}
+                        <div className="text-2xl font-bold mb-1 flex items-center gap-1">
+                          <Euro className="w-5 h-5" />
+                          {price.toFixed(2)}
                         </div>
-                        <div className="text-sm opacity-70 mb-3">
-                          {flight.numberOfBookableSeats} seats left
+                        <div className="text-xs opacity-60 mb-1">
+                          Base: €{parseFloat(flight.price.base || '0').toFixed(2)}
                         </div>
-                        <button
-                          className={`${
-                            isSaved
-                              ? 'bg-green-600 hover:bg-green-700'
-                              : 'bg-gray-600 hover:bg-gray-700'
-                          } text-white px-3 py-1.5 rounded-md text-sm font-medium flex items-center gap-2`}
-                          onClick={() => saveBookingOption('flight', flight)}
-                          disabled={isSaved}
-                        >
-                          {isSaved ? (
-                            <>
-                              <BookmarkCheck className="w-3 h-3" />
-                              Saved
-                            </>
-                          ) : (
-                            <>
-                              <Bookmark className="w-3 h-3" />
-                              Save
-                            </>
-                          )}
-                        </button>
+                        {flight.priceRank && (
+                          <div className="text-xs mb-3">
+                            Price rank: #{flight.priceRank} of {flightResults.length}
+                          </div>
+                        )}
+                        
+                        <div className="space-y-2">
+                          <button
+                            className={`w-full ${
+                              isSaved
+                                ? 'bg-green-600 hover:bg-green-700'
+                                : theme === 'dark'
+                                  ? 'bg-blue-600 hover:bg-blue-700'
+                                  : 'bg-blue-500 hover:bg-blue-600'
+                            } text-white px-4 py-2 rounded-md text-sm font-medium flex items-center justify-center gap-2 transition-colors`}
+                            onClick={() => saveBookingOption('flight', flight)}
+                            disabled={isSaved}
+                          >
+                            {isSaved ? (
+                              <>
+                                <CheckCircle className="w-4 h-4" />
+                                Saved
+                              </>
+                            ) : (
+                              <>
+                                <Bookmark className="w-4 h-4" />
+                                Save Option
+                              </>
+                            )}
+                          </button>
+                          
+                          <button className={`w-full border ${
+                            theme === 'dark' 
+                              ? 'border-gray-600 text-gray-300 hover:bg-gray-700' 
+                              : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                          } px-4 py-2 rounded-md text-sm font-medium flex items-center justify-center gap-2 transition-colors`}>
+                            <ExternalLink className="w-4 h-4" />
+                            View Details
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -456,21 +747,61 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
       {/* Hotel Search */}
       {activeTab === 'hotels' && (
         <div className="space-y-6">
+          {/* Search Tips */}
+          <div className={`${themeClasses.card} border rounded-lg p-4 bg-gradient-to-r ${
+            theme === 'dark' 
+              ? 'from-purple-900/20 to-blue-900/20 border-purple-800' 
+              : 'from-purple-50 to-blue-50 border-purple-200'
+          }`}>
+            <div className="flex items-start gap-3">
+              <div className={`p-2 rounded-lg ${
+                theme === 'dark' ? 'bg-purple-600' : 'bg-purple-500'
+              }`}>
+                <Building2 className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className={`font-semibold mb-2 ${
+                  theme === 'dark' ? 'text-purple-300' : 'text-purple-900'
+                }`}>
+                  Find the Best Hotel Deals
+                </h3>
+                <div className={`text-sm space-y-1 ${
+                  theme === 'dark' ? 'text-purple-200' : 'text-purple-800'
+                }`}>
+                  <div>• Use city codes (e.g., NYC, LON, PAR) or city names</div>
+                  <div>• Check availability for your exact travel dates</div>
+                  <div>• Compare prices across different room types</div>
+                  <div>• Book early for better rates and availability</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className={`${themeClasses.card} border rounded-lg p-4`}>
-            <h3 className="text-lg font-semibold mb-4">Search Hotels</h3>
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Building2 className="w-5 h-5" />
+              Search Hotels
+              <span className={`text-sm font-normal px-2 py-1 rounded ${
+                theme === 'dark' ? 'bg-green-800 text-green-200' : 'bg-green-100 text-green-700'
+              }`}>
+                Demo Data Available
+              </span>
+            </h3>
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <div>
-                <label className="block text-sm font-medium mb-1">City</label>
+                <label className="block text-sm font-medium mb-1">City/Location</label>
                 <div className="relative">
                   <input
                     type="text"
-                    className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
-                    placeholder="City code (e.g., AMS)"
+                    className={`w-full px-3 py-2 pr-10 border rounded-md ${themeClasses.input}`}
+                    placeholder="e.g., London, Paris, NYC"
                     value={hotelParams.cityCode}
                     onChange={(e) => setHotelParams(prev => ({ ...prev, cityCode: e.target.value }))}
                   />
                   <MapPin className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">City code or city name</div>
               </div>
 
               <div>
@@ -481,6 +812,7 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                     className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
                     value={hotelParams.checkInDate}
                     onChange={(e) => setHotelParams(prev => ({ ...prev, checkInDate: e.target.value }))}
+                    min={new Date().toISOString().split('T')[0]}
                   />
                   <Calendar className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
@@ -494,13 +826,32 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                     className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
                     value={hotelParams.checkOutDate}
                     onChange={(e) => setHotelParams(prev => ({ ...prev, checkOutDate: e.target.value }))}
+                    min={hotelParams.checkInDate || new Date().toISOString().split('T')[0]}
                   />
                   <Calendar className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Adults</label>
+                <label className="block text-sm font-medium mb-1">Rooms</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    min="1"
+                    max="5"
+                    className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
+                    value={hotelParams.roomQuantity}
+                    onChange={(e) => setHotelParams(prev => ({ ...prev, roomQuantity: parseInt(e.target.value) || 1 }))}
+                  />
+                  <Building2 className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
+                </div>
+              </div>
+            </div>
+
+            {/* Guests Section */}
+            <div className="grid grid-cols-1 gap-4 mb-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Adults (18+ years)</label>
                 <div className="relative">
                   <input
                     type="number"
@@ -512,23 +863,43 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                   />
                   <Users className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">Number of adult guests per room</div>
               </div>
             </div>
 
+            {/* Feedback Messages */}
+            {searchError && (
+              <div className={`mb-4 p-3 rounded-lg flex items-center gap-2 ${
+                theme === 'dark' ? 'bg-red-900/20 text-red-300 border border-red-800' : 'bg-red-50 text-red-700 border border-red-200'
+              }`}>
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span className="text-sm">{searchError}</span>
+              </div>
+            )}
+
+            {searchSuccess && (
+              <div className={`mb-4 p-3 rounded-lg flex items-center gap-2 ${
+                theme === 'dark' ? 'bg-green-900/20 text-green-300 border border-green-800' : 'bg-green-50 text-green-700 border border-green-200'
+              }`}>
+                <CheckCircle className="w-4 h-4 flex-shrink-0" />
+                <span className="text-sm">{searchSuccess}</span>
+              </div>
+            )}
+
             <button
-              className={`${themeClasses.button} text-white px-6 py-2 rounded-md font-medium flex items-center gap-2 disabled:opacity-50`}
+              className={`${themeClasses.button} text-white px-6 py-2 rounded-md font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200`}
               onClick={searchHotels}
               disabled={isLoading || !hotelParams.cityCode || !hotelParams.checkInDate || !hotelParams.checkOutDate}
             >
               {isLoading ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                  Searching...
+                  Searching Hotels...
                 </>
               ) : (
                 <>
                   <Search className="w-4 h-4" />
-                  Search Hotels
+                  Search {hotelParams.roomQuantity} Room{hotelParams.roomQuantity > 1 ? 's' : ''} • {hotelParams.adults} Guest{hotelParams.adults > 1 ? 's' : ''}
                 </>
               )}
             </button>

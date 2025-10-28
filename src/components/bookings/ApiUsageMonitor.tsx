@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Activity, Plane, Building2, MapPin, AlertCircle } from 'lucide-react';
-import { ExternalBookingService } from '../../services/externalBookingService';
+import { ExternalBookingService } from './externalBookingService';
 import { Theme } from '../../types';
 
 interface ApiUsageMonitorProps {

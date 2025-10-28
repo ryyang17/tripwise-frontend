@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { ExternalBookingService } from '../services/externalBookingService';
+import { ExternalBookingService } from '../components/bookings/externalBookingService';
 import {
   FlightSearchParams,
   HotelSearchParams,

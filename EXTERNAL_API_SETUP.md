@@ -1,17 +1,35 @@
-# External API Configuration
+# External API Configuration & Flight Booking System
 
-This file explains how to configure external APIs for flight and hotel booking integration.
+This file explains how to configure external APIs for flight and hotel booking integration. The system uses **real Amadeus API data only** with comprehensive **flight price comparison** and **best price recommendations**.
 
-## Free API Setup (Recommended for Development)
+## ✨ Features
 
-### 1. Amadeus Test API (Free Tier)
+### Smart Price Comparison
+
+- **Best Price Detection**: Automatically identifies and highlights the cheapest flights
+- **Price Ranking**: Shows how each flight compares to others (e.g., "#1 of 8 options")
+- **Savings Calculator**: Displays how much more expensive each option is vs the best price
+- **Direct vs Connecting**: Clear visual indicators for direct flights and stops
+
+### Enhanced User Experience
+
+- **Real API Data Only**: No mock/dummy data - only authentic Amadeus flight and hotel data
+- **Dashboard Integration**: Quick flight search directly from the main dashboard
+- **Smart Location Mapping**: Converts city names (London, Paris) to IATA codes (LON, PAR)
+- **Visual Price Badges**: Green "BEST PRICE" badges and orange savings indicators
+- **Detailed Flight Info**: Departure/arrival times, aircraft type, cabin class, fare basis
+- **Seat Availability Warnings**: Red alerts when few seats remain
+
+## API Setup
+
+### Amadeus Test API (Required for All Features)
 
 - **Website**: https://developers.amadeus.com/
-- **Free Limit**: 1,000 requests/month
-- **Features**: Flights, Hotels, Airport/City search
-- **Data**: Test data (realistic but not real-time)
+- **Free Tier**: 1,000 requests/month
+- **Features**: Real flight and hotel data with Price Comparison
+- **Data**: Test environment (realistic data structure, safe for development)
 
-#### Setup Steps:
+#### Setup Steps (Required):
 
 1. Create account at https://developers.amadeus.com/
 2. Create a new app in your dashboard
@@ -20,81 +38,105 @@ This file explains how to configure external APIs for flight and hotel booking i
    ```
    REACT_APP_AMADEUS_CLIENT_ID=your_client_id_here
    REACT_APP_AMADEUS_CLIENT_SECRET=your_client_secret_here
-   REACT_APP_USE_MOCK_BOOKING=false
    ```
 
+**Note**: API credentials are required for the booking system to function. Without them, searches will fail with clear error messages.
 
-## Current Configuration
+## Configuration
 
-The app currently has these built-in safeguards:
+The app uses real Amadeus API data with enhanced price analysis and strict daily usage limits:
 
-### Daily Usage Limits (Conservative)
+### Daily Usage Limits (Enforced)
 
 - **Flights**: 20 searches per day
 - **Hotels**: 15 searches per day
 - **Locations**: 50 searches per day
 
-### Automatic Fallback
+### Behavior When Limits Reached
 
-- When limits are reached → Uses demo data
-- When API fails → Uses demo data
-- When no API keys → Uses demo data
+⚠️ **Important Change**: The system no longer uses mock/dummy data as fallback.
+
+- **When daily limits are reached**: Search stops with clear error message
+- **When API fails**: Search fails with specific error details
+- **When no API keys**: System displays configuration error
+
+**Error Messages You'll See:**
+
+- `"Daily API limit reached for flights. Please try again tomorrow."`
+- `"API credentials not configured. Please contact administrator."`
+- `"Flight search failed: 400 Bad Request"`
 
 ### Environment Variables
 
 ```bash
-# Set to false to use real APIs (when you have keys)
-REACT_APP_USE_MOCK_BOOKING=true
-
-# Amadeus API credentials (free tier)
+# Amadeus API credentials (required for functionality)
 REACT_APP_AMADEUS_CLIENT_ID=your_client_id
 REACT_APP_AMADEUS_CLIENT_SECRET=your_client_secret
-
-# Alternative: AviationStack API key (free tier)
-REACT_APP_AVIATIONSTACK_KEY=your_key
 ```
 
-## Demo Mode (Current Default)
+**Note**: `REACT_APP_USE_MOCK_BOOKING` environment variable has been removed. The system now exclusively uses real API data.
 
-The app currently runs in demo mode with:
+## Current Implementation: Real API Data Only
 
-- ✅ Realistic flight and hotel data
-- ✅ All features working
-- ✅ No API costs
-- ✅ No rate limits
-- ✅ Perfect for development/testing
+The booking system now operates with **real Amadeus API data exclusively**:
 
-## Switching to Real Data
+### ✅ What Works:
 
-1. Get free API credentials (see above)
+- **Real flight and hotel searches** using Amadeus test API
+- **Authentic data structure** with actual flight routes and hotel availability
+- **Best price detection and ranking** system on real data
+- **Smart city-to-IATA conversion** (London → LON, Paris → PAR, etc.)
+- **Visual price badges and savings** indicators
+- **Comprehensive location mapping** for 40+ major cities
+- **Detailed error handling** with specific user feedback
+
+### ❌ What Happens Without API Keys:
+
+- **Flight searches fail** with clear error messages
+- **Hotel searches fail** with configuration warnings
+- **No fallback data** - system encourages proper API setup
+- **Transparent feedback** about missing credentials or exceeded limits
+
+### Smart Features:
+
+- **City Name Support**: Enter "London" or "Paris" - automatically converts to LON/PAR
+- **Airport Code Support**: LHR, CDG, JFK work directly
+- **40+ City Mappings**: Major European, US, and international cities supported
+- **UK Cities Included**: Manchester, Birmingham, Edinburgh, Glasgow, etc.
+
+### Error Prevention:
+
+- **Input validation** prevents invalid searches
+- **Date validation** ensures logical travel dates
+- **Passenger limits** enforce realistic booking scenarios
+- **Clear user feedback** for all error conditions
+
+## Getting Started
+
+### Required Setup:
+
+1. **Get free Amadeus API credentials** (see setup section above)
 2. Create `.env` file in project root
-3. Add your API keys
-4. Set `REACT_APP_USE_MOCK_BOOKING=false`
-5. Restart the development server
+3. Add your API keys to `.env`
+4. Restart the development server
+5. Start making real flight and hotel searches!
 
-## Usage Monitor
+### Testing the System:
 
-The app includes a built-in usage monitor that:
+1. **Flight Search Example**:
 
-- ✅ Tracks daily API usage
-- ✅ Shows remaining calls
-- ✅ Warns when limits are low
-- ✅ Automatically falls back to demo data
+   - From: "London" (auto-converts to LON)
+   - To: "Paris" (auto-converts to PAR)
+   - Date: Any future date
+   - Result: Real flight options from Amadeus API
 
-## Cost-Free Development
+2. **Hotel Search Example**:
 
-You can develop and test the entire booking system without any costs:
+   - City: "New York" (auto-converts to NYC)
+   - Dates: Any future check-in/out dates
+   - Result: Real hotel options from Amadeus API
 
-- All demo data is realistic and comprehensive
-- All UI features work identically
-- No API registration required
-- No usage limits in demo mode
-
-## Production Considerations
-
-For production use, consider:
-
-- Amadeus Production API (paid tiers available)
-- Higher rate limits
-- Real-time data
-- Additional features (booking confirmation, etc.)
+3. **Test API Limits**:
+   - Monitor usage in the built-in API usage monitor
+   - See remaining calls: flights (20), hotels (15), locations (50)
+   - Experience limit behavior when daily quotas are reached

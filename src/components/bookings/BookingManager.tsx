@@ -12,7 +12,7 @@ import {
   Plus,
   BookmarkCheck
 } from 'lucide-react';
-import { ExternalBookingService } from '../../services/externalBookingService';
+import { ExternalBookingService } from './externalBookingService';
 import { SavedBookingOption } from '../../types/booking';
 import { Theme } from '../../types';
 import BookingIntegration from './BookingIntegration';
