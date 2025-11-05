@@ -20,6 +20,37 @@ This file explains how to configure external APIs for flight and hotel booking i
 - **Detailed Flight Info**: Departure/arrival times, aircraft type, cabin class, fare basis
 - **Seat Availability Warnings**: Red alerts when few seats remain
 
+## Getting Started
+
+### Required Setup:
+
+1. **Get free Amadeus API credentials** (see setup section above)
+2. Create `.env` file in project root
+3. Add your API keys to `.env`
+4. Restart the development server
+5. Start making real flight and hotel searches!
+
+### Testing the System:
+
+1. **Flight Search Example**:
+
+   - From: "London" (auto-converts to LON)
+   - To: "Paris" (auto-converts to PAR)
+   - Date: Any future date
+   - Result: Real flight options from Amadeus API
+
+2. **Hotel Search Example**:
+
+   - City: "New York" (auto-converts to NYC)
+   - Dates: Any future check-in/out dates
+   - Result: Real hotel options from Amadeus API
+
+3. **Test API Limits**:
+   - Monitor usage in the built-in API usage monitor
+   - See remaining calls: flights (20), hotels (15), locations (50)
+   - Experience limit behavior when daily quotas are reached
+
+
 ## API Setup
 
 ### Amadeus Test API (Required for All Features)
@@ -111,32 +142,3 @@ The booking system now operates with **real Amadeus API data exclusively**:
 - **Passenger limits** enforce realistic booking scenarios
 - **Clear user feedback** for all error conditions
 
-## Getting Started
-
-### Required Setup:
-
-1. **Get free Amadeus API credentials** (see setup section above)
-2. Create `.env` file in project root
-3. Add your API keys to `.env`
-4. Restart the development server
-5. Start making real flight and hotel searches!
-
-### Testing the System:
-
-1. **Flight Search Example**:
-
-   - From: "London" (auto-converts to LON)
-   - To: "Paris" (auto-converts to PAR)
-   - Date: Any future date
-   - Result: Real flight options from Amadeus API
-
-2. **Hotel Search Example**:
-
-   - City: "New York" (auto-converts to NYC)
-   - Dates: Any future check-in/out dates
-   - Result: Real hotel options from Amadeus API
-
-3. **Test API Limits**:
-   - Monitor usage in the built-in API usage monitor
-   - See remaining calls: flights (20), hotels (15), locations (50)
-   - Experience limit behavior when daily quotas are reached
