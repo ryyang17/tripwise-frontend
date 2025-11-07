@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Receipt, DollarSign, AlertTriangle, ArrowRightLeft } from 'lucide-react';
+import { Receipt, DollarSign, AlertTriangle } from 'lucide-react';
 import { useExpense } from '../../hooks/useExpense';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
 import { useBudget } from '../../hooks/useBudget';
@@ -21,8 +21,6 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
   const { budget, fetchBudget } = useBudget();
   const { 
     preferredCurrency, 
-    formatCurrency: formatCurrencyAmount, 
-    convertToPreferred, 
     convertAmount 
   } = useCurrency();
 

@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { MapPin, Clock, DollarSign, Plus, Edit2, Trash2, Map, List, BookmarkCheck } from 'lucide-react';
 import { useItinerary } from '../../hooks/useItinerary';

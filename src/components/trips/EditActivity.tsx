@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MapPin, Clock, DollarSign, FileText, Map, Trash2, Calendar } from 'lucide-react';
-import { UpdateActivityDto, Activity, Location } from '../../types/itinerary';
+import { UpdateActivityDto, Location } from '../../types/itinerary';
 import { useItinerary } from '../../hooks/useItinerary';
 import { useSingleTrip } from '../../hooks/useTrip';
 import { Theme } from '../../types';

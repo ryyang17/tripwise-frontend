@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MapPin, Clock, DollarSign, FileText, Map, Calendar } from 'lucide-react';
 import { CreateActivityDto, Location } from '../../types/itinerary';
@@ -11,7 +11,7 @@ const CreateActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
   const { id } = useParams();
   const tripId = Number(id);
   const { addActivity } = useItinerary(tripId);
-  const { trip, loading: tripLoading } = useSingleTrip(tripId);
+  const { trip } = useSingleTrip(tripId);
   const navigate = useNavigate();
   const [showMap, setShowMap] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
