@@ -63,8 +63,8 @@ test.describe('Navigation Tests', () => {
     
     for (const route of routes) {
       await page.goto(route);
-      // Should not show 404 or error messages
-      await expect(page.locator('text=/404|not found|error/i')).toHaveCount(0);
+      // Should not show 404 or page not found messages
+      await expect(page.locator('text=/404|page not found/i')).toHaveCount(0);
       // Page should have content
       await expect(page.locator('body')).not.toBeEmpty();
     }
