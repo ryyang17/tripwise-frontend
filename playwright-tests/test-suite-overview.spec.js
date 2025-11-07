@@ -1,4 +1,3 @@
-// test-suite-overview.spec.js
 // Main test suite that imports and runs all organized test categories
 
 const { test, expect } = require('@playwright/test');
@@ -29,10 +28,3 @@ test.describe('TripWise Application - Complete Test Suite', () => {
     console.log('✓ Critical user paths verified');
   });
 });
-
-// This file serves as a quick smoke test and overview
-// For detailed testing, run the individual test files:
-// - ui-validation.spec.js     - UI elements and visual tests
-// - navigation.spec.js        - Route and navigation tests  
-// - api-communication.spec.js - API and network tests
-// - browser-environment.spec.js - Cross-browser and environment tests

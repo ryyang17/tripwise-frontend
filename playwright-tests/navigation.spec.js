@@ -1,4 +1,3 @@
-// navigation.spec.js
 // Navigation and Routing Tests
 
 const { test, expect } = require('@playwright/test');

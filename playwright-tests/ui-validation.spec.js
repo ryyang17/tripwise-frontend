@@ -1,4 +1,3 @@
-// ui-validation.spec.js
 // UI Elements and Visual Validation Tests
 
 const { test, expect } = require('@playwright/test');

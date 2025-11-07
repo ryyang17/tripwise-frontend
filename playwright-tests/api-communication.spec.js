@@ -1,4 +1,3 @@
-// api-communication.spec.js
 // API Communication and Network Tests
 
 const { test, expect } = require('@playwright/test');

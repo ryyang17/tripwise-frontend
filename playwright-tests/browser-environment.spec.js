@@ -1,4 +1,3 @@
-// browser-environment.spec.js
 // Cross-browser compatibility and environment tests
 
 const { test, expect } = require('@playwright/test');
