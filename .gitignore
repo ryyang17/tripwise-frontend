@@ -11,6 +11,16 @@
 # production
 /build
 
+# generated files
+/dist
+/html
+/test-results
+/playwright-report
+
+# debug files
+debug-screenshot.png
+*.debug.*
+
 # misc
 .DS_Store
 .env.local
