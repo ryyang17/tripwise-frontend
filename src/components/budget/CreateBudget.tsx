@@ -47,21 +47,26 @@ const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitLoading(true);
-    const budgetTripId = budget?.trip?.tripId || budget?.tripId;
-    if (budget && budgetTripId === tripId) {
-      await updateBudget(tripId, {
-        totalBudget: form.totalBudget ?? 0,
-        currency: form.currency ?? 'USD',
-      });
-    } else {
-      await addBudget(tripId, {
-        totalBudget: form.totalBudget ?? 0,
-        currency: form.currency ?? 'USD',
-      });
+    try {
+      const budgetTripId = budget?.trip?.tripId || budget?.tripId;
+      if (budget && budgetTripId === tripId) {
+        await updateBudget(tripId, {
+          totalBudget: form.totalBudget ?? 0,
+          currency: form.currency ?? 'USD',
+        });
+      } else {
+        await addBudget(tripId, {
+          totalBudget: form.totalBudget ?? 0,
+          currency: form.currency ?? 'USD',
+        });
+      }
+      await fetchBudget(tripId);
+      navigate('/');
+    } catch (error) {
+      console.error('Error saving budget:', error);
+    } finally {
+      setSubmitLoading(false);
     }
-    await fetchBudget(tripId);
-    setSubmitLoading(false);
-    navigate('/');
   };
 
   return (
@@ -104,9 +109,16 @@ const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
             </button>
             <button
               type="submit"
-              className={`px-6 py-3 rounded-lg transition-colors ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+              disabled={submitLoading}
+              className={`px-6 py-3 rounded-lg transition-colors ${
+                submitLoading 
+                  ? 'bg-gray-400 cursor-not-allowed' 
+                  : theme === 'dark' 
+                    ? 'bg-blue-600 hover:bg-blue-700' 
+                    : 'bg-blue-500 hover:bg-blue-600'
+              } text-white`}
             >
-              {budget ? "Update" : "Create"} Budget
+              {submitLoading ? "Saving..." : (budget ? "Update" : "Create")} Budget
             </button>
           </div>
         </form>
