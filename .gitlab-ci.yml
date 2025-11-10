@@ -11,12 +11,17 @@ build-job:
 
 unit-test-job:  # coverage requirements can be added later
   stage: test
-  image: node:18-alpine
+  image: node:20  # Use full Node image instead of Alpine for better compatibility
+  before_script:
+    - echo "Setting up environment..."
+    - node --version
+    - npm --version
+    - export CI=true
   script:
     - echo "Installing dependencies..."
-    - npm ci
+    - npm ci --prefer-offline --no-audit
     - echo "Running unit tests with Vitest..."
-    - npm run test:run
+    - npx vitest run --reporter=default --reporter=junit --outputFile.junit=junit.xml
   artifacts:
     when: always
     reports:

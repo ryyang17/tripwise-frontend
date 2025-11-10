@@ -1,129 +1,129 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="58" failures="0" errors="0" time="0.8901613">
-    <testsuite name="src/App.test.tsx" timestamp="2025-11-08T13:10:44.319Z" hostname="Ruyi" tests="1" failures="0" errors="0" skipped="0" time="0.0327312">
-        <testcase classname="src/App.test.tsx" name="renders the App component" time="0.0319289">
+<testsuites name="vitest tests" tests="58" failures="0" errors="0" time="1.4999949">
+    <testsuite name="src/App.test.tsx" timestamp="2025-11-10T10:38:16.282Z" hostname="Ruyi" tests="1" failures="0" errors="0" skipped="0" time="0.0564861">
+        <testcase classname="src/App.test.tsx" name="renders the App component" time="0.0551246">
         </testcase>
     </testsuite>
-    <testsuite name="src/test/setup.test.ts" timestamp="2025-11-08T13:10:44.320Z" hostname="Ruyi" tests="4" failures="0" errors="0" skipped="0" time="0.0068095">
-        <testcase classname="src/test/setup.test.ts" name="Vitest Setup Verification &gt; should run a basic test" time="0.001642">
+    <testsuite name="src/test/setup.test.ts" timestamp="2025-11-10T10:38:16.284Z" hostname="Ruyi" tests="4" failures="0" errors="0" skipped="0" time="0.0070051">
+        <testcase classname="src/test/setup.test.ts" name="Vitest Setup Verification &gt; should run a basic test" time="0.0016809">
         </testcase>
-        <testcase classname="src/test/setup.test.ts" name="Vitest Setup Verification &gt; should handle basic math operations" time="0.0005186">
+        <testcase classname="src/test/setup.test.ts" name="Vitest Setup Verification &gt; should handle basic math operations" time="0.0006106">
         </testcase>
-        <testcase classname="src/test/setup.test.ts" name="Vitest Setup Verification &gt; should work with objects" time="0.0007551">
+        <testcase classname="src/test/setup.test.ts" name="Vitest Setup Verification &gt; should work with objects" time="0.000725">
         </testcase>
-        <testcase classname="src/test/setup.test.ts" name="Vitest Setup Verification &gt; should work with arrays" time="0.001966">
-        </testcase>
-    </testsuite>
-    <testsuite name="src/test/mocks/factories.test.tsx" timestamp="2025-11-08T13:10:44.321Z" hostname="Ruyi" tests="20" failures="0" errors="0" skipped="0" time="0.0097654">
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockTrip &gt; should generate a valid Trip object with default values" time="0.0026423">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockTrip &gt; should accept overrides for Trip properties" time="0.0003729">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockCreateTripDto &gt; should generate a valid CreateTripDto object" time="0.0002871">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockUpdateTripDto &gt; should generate a valid UpdateTripDto object" time="0.0002201">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockExpense &gt; should generate a valid Expense object" time="0.0001966">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockExpense &gt; should have positive amount values" time="0.0001624">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockSharedExpense &gt; should generate a shared expense with additional properties" time="0.0003171">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockExpenseCategory &gt; should generate a valid ExpenseCategory object" time="0.0001261">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockExpenseCategory &gt; should be active by default" time="0.0002535">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockBudget &gt; should generate a valid Budget object" time="0.0002201">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockCreateBudgetDto &gt; should generate a valid CreateBudgetDto object" time="0.0001663">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockUser &gt; should generate a valid User object" time="0.0001264">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockUser &gt; should have valid email format" time="0.0001625">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Array Factories &gt; should generate multiple trips" time="0.0007999">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Array Factories &gt; should generate multiple expenses" time="0.0002787">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Array Factories &gt; should generate multiple categories" time="0.0001743">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Currency Utilities &gt; should generate exchange rate" time="0.0003462">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Currency Utilities &gt; should generate currency object" time="0.0001989">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Currency Utilities &gt; should generate common currencies" time="0.0002257">
-        </testcase>
-        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Override Functionality &gt; should preserve non-overridden properties" time="0.0001281">
+        <testcase classname="src/test/setup.test.ts" name="Vitest Setup Verification &gt; should work with arrays" time="0.0019771">
         </testcase>
     </testsuite>
-    <testsuite name="src/test/components/CreateBudget.test.tsx" timestamp="2025-11-08T13:10:44.324Z" hostname="Ruyi" tests="15" failures="0" errors="0" skipped="0" time="0.5367793">
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Rendering and Accessibility &gt; should render the budget setup form" time="0.1695732">
+    <testsuite name="src/test/mocks/factories.test.tsx" timestamp="2025-11-10T10:38:16.285Z" hostname="Ruyi" tests="20" failures="0" errors="0" skipped="0" time="0.0178921">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockTrip &gt; should generate a valid Trip object with default values" time="0.0042846">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Rendering and Accessibility &gt; should show different button text for update vs create" time="0.0443069">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockTrip &gt; should accept overrides for Trip properties" time="0.0008468">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should handle budget input changes" time="0.0222321">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockCreateTripDto &gt; should generate a valid CreateTripDto object" time="0.0006367">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should handle currency selection" time="0.0177287">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockUpdateTripDto &gt; should generate a valid UpdateTripDto object" time="0.0006394">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should call addBudget on form submission for new budget" time="0.0506957">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockExpense &gt; should generate a valid Expense object" time="0.0004513">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should call updateBudget for existing budget" time="0.0185135">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockExpense &gt; should have positive amount values" time="0.0005946">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should handle navigation on cancel" time="0.0147739">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockSharedExpense &gt; should generate a shared expense with additional properties" time="0.0010425">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; API Error Scenarios &gt; should handle API errors gracefully" time="0.0262463">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockExpenseCategory &gt; should generate a valid ExpenseCategory object" time="0.0005849">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; API Error Scenarios &gt; should handle loading state" time="0.0544638">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockExpenseCategory &gt; should be active by default" time="0.0004308">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Data Loading &gt; should fetch budget on mount" time="0.0022518">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockBudget &gt; should generate a valid Budget object" time="0.0003838">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Data Loading &gt; should populate form with existing budget data" time="0.0311288">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockCreateBudgetDto &gt; should generate a valid CreateBudgetDto object" time="0.0003045">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Input Validation &gt; should have proper form validation attributes" time="0.010838">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockUser &gt; should generate a valid User object" time="0.0002432">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Input Validation &gt; should have currency options" time="0.0257426">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; mockUser &gt; should have valid email format" time="0.0002747">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Theme Support &gt; should render with light theme" time="0.0222373">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Array Factories &gt; should generate multiple trips" time="0.0012984">
         </testcase>
-        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Theme Support &gt; should render with dark theme" time="0.02425">
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Array Factories &gt; should generate multiple expenses" time="0.0004468">
+        </testcase>
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Array Factories &gt; should generate multiple categories" time="0.0003341">
+        </testcase>
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Currency Utilities &gt; should generate exchange rate" time="0.0003982">
+        </testcase>
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Currency Utilities &gt; should generate currency object" time="0.0003459">
+        </testcase>
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Currency Utilities &gt; should generate common currencies" time="0.0003956">
+        </testcase>
+        <testcase classname="src/test/mocks/factories.test.tsx" name="Mock Factories &gt; Override Functionality &gt; should preserve non-overridden properties" time="0.000223">
         </testcase>
     </testsuite>
-    <testsuite name="src/test/components/CurrencySelector.test.tsx" timestamp="2025-11-08T13:10:44.325Z" hostname="Ruyi" tests="18" failures="0" errors="0" skipped="0" time="0.3040759">
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should render with default label" time="0.1202478">
+    <testsuite name="src/test/components/CreateBudget.test.tsx" timestamp="2025-11-10T10:38:16.292Z" hostname="Ruyi" tests="15" failures="0" errors="0" skipped="0" time="0.9165782">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Rendering and Accessibility &gt; should render the budget setup form" time="0.2893705">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should render with custom label" time="0.0045765">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Rendering and Accessibility &gt; should show different button text for update vs create" time="0.0732929">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should display selected currency value" time="0.0194468">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should handle budget input changes" time="0.0463498">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should show currency icon by default" time="0.0150718">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should handle currency selection" time="0.0391251">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should hide icon when showIcon is false" time="0.0179801">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should call addBudget on form submission for new budget" time="0.0863508">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Theme Support &gt; should apply light theme styles" time="0.0118651">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should call updateBudget for existing budget" time="0.0360745">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Theme Support &gt; should apply dark theme styles" time="0.01255">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Form Interactions &gt; should handle navigation on cancel" time="0.0267401">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Disabled State &gt; should be disabled when disabled prop is true" time="0.0129807">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; API Error Scenarios &gt; should handle API errors gracefully" time="0.0408403">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Disabled State &gt; should be enabled by default" time="0.0113112">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; API Error Scenarios &gt; should handle loading state" time="0.0889879">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Currency Selection &gt; should call onChange when currency is selected" time="0.0168856">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Data Loading &gt; should fetch budget on mount" time="0.0039932">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Currency Selection &gt; should display all available currencies" time="0.0037242">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Data Loading &gt; should populate form with existing budget data" time="0.0350727">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Currency Display &gt; should display currency code and symbol" time="0.0124077">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Input Validation &gt; should have proper form validation attributes" time="0.0213799">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Currency Display &gt; should handle unknown currency gracefully" time="0.0108333">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Input Validation &gt; should have currency options" time="0.0492249">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Custom Styling &gt; should apply custom className to container" time="0.0089878">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Theme Support &gt; should render with light theme" time="0.0384515">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Hook Integration &gt; should call getSupportedCurrencies from hook" time="0.001849">
+        <testcase classname="src/test/components/CreateBudget.test.tsx" name="CreateBudget Component - Fixed Tests &gt; Theme Support &gt; should render with dark theme" time="0.0384839">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Hook Integration &gt; should call getCurrencySymbol from hook" time="0.0021705">
+    </testsuite>
+    <testsuite name="src/test/components/CurrencySelector.test.tsx" timestamp="2025-11-10T10:38:16.296Z" hostname="Ruyi" tests="18" failures="0" errors="0" skipped="0" time="0.5020334">
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should render with default label" time="0.1959155">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Edge Cases &gt; should handle empty currency list" time="0.0098408">
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should render with custom label" time="0.0077902">
         </testcase>
-        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Edge Cases &gt; should handle missing currency data" time="0.0093085">
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should display selected currency value" time="0.0338143">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should show currency icon by default" time="0.0290687">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Initial Render &gt; should hide icon when showIcon is false" time="0.0313817">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Theme Support &gt; should apply light theme styles" time="0.0216573">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Theme Support &gt; should apply dark theme styles" time="0.0213978">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Disabled State &gt; should be disabled when disabled prop is true" time="0.017863">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Disabled State &gt; should be enabled by default" time="0.0178567">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Currency Selection &gt; should call onChange when currency is selected" time="0.0250396">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Currency Selection &gt; should display all available currencies" time="0.0058908">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Currency Display &gt; should display currency code and symbol" time="0.0163289">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Currency Display &gt; should handle unknown currency gracefully" time="0.0166587">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Custom Styling &gt; should apply custom className to container" time="0.0163453">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Hook Integration &gt; should call getSupportedCurrencies from hook" time="0.0035052">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Hook Integration &gt; should call getCurrencySymbol from hook" time="0.0043344">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Edge Cases &gt; should handle empty currency list" time="0.020266">
+        </testcase>
+        <testcase classname="src/test/components/CurrencySelector.test.tsx" name="CurrencySelector Component &gt; Edge Cases &gt; should handle missing currency data" time="0.0134508">
         </testcase>
     </testsuite>
 </testsuites>
