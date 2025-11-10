@@ -104,15 +104,32 @@ export const mockExpenseCategory = (overrides: Partial<ExpenseCategory> = {}): E
 /**
  * Generate a mock Budget object
  */
-export const mockBudget = (overrides: Partial<Budget> = {}): Budget => ({
-  budgetId: 1,
-  tripId: 1,
-  totalBudget: 2000.00,
-  currency: 'EUR',
-  createdDate: '2024-11-01T10:00:00',
-  categories: [],
-  ...overrides,
-});
+export const mockBudget = (overrides: Partial<Budget> = {}): Budget => {
+  const tripId = overrides.tripId ?? 1;
+  // Budget.trip must match the Budget type's trip shape, not the full Trip type
+  const trip = overrides.trip || {
+    tripId,
+    userId: 1,
+    tripName: 'Test Trip to Amsterdam',
+    startDate: '2025-01-01',
+    endDate: '2025-01-07',
+    destination: 'Amsterdam, Netherlands',
+    description: 'A wonderful trip to explore Amsterdam',
+    transportation: 'plane',
+    createdDate: '2024-11-01T10:00:00',
+    active: true,
+  };
+  return {
+    budgetId: 1,
+    tripId,
+    totalBudget: 2000.00,
+    currency: 'EUR',
+    createdDate: '2024-11-01T10:00:00',
+    categories: [],
+    trip,
+    ...overrides,
+  };
+};
 
 /**
  * Generate a mock CreateBudgetDto object

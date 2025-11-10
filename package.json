@@ -29,6 +29,7 @@
     "test:watch": "vitest --watch",
     "test:e2e": "playwright test",
     "test:old": "react-scripts test",
+    "test:generate": "node scripts/generate-tests.js",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {

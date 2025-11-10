@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import CreateBudget from '../../components/budget/CreateBudget';
-import { mockBudget } from '../mocks/factories';
+import CreateBudget from '../../../components/budget/CreateBudget';
+import { mockBudget } from '../../mocks/factories';
 import '@testing-library/jest-dom';
 
 // Mock the hooks
@@ -10,7 +10,7 @@ const mockUseBudget = vi.fn();
 const mockNavigate = vi.fn();
 const mockParams = { tripId: '1' };
 
-vi.mock('../../hooks/useBudget', () => ({
+vi.mock('../../../hooks/useBudget', () => ({
   useBudget: () => mockUseBudget()
 }));
 
@@ -63,10 +63,11 @@ describe('CreateBudget Component - Fixed Tests', () => {
         ...defaultBudgetHook,
         budget: existingBudget
       });
-
       renderCreateBudget();
-      
-      expect(screen.getByRole('button', { name: /update budget/i })).toBeInTheDocument();
+      // Wait for effects to run and button to update
+      return waitFor(() => {
+        expect(screen.getByRole('button', { name: /update budget/i })).toBeInTheDocument();
+      });
     });
   });
 
@@ -96,30 +97,26 @@ describe('CreateBudget Component - Fixed Tests', () => {
     it('should call addBudget on form submission for new budget', async () => {
       const addBudgetMock = vi.fn().mockResolvedValue(mockBudget());
       const fetchBudgetMock = vi.fn();
-      
       mockUseBudget.mockReturnValue({
         ...defaultBudgetHook,
         addBudget: addBudgetMock,
         fetchBudget: fetchBudgetMock
       });
-
       renderCreateBudget();
-      
       // Fill form
       fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '2000' } });
       fireEvent.change(screen.getByRole('combobox'), { target: { value: 'EUR' } });
-      
       // Submit
       fireEvent.click(screen.getByRole('button', { name: /create budget/i }));
-
       await waitFor(() => {
         expect(addBudgetMock).toHaveBeenCalledWith(1, {
           totalBudget: 2000,
           currency: 'EUR'
         });
       });
-
-      expect(fetchBudgetMock).toHaveBeenCalledWith(1);
+      await waitFor(() => {
+        expect(fetchBudgetMock).toHaveBeenCalledWith(1);
+      });
       expect(mockNavigate).toHaveBeenCalledWith('/');
     });
 
@@ -127,27 +124,28 @@ describe('CreateBudget Component - Fixed Tests', () => {
       const updateBudgetMock = vi.fn().mockResolvedValue(mockBudget());
       const fetchBudgetMock = vi.fn();
       const existingBudget = mockBudget({ tripId: 1, totalBudget: 1000, currency: 'USD' });
-
       mockUseBudget.mockReturnValue({
         ...defaultBudgetHook,
         budget: existingBudget,
         updateBudget: updateBudgetMock,
         fetchBudget: fetchBudgetMock
       });
-
       renderCreateBudget();
-
+      // Wait for effects to run and button to update
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /update budget/i })).toBeInTheDocument();
+      });
       // Submit (should update existing)
       fireEvent.click(screen.getByRole('button', { name: /update budget/i }));
-
       await waitFor(() => {
         expect(updateBudgetMock).toHaveBeenCalledWith(1, {
           totalBudget: 1000,
           currency: 'USD'
         });
       });
-
-      expect(fetchBudgetMock).toHaveBeenCalledWith(1);
+      await waitFor(() => {
+        expect(fetchBudgetMock).toHaveBeenCalledWith(1);
+      });
     });
 
     it('should handle navigation on cancel', () => {
@@ -162,21 +160,16 @@ describe('CreateBudget Component - Fixed Tests', () => {
   describe('API Error Scenarios', () => {
     it('should handle API errors gracefully', async () => {
       const addBudgetMock = vi.fn().mockRejectedValue(new Error('API Error'));
-      
       mockUseBudget.mockReturnValue({
         ...defaultBudgetHook,
         addBudget: addBudgetMock
       });
-
       renderCreateBudget();
-      
       fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '1000' } });
       fireEvent.click(screen.getByRole('button', { name: /create budget/i }));
-
       await waitFor(() => {
         expect(addBudgetMock).toHaveBeenCalled();
       });
-
       // Component should still be functional after error
       expect(screen.getByText('Budget Setup')).toBeInTheDocument();
     });
@@ -186,40 +179,31 @@ describe('CreateBudget Component - Fixed Tests', () => {
       const addBudgetPromise = new Promise(resolve => {
         resolvePromise = resolve;
       });
-
       const addBudgetMock = vi.fn().mockReturnValue(addBudgetPromise);
       const fetchBudgetMock = vi.fn().mockResolvedValue(undefined);
-      
       mockUseBudget.mockReturnValue({
         ...defaultBudgetHook,
         addBudget: addBudgetMock,
         fetchBudget: fetchBudgetMock
       });
-
       renderCreateBudget();
-      
       fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '1000' } });
-      
       const submitButton = screen.getByRole('button', { name: /create budget/i });
       fireEvent.click(submitButton);
-
       // Button should be disabled during submission
       await waitFor(() => {
         expect(submitButton).toBeDisabled();
       });
-
+      // Button text should show 'Saving...' during submission
       await waitFor(() => {
         expect(submitButton).toHaveTextContent('Saving... Budget');
       });
-
       // Resolve promise
       resolvePromise!(mockBudget());
-
       // Button should be enabled again and text should revert
       await waitFor(() => {
         expect(submitButton).not.toBeDisabled();
       });
-
       await waitFor(() => {
         expect(submitButton).toHaveTextContent('Create Budget');
       });
@@ -229,15 +213,14 @@ describe('CreateBudget Component - Fixed Tests', () => {
   describe('Data Loading', () => {
     it('should fetch budget on mount', () => {
       const fetchBudgetMock = vi.fn();
-      
       mockUseBudget.mockReturnValue({
         ...defaultBudgetHook,
         fetchBudget: fetchBudgetMock
       });
-
       renderCreateBudget();
-
-      expect(fetchBudgetMock).toHaveBeenCalledWith(1);
+      return waitFor(() => {
+        expect(fetchBudgetMock).toHaveBeenCalledWith(1);
+      });
     });
 
     it('should populate form with existing budget data', async () => {
@@ -246,18 +229,14 @@ describe('CreateBudget Component - Fixed Tests', () => {
         totalBudget: 2500,
         currency: 'EUR'
       });
-      
       mockUseBudget.mockReturnValue({
         ...defaultBudgetHook,
         budget: existingBudget
       });
-
       renderCreateBudget();
-
       await waitFor(() => {
         expect(screen.getByRole('spinbutton')).toHaveValue(2500);
       });
-      
       await waitFor(() => {
         expect(screen.getByRole('combobox')).toHaveValue('EUR');
       });

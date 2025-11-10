@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import HealthCheck from "../common/APICheck";
+import HealthCheck from "./common/APICheck";
 import { useNavigate, Link } from 'react-router-dom';
-import { Theme } from '../../types';
+import { Theme } from '../types';
 import { Plane, Building2, MapPin, Calendar, TrendingDown, Map, Navigation } from 'lucide-react';
-import BookingIntegration from '../bookings/BookingIntegration';
-import RoutePlanner from '../maps/RoutePlanner';
+import BookingIntegration from './bookings/BookingIntegration';
+import RoutePlanner from './maps/RoutePlanner';
 
 interface DashboardProps {
   theme: Theme;

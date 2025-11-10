@@ -1,8 +1,8 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
-import Dashboard from './components/dashboard/Dashboard';
-import Profile from './components/profile/Profile';
+import Dashboard from './components/Dashboard';
+import Profile from './components/user/Profile';
 import CreateTrip from './components/trips/CreateTrip';
 import EditTrip from './components/trips/EditTrip';
 import TripsList from './components/trips/TripsList';

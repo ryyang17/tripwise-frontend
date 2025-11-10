@@ -118,7 +118,12 @@ const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
                     : 'bg-blue-500 hover:bg-blue-600'
               } text-white`}
             >
-              {submitLoading ? "Saving..." : (budget ? "Update" : "Create")} Budget
+              {submitLoading
+                ? "Saving..."
+                : ((budget && ((budget.trip?.tripId ?? budget.tripId) === tripId))
+                    ? "Update"
+                    : "Create")
+              } Budget
             </button>
           </div>
         </form>
