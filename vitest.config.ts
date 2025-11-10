@@ -10,6 +10,11 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     css: true,
     include: ['src/**/*.{test,spec}.{js,ts,jsx,tsx}'],
+    // Optimize test execution - run all tests in parallel
+    fileParallelism: true,
+    maxConcurrency: 100,
+    testTimeout: 15000,
+    hookTimeout: 15000,
     exclude: [
       'node_modules/',
       'build/',

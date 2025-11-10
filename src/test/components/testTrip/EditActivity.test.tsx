@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen} from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import EditActivity from '../../components/trips/EditActivity.tsx';
+import EditActivity from '../../../components/trips/EditActivity';
 import '@testing-library/jest-dom';
 
 // Mock hooks and dependencies
 const mockNavigate = vi.fn();
-const mockParams = { tripId: '1' };
+const mockParams = { id: '1', activityId: '1' };
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -17,7 +17,47 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// Add more mocks as needed based on component dependencies
+// Mock useItinerary hook
+const mockActivities = [
+  {
+    activityId: 1,
+    tripId: 1,
+    name: 'Test Activity',
+    description: 'Test Description',
+    date: '2024-01-01',
+    time: '10:00',
+    location: { name: 'Test Location', lat: 0, lng: 0 },
+    estimatedCost: 100
+  }
+];
+
+const mockEditActivity = vi.fn();
+const mockRemoveActivity = vi.fn();
+
+vi.mock('../../../hooks/useItinerary', () => ({
+  useItinerary: () => ({
+    activities: mockActivities,
+    editActivity: mockEditActivity,
+    removeActivity: mockRemoveActivity,
+    loading: false,
+    error: null
+  })
+}));
+
+// Mock useSingleTrip hook
+vi.mock('../../../hooks/useTrip', () => ({
+  useSingleTrip: () => ({
+    trip: {
+      tripId: 1,
+      tripName: 'Test Trip',
+      startDate: '2024-01-01',
+      endDate: '2024-01-10',
+      destination: 'Test Destination'
+    },
+    loading: false,
+    error: null
+  })
+}))
 
 const renderEditActivity = (theme: 'dark' | 'light' = 'light') => {
   return render(
@@ -36,8 +76,8 @@ describe('EditActivity Component', () => {
     it('should render without crashing', () => {
       renderEditActivity();
       
-      // Add specific assertions based on your component
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+      // The component should render the activity name
+      expect(screen.getByDisplayValue('Test Activity')).toBeInTheDocument();
     });
 
     it('should render main UI elements', () => {
@@ -91,13 +131,13 @@ describe('EditActivity Component', () => {
     it('should render with light theme', () => {
       renderEditActivity('light');
       
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+      expect(screen.getByDisplayValue('Test Activity')).toBeInTheDocument();
     });
 
     it('should render with dark theme', () => {
       renderEditActivity('dark');
       
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+      expect(screen.getByDisplayValue('Test Activity')).toBeInTheDocument();
     });
   });
 });

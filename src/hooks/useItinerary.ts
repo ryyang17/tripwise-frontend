@@ -18,7 +18,6 @@ export function useItinerary(tripId: number) {
         setLoading(true);
         try {
             const data = await getActivities(tripId);
-            console.log('Fetched activities for tripId', tripId, ':', data);
             setActivities(data);
             setError(null);
         } catch (err: any) {
@@ -37,7 +36,6 @@ export function useItinerary(tripId: number) {
         
         try {
             const newActivity = await createActivity(tripId, activityData);
-            console.log('Activity created, refetching activities...');
             // Instead of manually updating state, refetch to ensure data consistency
             await fetchActivities();
             setError(null);

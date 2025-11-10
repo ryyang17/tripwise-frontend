@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import ExpenseList from '../../../components/expenses/ExpenseList';
 import '@testing-library/jest-dom';
 
+
 // Mock hooks and dependencies
 const mockNavigate = vi.fn();
 const mockParams = { id: '1' };

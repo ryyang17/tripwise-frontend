@@ -11,7 +11,6 @@ export async function getActivities(tripId: number): Promise<Activity[]> {
       throw new Error(`Failed to fetch activities: ${response.status} - ${errorText}`);
     }
     const data = await response.json();
-    console.log('Fetched activities:', data); // Debug log
     return data;
   } catch (error) {
     console.error('Error in getActivities:', error);
@@ -33,8 +32,6 @@ export async function createActivity(tripId: number, activityData: CreateActivit
       estimatedCost: activityData.estimatedCost
     };
 
-    console.log('Sending activity payload:', activityPayload); // Debug log
-
     const response = await fetch(`${API_BASE_URL}/${tripId}/activities`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -48,7 +45,6 @@ export async function createActivity(tripId: number, activityData: CreateActivit
     }
     
     const result = await response.json();
-    console.log('Created activity result:', result); // Debug log
     return result;
   } catch (error) {
     console.error('Error in createActivity:', error);

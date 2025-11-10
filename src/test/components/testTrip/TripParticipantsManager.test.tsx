@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import TripParticipantsManager from '../../components/trips/TripParticipantsManager.tsx';
+import TripParticipantsManager from '../../../components/trips/TripParticipantsManager';
 import '@testing-library/jest-dom';
 
 // Mock hooks and dependencies
 const mockNavigate = vi.fn();
-const mockParams = { tripId: '1' };
+const mockParams = { id: '1' };
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -17,7 +17,30 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// Add more mocks as needed based on component dependencies
+// Mock useTripParticipants hook
+const mockParticipants = [
+  {
+    participantId: 1,
+    tripId: 1,
+    userId: 1,
+    userName: 'Test User',
+    userEmail: 'test@example.com',
+    isOwner: true
+  }
+];
+
+const mockAddParticipant = vi.fn();
+const mockRemoveParticipant = vi.fn();
+
+vi.mock('../../../hooks/useTrip', () => ({
+  useTripParticipants: () => ({
+    participants: mockParticipants,
+    addParticipant: mockAddParticipant,
+    removeParticipant: mockRemoveParticipant,
+    loading: false,
+    error: null
+  })
+}));
 
 const renderTripParticipantsManager = (theme: 'dark' | 'light' = 'light') => {
   return render(
@@ -36,8 +59,8 @@ describe('TripParticipantsManager Component', () => {
     it('should render without crashing', () => {
       renderTripParticipantsManager();
       
-      // Add specific assertions based on your component
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+      // Should render the participant name
+      expect(screen.getByText('Test User')).toBeInTheDocument();
     });
 
     it('should render main UI elements', () => {
@@ -91,13 +114,13 @@ describe('TripParticipantsManager Component', () => {
     it('should render with light theme', () => {
       renderTripParticipantsManager('light');
       
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+      expect(screen.getByText('Test User')).toBeInTheDocument();
     });
 
     it('should render with dark theme', () => {
       renderTripParticipantsManager('dark');
       
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+      expect(screen.getByText('Test User')).toBeInTheDocument();
     });
   });
 });

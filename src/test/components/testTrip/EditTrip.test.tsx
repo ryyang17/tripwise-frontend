@@ -1,12 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import EditTrip from '../../components/trips/EditTrip.tsx';
+import EditTrip from '../../../components/trips/EditTrip';
 import '@testing-library/jest-dom';
+import { Trip } from '../../../types';
 
 // Mock hooks and dependencies
 const mockNavigate = vi.fn();
-
+const mockEditTrip = vi.fn();
+const mockRemoveTrip = vi.fn();
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -16,12 +18,42 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// Add more mocks as needed based on component dependencies
+// Mock useTrips hook
+vi.mock('../../../hooks/useTrip', () => ({
+  useTrips: () => ({
+    editTrip: mockEditTrip,
+    removeTrip: mockRemoveTrip,
+    loading: false,
+    error: null
+  })
+}));
+
+const mockTrip: Trip = {
+  tripId: 1,
+  userId: 1,
+  tripName: 'Test Trip',
+  startDate: '2024-01-01',
+  endDate: '2024-01-10',
+  destination: 'Test Destination',
+  description: 'Test Description',
+  transportation: 'plane',
+  isActive: true,
+  createdDate: '2024-01-01'
+};
+
+const mockSetCurrentView = vi.fn();
+const mockSetTrips = vi.fn();
 
 const renderEditTrip = (theme: 'dark' | 'light' = 'light') => {
   return render(
     <BrowserRouter>
-      <EditTrip theme={theme} />
+      <EditTrip 
+        theme={theme} 
+        trip={mockTrip}
+        setCurrentView={mockSetCurrentView}
+        trips={[mockTrip]}
+        setTrips={mockSetTrips}
+      />
     </BrowserRouter>
   );
 };
@@ -35,8 +67,8 @@ describe('EditTrip Component', () => {
     it('should render without crashing', () => {
       renderEditTrip();
       
-      // Add specific assertions based on your component
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+      // The component should render the trip name input
+      expect(screen.getByDisplayValue('Test Trip')).toBeInTheDocument();
     });
 
     it('should render main UI elements', () => {
@@ -90,13 +122,13 @@ describe('EditTrip Component', () => {
     it('should render with light theme', () => {
       renderEditTrip('light');
       
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+      expect(screen.getByDisplayValue('Test Trip')).toBeInTheDocument();
     });
 
     it('should render with dark theme', () => {
       renderEditTrip('dark');
       
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+      expect(screen.getByDisplayValue('Test Trip')).toBeInTheDocument();
     });
   });
 });

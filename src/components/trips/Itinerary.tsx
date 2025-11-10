@@ -82,7 +82,7 @@ const Itinerary: React.FC<ItineraryProps> = ({
 
   const handleRouteUpdate = (waypoints: Array<{ lat: number; lng: number; name: string; id: string }>) => {
     // This could be used to update activity order or save route preferences
-    console.log('Route updated:', waypoints);
+    // Future: Implement route saving functionality
   };
 
   return (
