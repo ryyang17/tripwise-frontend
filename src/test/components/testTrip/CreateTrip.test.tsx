@@ -18,10 +18,13 @@ vi.mock('react-router-dom', async () => {
 
 // Add more mocks as needed based on component dependencies
 
+const mockSetTrips = vi.fn();
+const mockTrips: any[] = [];
+
 const renderCreateTrip = (theme: 'dark' | 'light' = 'light') => {
   return render(
     <BrowserRouter>
-      <CreateTrip theme={theme} />
+      <CreateTrip theme={theme} trips={mockTrips} setTrips={mockSetTrips} />
     </BrowserRouter>
   );
 };
