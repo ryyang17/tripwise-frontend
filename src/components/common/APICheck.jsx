@@ -1,5 +1,9 @@
 
-import { useEffect, useState } from "react";
+/**
+ * TESTING ONLY - This component is for development and testing purposes only.
+ * It checks connectivity with the backend API.
+ * Do not use in production.
+ * import { useEffect, useState } from "react";
 
 export default function HealthCheck() {
   const [message, setMessage] = useState("");
@@ -13,3 +17,6 @@ export default function HealthCheck() {
 
   return <p>Backend says: {message}</p>;
 }
+ */
+
+

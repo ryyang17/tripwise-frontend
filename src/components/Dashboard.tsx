@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import HealthCheck from "./common/APICheck";
 import { useNavigate, Link } from 'react-router-dom';
 import { Theme } from '../types';
 import { Plane, Building2, MapPin, Calendar, TrendingDown, Map, Navigation } from 'lucide-react';
@@ -33,7 +32,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
           <p className={`text-xl mb-12 max-w-2xl mx-auto ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             Manage your trips effortlessly and stay within budget.
           </p>
-          <HealthCheck />
+          {/* <HealthCheck /> removed for production */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
             <Link to="/trips" className={`px-8 py-4 border-2 rounded-lg font-medium transition-all duration-300 ${theme === 'dark' ? 'bg-transparent border-gray-400 text-gray-300 hover:bg-gray-700 hover:border-gray-300' : 'bg-transparent border-gray-400 text-gray-700 hover:bg-gray-200 hover:border-gray-600'}`}>View My Trips</Link>
             <Link to="/trips/create" className={`px-8 py-4 rounded-lg font-medium shadow-lg transition-all duration-300 ${theme === 'dark' ? 'bg-black text-white hover:bg-gray-900' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>Plan a Trip</Link>
