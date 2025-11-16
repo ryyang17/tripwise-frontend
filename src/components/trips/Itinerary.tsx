@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { MapPin, Clock, DollarSign, Plus, Edit2, Trash2, Map, List, BookmarkCheck } from 'lucide-react';
 import { useItinerary } from '../../hooks/useItinerary';
+import { useBudget } from '../../hooks/useBudget';
 import { useNavigate } from 'react-router-dom';
 import { Theme } from '../../types';
 import RoutePlanner from '../maps/RoutePlanner';
@@ -27,7 +28,23 @@ const Itinerary: React.FC<ItineraryProps> = ({
   const realTripId = params.id ? Number(params.id) : tripId;
   const navigate = useNavigate();
   const { activities, removeActivity } = useItinerary(realTripId);
+  const { budget, fetchBudget } = useBudget();
   const [viewMode, setViewMode] = useState<'list' | 'map' | 'bookings'>('list');
+  const [currency, setCurrency] = useState<string>('EUR');
+  
+  // Fetch budget for the trip to get the currency
+  useEffect(() => {
+    if (realTripId) {
+      fetchBudget(realTripId);
+    }
+  }, [realTripId, fetchBudget]);
+
+  // Update currency when budget is loaded
+  useEffect(() => {
+    if (budget?.currency) {
+      setCurrency(budget.currency);
+    }
+  }, [budget]);
   
   const buttonClass = theme === 'dark' 
     ? 'bg-blue-600 text-white hover:bg-blue-700' 
@@ -222,7 +239,7 @@ const Itinerary: React.FC<ItineraryProps> = ({
                                 {activity.estimatedCost > 0 && (
                                   <div className="flex items-center gap-2">
                                     <DollarSign className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} size={16} />
-                                    <span className="text-sm">${activity.estimatedCost.toFixed(2)}</span>
+                                    <span className="text-sm">{activity.estimatedCost.toFixed(2)} {currency}</span>
                                   </div>
                                 )}
                                 {activity.description && (

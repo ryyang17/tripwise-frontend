@@ -19,6 +19,7 @@ interface TripsListProps {
 const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedTrip, theme }) => {
   const navigate = useNavigate();
   const { preferredCurrency } = useCurrency();
+  const [filter, setFilter] = React.useState<'all' | 'active' | 'inactive'>('all');
   const transportationOptions = [
     { value: "plane", label: "Plane", icon: Plane },
     { value: "car", label: "Car", icon: Car },
@@ -72,6 +73,13 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
   const cardClass = theme === "dark" ? "bg-slate-800" : "bg-white";
   const subtextClass = theme === "dark" ? "text-gray-300" : "text-gray-600";
 
+  // Filter trips based on active/inactive status
+  const filteredTrips = trips.filter(trip => {
+    if (filter === 'active') return isTripActive(trip.endDate);
+    if (filter === 'inactive') return !isTripActive(trip.endDate);
+    return true; // 'all'
+  });
+
   return (
     <div className={`min-h-screen py-8 px-4 ${bgClass} ${textClass}`}>
       <div className="max-w-6xl mx-auto">
@@ -101,8 +109,83 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
           </button>
         </div>
 
+        {/* Filter Tabs */}
+        <div className="flex gap-2 mb-6">
+          <button
+            onClick={() => setFilter('all')}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              filter === 'all'
+                ? theme === 'dark'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-blue-500 text-white'
+                : theme === 'dark'
+                ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
+                : 'bg-white text-gray-700 hover:bg-gray-100'
+            }`}
+          >
+            All ({trips.length})
+          </button>
+          <button
+            onClick={() => setFilter('active')}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              filter === 'active'
+                ? theme === 'dark'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-blue-500 text-white'
+                : theme === 'dark'
+                ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
+                : 'bg-white text-gray-700 hover:bg-gray-100'
+            }`}
+          >
+            Active ({trips.filter(t => isTripActive(t.endDate)).length})
+          </button>
+          <button
+            onClick={() => setFilter('inactive')}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              filter === 'inactive'
+                ? theme === 'dark'
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-blue-500 text-white'
+                : theme === 'dark'
+                ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
+                : 'bg-white text-gray-700 hover:bg-gray-100'
+            }`}
+          >
+            Inactive ({trips.filter(t => !isTripActive(t.endDate)).length})
+          </button>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {trips.map((trip) => (
+          {filteredTrips.length === 0 ? (
+            <div className={`col-span-full text-center py-12 rounded-xl ${cardClass} shadow-lg`}>
+              <MapPin className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} size={48} />
+              <p className={`text-lg ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                {filter === 'active' 
+                  ? 'No active trips found' 
+                  : filter === 'inactive'
+                  ? 'No inactive trips found'
+                  : 'No trips found'}
+              </p>
+              <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
+                {filter === 'all' 
+                  ? 'Create your first trip to start planning your adventure'
+                  : `You have no ${filter} trips at the moment`}
+              </p>
+              {filter === 'all' && (
+                <button
+                  onClick={() => navigate('/trips/create')}
+                  className={`mt-4 px-6 py-3 rounded-lg font-medium transition-colors ${
+                    theme === 'dark'
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                      : 'bg-blue-500 hover:bg-blue-600 text-white'
+                  }`}
+                >
+                  Create Trip
+                </button>
+              )}
+            </div>
+          ) : (
+            filteredTrips.map((trip) => (
             <div
               key={trip.tripId}
               data-trip-id={trip.tripId}
@@ -189,7 +272,8 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
                 </div>
               </div>
             </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </div>

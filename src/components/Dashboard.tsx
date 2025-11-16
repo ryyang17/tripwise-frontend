@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Theme } from '../types';
 import { Plane, Building2, MapPin, Calendar, TrendingDown, Map, Navigation } from 'lucide-react';
@@ -21,12 +21,39 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
   const [selectedTripForBooking, setSelectedTripForBooking] = useState<any>(null);
   const [showMapsView, setShowMapsView] = useState(false);
   const [selectedTripForMaps, setSelectedTripForMaps] = useState<any>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // Dynamically import gsap/all for TextPlugin
+    import('gsap/all').then(gsapAll => {
+      const gsap = gsapAll.gsap || gsapAll.default;
+      const TextPlugin = gsapAll.TextPlugin;
+      if (TextPlugin) {
+        gsap.registerPlugin(TextPlugin);
+      }
+      if (titleRef.current) {
+        const text = 'Welcome to Your Trip Planner';
+        titleRef.current.textContent = '';
+        gsap.to(titleRef.current, {
+          duration: 2.5,
+          text: text,
+          ease: 'none',
+          onStart: () => {
+            titleRef.current!.textContent = '';
+          },
+        });
+      }
+    });
+  }, []);
   return (
     <div className={`min-h-screen ${bgClass}`}>
       {/* Hero Section */}
       <div className={`relative overflow-hidden py-24 px-6 ${theme === 'dark' ? 'bg-gradient-to-r from-slate-800 to-slate-700' : 'bg-gradient-to-r from-gray-100 to-white'}`}>
         <div className="relative max-w-4xl mx-auto text-center">
-          <h1 className={`text-5xl md:text-6xl font-bold mb-6 tracking-tight ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+          <h1
+            ref={titleRef}
+            className={`text-5xl md:text-6xl font-bold mb-6 tracking-tight ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+            style={{ minHeight: '2em' }}
+          >
             Welcome to Your Trip Planner
           </h1>
           <p className={`text-xl mb-12 max-w-2xl mx-auto ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
