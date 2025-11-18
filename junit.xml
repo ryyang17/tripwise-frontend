@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="20" failures="0" errors="0" time="1.8259317">
+    <testsuite name="src/test/components/testTrip/Itinerary.test.tsx" timestamp="2025-11-18T22:07:39.621Z" hostname="Ruyi" tests="20" failures="0" errors="0" skipped="0" time="1.8259317">
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-01: UI displays itinerary per day with &quot;Add Activity&quot; option &gt; should render day blocks correctly" time="0.0792709">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-01: UI displays itinerary per day with &quot;Add Activity&quot; option &gt; should display activity count for each day" time="0.0222273">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-01: UI displays itinerary per day with &quot;Add Activity&quot; option &gt; should show &quot;Add Activity&quot; button" time="0.2550366">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-01: UI displays itinerary per day with &quot;Add Activity&quot; option &gt; should navigate to create activity page when Add Activity is clicked" time="0.1318709">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-01: UI displays itinerary per day with &quot;Add Activity&quot; option &gt; should render activities sorted by time within each day" time="0.0197373">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-03: Activity validation - missing fields &gt; should display all required activity details when present" time="0.0305788">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-03: Activity validation - missing fields &gt; should handle activities with missing optional fields gracefully" time="0.0229911">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-03: Activity validation - missing fields &gt; should handle activities with missing optional fields gracefully without errors" time="0.1089308">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-06: Day switching - activities loaded correctly per day &gt; should group activities by date correctly" time="0.0274466">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-06: Day switching - activities loaded correctly per day &gt; should display dates in chronological order" time="0.0220847">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-06: Day switching - activities loaded correctly per day &gt; should show correct view mode toggle buttons" time="0.1734578">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; TC-UC2-06: Day switching - activities loaded correctly per day &gt; should switch between different view modes" time="0.2589031">
+            <system-out>
+Using fallback route calculation: {
+  distance: [33m2605.649384432518[39m,
+  duration: [33m375.21351135828263[39m,
+  note: [32m&apos;Based on straight-line distance at 25 km/h average (2.5km = 6min)&apos;[39m
+}
+
+            </system-out>
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; Activity Management UI &gt; should show buttons for managing activities" time="0.1105693">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; Activity Management UI &gt; should support navigation actions" time="0.1080348">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; Activity Management UI &gt; should render location details when activities have coordinates" time="0.0141219">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; Activity Management UI &gt; should display activities with their details" time="0.0266685">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; Navigation &gt; should show &quot;Back to Trips&quot; button" time="0.0913795">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; Navigation &gt; should navigate back to trips list when back button is clicked" time="0.0991167">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; Theme Support &gt; should render with light theme" time="0.107199">
+        </testcase>
+        <testcase classname="src/test/components/testTrip/Itinerary.test.tsx" name="Itinerary Component - Use Case 2: Day-to-Day Itinerary &gt; Theme Support &gt; should render with dark theme" time="0.1132177">
+        </testcase>
+    </testsuite>
+</testsuites>
