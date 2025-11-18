@@ -4,6 +4,7 @@ import { Theme } from '../types';
 import { Plane, Building2, MapPin, Calendar, TrendingDown, Map, Navigation } from 'lucide-react';
 import BookingIntegration from './bookings/BookingIntegration';
 import RoutePlanner from './maps/RoutePlanner';
+import Logo from '../Logo.png';
 
 interface DashboardProps {
   theme: Theme;
@@ -48,29 +49,52 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
     <div className={`min-h-screen ${bgClass}`}>
       {/* Hero Section */}
       <div className={`relative overflow-hidden py-24 px-6 ${theme === 'dark' ? 'bg-gradient-to-r from-slate-800 to-slate-700' : 'bg-gradient-to-r from-gray-100 to-white'}`}>
-        <div className="relative max-w-4xl mx-auto text-center">
-          <h1
-            ref={titleRef}
-            className={`text-5xl md:text-6xl font-bold mb-6 tracking-tight ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
-            style={{ minHeight: '2em' }}
-          >
-            Welcome to Your Trip Planner
-          </h1>
-          <p className={`text-xl mb-12 max-w-2xl mx-auto ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Manage your trips effortlessly and stay within budget.
-          </p>
-          {/* <HealthCheck /> removed for production */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <Link to="/trips" className={`px-8 py-4 border-2 rounded-lg font-medium transition-all duration-300 ${theme === 'dark' ? 'bg-transparent border-gray-400 text-gray-300 hover:bg-gray-700 hover:border-gray-300' : 'bg-transparent border-gray-400 text-gray-700 hover:bg-gray-200 hover:border-gray-600'}`}>View My Trips</Link>
-            <Link to="/trips/create" className={`px-8 py-4 rounded-lg font-medium shadow-lg transition-all duration-300 ${theme === 'dark' ? 'bg-black text-white hover:bg-gray-900' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>Plan a Trip</Link>
-          </div>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <Link to="/profile" className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>My Profile</Link>
-            <Link to="/budget/overview" className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Budget Overview</Link>
-            <Link to="/categories" className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Expense Categories</Link>
-            <button onClick={toggleTheme} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
-              {theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}
-            </button>
+        <div className="relative max-w-6xl mx-auto">
+          <div className="flex items-center justify-center lg:justify-between gap-12">
+            {/* Logo */}
+            <div className="hidden lg:flex items-center justify-center">
+              <img
+                src={Logo}
+                alt="Tripwise Logo"
+                className={`w-32 h-32 rounded-2xl shadow-2xl object-cover border-4 transition-transform hover:scale-105 ${theme === 'dark' ? 'border-slate-600 bg-slate-800' : 'border-gray-300 bg-white'}`}
+                style={{ aspectRatio: '1/1' }}
+              />
+            </div>
+            
+            {/* Content */}
+            <div className="flex-1 text-center lg:text-left">
+              {/* Mobile Logo */}
+              <img
+                src={Logo}
+                alt="Tripwise Logo"
+                className={`lg:hidden mx-auto mb-8 w-24 h-24 rounded-2xl shadow-xl object-cover border-4 ${theme === 'dark' ? 'border-slate-600 bg-slate-800' : 'border-gray-300 bg-white'}`}
+                style={{ aspectRatio: '1/1' }}
+              />
+              
+              <h1
+                ref={titleRef}
+                className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+                style={{ minHeight: '2em' }}
+              >
+                Welcome to Your Trip Planner
+              </h1>
+              <p className={`text-lg md:text-xl mb-12 max-w-2xl mx-auto lg:mx-0 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                Manage your trips effortlessly and stay within budget.
+              </p>
+              {/* <HealthCheck /> removed for production */}
+              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
+                <Link to="/trips" className={`px-8 py-4 border-2 rounded-lg font-medium transition-all duration-300 ${theme === 'dark' ? 'bg-transparent border-gray-400 text-gray-300 hover:bg-gray-700 hover:border-gray-300' : 'bg-transparent border-gray-400 text-gray-700 hover:bg-gray-200 hover:border-gray-600'}`}>View My Trips</Link>
+                <Link to="/trips/create" className={`px-8 py-4 rounded-lg font-medium shadow-lg transition-all duration-300 ${theme === 'dark' ? 'bg-black text-white hover:bg-gray-900' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>Plan a Trip</Link>
+              </div>
+              <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
+                <Link to="/profile" className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>My Profile</Link>
+                <Link to="/budget/overview" className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Budget Overview</Link>
+                <Link to="/categories" className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Expense Categories</Link>
+                <button onClick={toggleTheme} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
+                  {theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
