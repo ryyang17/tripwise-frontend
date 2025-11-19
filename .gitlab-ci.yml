@@ -51,12 +51,14 @@ playwright-e2e-job:
     SPRING_DATASOURCE_PASSWORD: "tripwise123"
     SPRING_PROFILES_ACTIVE: "test"
   before_script:
+    # Install Docker CLI for authentication
+    - apt-get update && apt-get install -y docker.io curl
+    # Login to GitLab Container Registry for cross-project access
+    - echo $BACKEND_REGISTRY_TOKEN | docker login $CI_REGISTRY -u $BACKEND_REGISTRY_USER --password-stdin
     - echo "Installing dependencies..."
     - npm ci
     - npx playwright install --with-deps
     - echo "Waiting for backend service to be ready..."
-    # Install curl for health checks
-    - apt-get update && apt-get install -y curl
     # Wait for backend to start (retry for up to 60 seconds)
     - |
       for i in {1..30}; do
