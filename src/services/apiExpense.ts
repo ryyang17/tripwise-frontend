@@ -1,7 +1,8 @@
 import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../types/ExpenseCategory";
 
-const API_BASE_URL = "http://localhost:8080/api";
+const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const API_BASE_URL = `${API_HOST}/api`;
 
 // Fetch all expenses for a trip
 export async function getExpenses(tripId: number): Promise<Expense[]> {

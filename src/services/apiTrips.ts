@@ -1,7 +1,8 @@
 import { Trip, CreateTripDto, UpdateTripDto, TripParticipant, CreateSharedExpenseDto } from "../types";
 import { getAllUsers } from './apiUser';
 
-export const API_BASE_URL = "http://localhost:8080/api/trips";
+const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+export const API_BASE_URL = `${API_HOST}/api/trips`;
 
 // Fetch all trips
 export async function getTrips(userId: number): Promise<Trip[]> {

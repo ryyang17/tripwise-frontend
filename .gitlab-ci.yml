@@ -31,25 +31,55 @@ unit-test-job:  # coverage requirements can be added later
 playwright-e2e-job:
   stage: test
   image: mcr.microsoft.com/playwright:v1.56.1-jammy
+  services:
+    # Use backend Docker image from GitLab registry
+    - name: registry.gitlab.com/ruyi-group/s3-ip-tripwise-api:latest
+      alias: backend
+    # PostgreSQL database for backend
+    - name: postgres:16
+      alias: postgres
+      variables:
+        POSTGRES_DB: tripwise_test
+        POSTGRES_USER: tripwise
+        POSTGRES_PASSWORD: tripwise123
   variables:
-    # Allow overriding in schedule or manual run; default to local server started in CI
+    # Frontend URL
     BASE_URL: ""
-  script:
+    # Backend API URL - points to backend service
+    SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/tripwise_test"
+    SPRING_DATASOURCE_USERNAME: "tripwise"
+    SPRING_DATASOURCE_PASSWORD: "tripwise123"
+    SPRING_PROFILES_ACTIVE: "test"
+  before_script:
+    - echo "Installing dependencies..."
     - npm ci
     - npx playwright install --with-deps
+    - echo "Waiting for backend service to be ready..."
+    # Install curl for health checks
+    - apt-get update && apt-get install -y curl
+    # Wait for backend to start (retry for up to 60 seconds)
     - |
-      if [ -z "$BASE_URL" ]; then 
-        echo "BASE_URL not provided; building and starting local app server...";
-        npm run build;
-        npx serve -s build -l 3000 &
-        SERVER_PID=$!;
-        echo "Waiting for server to be ready...";
-        npx wait-on http://localhost:3000;
-        export BASE_URL=http://localhost:3000;
-      else
-        echo "Using provided BASE_URL=$BASE_URL";
-      fi
+      for i in {1..30}; do
+        if curl -f http://backend:8080/actuator/health 2>/dev/null || curl -f http://backend:8080/api/trips 2>/dev/null; then
+          echo "Backend is ready!";
+          break;
+        fi
+        echo "Waiting for backend... (attempt $i/30)";
+        sleep 2;
+      done
+  script:
+    - echo "Building frontend with backend API URL..."
+    # Set environment variable for React build
+    - export REACT_APP_API_URL=http://backend:8080
+    - npm run build
+    - npx serve -s build -l 3000 &
+    - FRONTEND_PID=$!
+    - npx wait-on http://localhost:3000 --timeout 60000
+    - echo "Running E2E tests against real backend API at http://backend:8080..."
     - npx playwright test
+  after_script:
+    - echo "E2E tests completed"
+    - kill $FRONTEND_PID || true
   artifacts:
     when: always
     paths:

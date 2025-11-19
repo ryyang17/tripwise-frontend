@@ -1,5 +1,6 @@
 import type { Budget, CreateBudgetDto, UpdateBudgetDto } from "../types/Budget";
-const API_BASE_URL = "http://localhost:8080/api/trips";
+const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const API_BASE_URL = `${API_HOST}/api/trips`;
 
 // Fetch budget for a trip
 export async function getBudget(tripId: number): Promise<Budget | null> {

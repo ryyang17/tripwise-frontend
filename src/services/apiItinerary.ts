@@ -1,6 +1,7 @@
-import { Activity, CreateActivityDto, UpdateActivityDto } from "../types/itinerary";
+import type { Activity, CreateActivityDto, UpdateActivityDto } from '../types/itinerary';
 
-const API_BASE_URL = "http://localhost:8080/api/trips";
+const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const API_BASE_URL = `${API_HOST}/api/trips`;
 
 // Fetch all activities for a trip
 export async function getActivities(tripId: number): Promise<Activity[]> {
@@ -66,7 +67,7 @@ export async function updateActivity(activityId: number, activityData: UpdateAct
     estimatedCost: activityData.estimatedCost
   };
 
-  const response = await fetch(`http://localhost:8080/api/activities/${activityId}`, {
+  const response = await fetch(`${API_HOST}/api/activities/${activityId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(activityPayload),
@@ -83,7 +84,7 @@ export async function updateActivity(activityId: number, activityData: UpdateAct
 
 // Delete an activity
 export async function deleteActivity(activityId: number): Promise<void> {
-  const response = await fetch(`http://localhost:8080/api/activities/${activityId}`, {
+  const response = await fetch(`${API_HOST}/api/activities/${activityId}`, {
     method: "DELETE",
   });
   

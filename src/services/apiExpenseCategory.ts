@@ -1,6 +1,7 @@
-import type { ExpenseCategory } from "../types/ExpenseCategory";
+import { ExpenseCategory } from '../types/ExpenseCategory';
 
-const API_BASE_URL = "http://localhost:8080/api/categories";
+const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const API_BASE_URL = `${API_HOST}/api/categories`;
 
 // Get all categories
 export async function getAllCategories(): Promise<ExpenseCategory[]> {

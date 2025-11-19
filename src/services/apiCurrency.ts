@@ -1,6 +1,7 @@
 import type { ExchangeRate, Currency } from "../types/expense";
 
-const API_BASE_URL = "http://localhost:8080/api";
+const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const API_BASE_URL = `${API_HOST}/api`;
 
 // Common currencies supported by the app
 export const SUPPORTED_CURRENCIES: Currency[] = [

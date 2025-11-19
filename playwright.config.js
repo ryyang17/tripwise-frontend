@@ -16,11 +16,13 @@ const config = {
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
+  timeout: 60000, // Increased global timeout for slower CI environments
   // Auto-start dev server if BASE_URL not provided
   webServer: process.env.BASE_URL ? undefined : {
     command: 'npm run start',
     port: 3000,
     reuseExistingServer: !process.env.CI,
+    timeout: 120000, // Allow more time for server startup
   },
   projects: [
     { name: 'Chromium', use: { browserName: 'chromium' } },
