@@ -3,31 +3,67 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
 import { useTrips } from '../../hooks/useTrip';
 import { View, Trip, UpdateTripDto, Transportation, toTransportation } from "../../types";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 interface EditTripProps {
-  trip: Trip;
   theme: 'dark' | 'light';
-  setCurrentView: (view: View) => void;
+  setCurrentView?: (view: View) => void;
   trips: Trip[];
   setTrips: React.Dispatch<React.SetStateAction<Trip[]>>;
+  fetchTrips?: () => Promise<void>;
+  trip?: Trip; // Optional prop for backward compatibility
 }
 
-const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
+const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTrips, fetchTrips, trip: propTrip }) => {
   const navigate = useNavigate();
+  const { id } = useParams<{ id: string }>();
   const { editTrip, removeTrip } = useTrips(1);
+  const [trip, setTrip] = useState<Trip | null>(propTrip || null);
   const [editedTrip, setEditedTrip] = useState<UpdateTripDto>({
-    tripId: trip.tripId,
-    userId: trip.userId,
-    tripName: trip.tripName,
-    startDate: trip.startDate,
-    endDate: trip.endDate,
-    destination: trip.destination,
-    description: trip.description || '',
-    transportation: toTransportation(trip.transportation)
-    // isActive wordt automatisch berekend door backend
+    tripId: 0,
+    userId: 0,
+    tripName: '',
+    startDate: '',
+    endDate: '',
+    destination: '',
+    description: '',
+    transportation: 'plane'
   });
   const [showConfirmation, setShowConfirmation] = useState(false);
+
+  // Find trip by ID from the trips list or use prop
+  useEffect(() => {
+    if (propTrip) {
+      // If trip is passed as prop, use it directly
+      setTrip(propTrip);
+      setEditedTrip({
+        tripId: propTrip.tripId,
+        userId: propTrip.userId,
+        tripName: propTrip.tripName,
+        startDate: propTrip.startDate,
+        endDate: propTrip.endDate,
+        destination: propTrip.destination,
+        description: propTrip.description || '',
+        transportation: toTransportation(propTrip.transportation)
+      });
+    } else if (id && trips.length > 0) {
+      // Route-based: find trip by ID from the trips list
+      const foundTrip = trips.find(t => t.tripId.toString() === id);
+      if (foundTrip) {
+        setTrip(foundTrip);
+        setEditedTrip({
+          tripId: foundTrip.tripId,
+          userId: foundTrip.userId,
+          tripName: foundTrip.tripName,
+          startDate: foundTrip.startDate,
+          endDate: foundTrip.endDate,
+          destination: foundTrip.destination,
+          description: foundTrip.description || '',
+          transportation: toTransportation(foundTrip.transportation)
+        });
+      }
+    }
+  }, [id, trips, propTrip]);
 
   const transportationOptions: Array<{ value: Transportation; label: string; icon: any }> = [
     { value: 'plane', label: 'Plane', icon: Plane },
@@ -36,34 +72,43 @@ const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
     { value: 'train', label: 'Train', icon: Train }
   ];
 
-  useEffect(() => {
-    setEditedTrip({
-      tripId: trip.tripId,
-      userId: trip.userId,
-      tripName: trip.tripName,
-      startDate: trip.startDate,
-      endDate: trip.endDate,
-      destination: trip.destination,
-      description: trip.description || '',
-      transportation: toTransportation(trip.transportation)
-      // isActive wordt automatisch berekend door backend
-    });
-  }, [trip]);
-
   const handleUpdateTrip = async () => {
-    if (!editedTrip.tripName || !editedTrip.destination || !editedTrip.startDate || !editedTrip.endDate) return;
+    if (!editedTrip.tripName || !editedTrip.destination || !editedTrip.startDate || !editedTrip.endDate || !trip) return;
 
-    await editTrip(trip.tripId, editedTrip);
-    navigate('/');
+    try {
+      console.log('Updating trip with data:', editedTrip);
+      const updatedTrip = await editTrip(trip.tripId, editedTrip);
+      console.log('Trip updated successfully:', updatedTrip);
+      
+            // Force refresh of trips data before navigating back
+      if (fetchTrips) {
+        await fetchTrips();
+      }
+      navigate('/trips');
+    } catch (error) {
+      console.error('Failed to update trip:', error);
+    }
   };
 
   const handleDeleteTrip = () => setShowConfirmation(true);
 
   const confirmDelete = async () => {
+    if (!trip) return;
     await removeTrip(trip.tripId);
     setShowConfirmation(false);
-    navigate('trips');
+    navigate('/trips');
   };
+
+  // Show loading if trip is not found yet
+  if (!trip) {
+    return (
+      <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
+        <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+          <p className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>Loading trip...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
@@ -172,7 +217,7 @@ const EditTrip: React.FC<EditTripProps> = ({ trip, setCurrentView, theme }) => {
 
             <div className="flex gap-4 mt-6">
               <button
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/trips')}
                 className={`px-6 py-3 border rounded-lg transition-colors ${
                   theme === 'dark' 
                     ? 'border-slate-600 text-white hover:bg-slate-700' 

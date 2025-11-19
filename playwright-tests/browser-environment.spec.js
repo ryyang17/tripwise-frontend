@@ -11,7 +11,9 @@ test.describe('Browser Environment Tests', () => {
   test('App works across different browsers', async ({ page, browserName }) => {
     // Basic functionality should work in all browsers
     await expect(page).toHaveTitle(/React App/i);
-    await expect(page.locator('text=Welcome to Your Trip Planner')).toBeVisible();
+    
+    // Wait for the GSAP animated title text (takes 2.5 seconds to complete)
+    await expect(page.locator('text=Welcome to Your Trip Planner')).toBeVisible({ timeout: 10000 });
     
     // Log browser for debugging
     console.log(`Testing in browser: ${browserName}`);
@@ -108,7 +110,9 @@ test.describe('Browser Environment Tests', () => {
       
       // Check that content is still visible
       await expect(page.locator('body')).toBeVisible();
-      await expect(page.locator('text=Welcome to Your Trip Planner')).toBeVisible();
+      
+      // Wait for the GSAP animated title text (takes 2.5 seconds to complete)
+      await expect(page.locator('text=Welcome to Your Trip Planner')).toBeVisible({ timeout: 10000 });
       
       // Log viewport test
       console.log(`${viewport.name} (${viewport.width}x${viewport.height}): OK`);

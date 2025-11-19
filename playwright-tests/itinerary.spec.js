@@ -20,7 +20,7 @@ test.describe('Use Case 2: Day-to-Day Itinerary - E2E Tests', () => {
     await page.waitForLoadState('networkidle');
 
     // Click create new trip
-    const createTripButton = page.getByRole('button', { name: /create new trip/i });
+    const createTripButton = page.getByRole('button', { name: 'Create New Trip' });
     await createTripButton.waitFor({ timeout: 5000 });
     await createTripButton.click();
     await page.waitForLoadState('networkidle');
@@ -149,14 +149,19 @@ test.describe('Use Case 2: Day-to-Day Itinerary - E2E Tests', () => {
     // Wait for edit form
     await expect(page.getByRole('heading', { name: /edit activity/i })).toBeVisible({ timeout: 10000 });
 
-    // Modify details
+    // Modify details - clear fields first to ensure proper updates
+    await page.fill('input[name="name"]', '');
     await page.fill('input[name="name"]', 'Updated Activity Name');
+    await page.fill('textarea[name="description"]', '');
     await page.fill('textarea[name="description"]', 'Updated description with new details');
     await page.fill('input[name="time"]', '16:00');
 
     // Submit
     await page.click('button[type="submit"]:has-text("Save Changes")');
     await page.waitForLoadState('networkidle');
+    
+    // Wait for DOM update after edit
+    await page.waitForTimeout(1000);
 
     // Verify changes
     await expect(page.getByText('Updated Activity Name')).toBeVisible();

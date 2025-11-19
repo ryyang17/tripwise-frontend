@@ -27,7 +27,7 @@ import { getBudget } from './services/apiBudget';
 function AppContent() {
   // TODO: Replace with real userId from authentication/session
   const userId = 1;
-  const { trips, setTrips } = useTrips(userId);
+  const { trips, setTrips, fetchTrips } = useTrips(userId);
   const [budgets, setBudgets] = React.useState([]);
   const [selectedTrip, setSelectedTrip] = React.useState(null);
   const { theme } = useTheme();
@@ -53,6 +53,7 @@ function AppContent() {
   const appProps = {
     trips,
     setTrips,
+    fetchTrips,
     budgets,
     setBudgets,
     theme,
@@ -69,7 +70,7 @@ function AppContent() {
           <Route path="/profile" element={<Profile userId={userId} {...appProps} />} />
           <Route path="/trips" element={<TripsList {...appProps} budgets={budgets} setBudgets={setBudgets} />} />
           <Route path="/trips/create" element={<CreateTrip {...appProps} />} />
-          <Route path="/trips/edit/:id" element={<EditTrip {...appProps} trip={selectedTrip} />} />
+          <Route path="/trips/edit/:id" element={<EditTrip {...appProps} />} />
           <Route path="/trips/:id/participants" element={<TripParticipantsManager theme={theme} />} />
           <Route path="/itinerary/:id" element={<Itinerary 
             tripId={selectedTrip?.tripId}

@@ -12,8 +12,8 @@ test.describe('UI Validation Tests', () => {
     // Check page title
     await expect(page).toHaveTitle(/React App/i);
     
-    // Check main dashboard headline
-    await expect(page.locator('text=Welcome to Your Trip Planner')).toBeVisible();
+    // Check main dashboard headline - wait for GSAP animation to complete
+    await expect(page.locator('text=Welcome to Your Trip Planner')).toBeVisible({ timeout: 10000 });
     
     // Check descriptive text
     await expect(page.locator('text=Manage your trips effortlessly')).toBeVisible();
@@ -86,8 +86,8 @@ test.describe('UI Validation Tests', () => {
     await page.reload();
     await expect(page.locator('body')).toBeVisible();
     
-    // Content should still be accessible
-    await expect(page.locator('text=Welcome to Your Trip Planner')).toBeVisible();
+    // Content should still be accessible - wait for GSAP animation
+    await expect(page.locator('text=Welcome to Your Trip Planner')).toBeVisible({ timeout: 10000 });
   });
 
   test('Icons and images load properly', async ({ page }) => {

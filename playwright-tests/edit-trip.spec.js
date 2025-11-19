@@ -48,6 +48,7 @@ test.describe('TC-UC1-05 Trip bewerken - volledige edit flow', () => {
     // Choose the first trip card to edit
     const firstCard = page.locator('[data-trip-id]').first();
     const originalName = await firstCard.locator('h3').innerText();
+    const tripId = await firstCard.getAttribute('data-trip-id');
 
     // Click its Edit button
     await firstCard.locator('button:has-text("Edit")').click();
@@ -70,21 +71,25 @@ test.describe('TC-UC1-05 Trip bewerken - volledige edit flow', () => {
       await transportButtons.first().click();
     }
 
-    // Save changes
+    // Save changes and wait for navigation or success indication
     await page.locator('button:has-text("Save Changes")').click();
-
-    // After save the app navigates to dashboard - go to trips overview
-    await page.goto('/trips');
+    
+    // Wait for navigation back to trips list
+    await page.waitForURL('**/trips', { timeout: 10000 });
+    
+    // Additional wait for network to settle and data to refresh
     await page.waitForLoadState('networkidle');
-
-    // Wait for the updated name to appear (longer timeout to allow backend refresh)
-    await page.waitForSelector(`text=${newName}`, { timeout: 15000 });
-
-    // Locate the card containing the updated name and assert updated fields
-    const cardLocator = page.locator('[data-trip-id]').filter({ hasText: newName }).first();
-    await expect(cardLocator.locator('h3')).toHaveText(newName, { timeout: 15000 });
-    // Ensure destination text is present somewhere in the card
-    await expect(cardLocator).toContainText('Editedville');
+    
+    // Wait for the specific trip card to update by using the data-trip-id
+    const targetCard = page.locator(`[data-trip-id="${tripId}"]`);
+    
+    // Wait for the card to contain the updated name with better error handling
+    await expect(targetCard.locator('h3')).toHaveText(newName, { 
+      timeout: 20000 
+    });
+    
+    // Verify other updated fields
+    await expect(targetCard).toContainText('Editedville', { timeout: 10000 });
   });
 
 });
