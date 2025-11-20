@@ -54,8 +54,8 @@ playwright-e2e-job:
   before_script:
     # Install Docker if not available
     - apt-get update && apt-get install -y docker.io curl
-    # Login to GitLab Container Registry using deploy token
-    - echo $BACKEND_REGISTRY_TOKEN | docker login $CI_REGISTRY -u $BACKEND_REGISTRY_USER --password-stdin
+    # Login to GitLab Container Registry using built-in variables
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
     
     # Pull and start backend container manually
     - docker pull registry.gitlab.com/ruyi-group/s3-ip-tripwise-api:latest
