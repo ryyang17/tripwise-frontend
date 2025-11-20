@@ -9,16 +9,16 @@ const config = {
   outputDir: 'test-results',
   // Base settings for all projects
   use: {
-    // Use staging when provided; fall back to local dev server
+    // Use CI BASE_URL when provided; fall back to local dev server
     baseURL: process.env.BASE_URL || 'http://localhost:3000',
     headless: true,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
-  timeout: 60000, // Increased global timeout for slower CI environments
-  // Auto-start dev server if BASE_URL not provided
-  webServer: process.env.BASE_URL ? undefined : {
+  timeout: 90000, // Increased global timeout for slower CI environments
+  // Auto-start dev server only if not in CI and BASE_URL not provided
+  webServer: (process.env.CI || process.env.BASE_URL) ? undefined : {
     command: 'npm run start',
     port: 3000,
     reuseExistingServer: !process.env.CI,

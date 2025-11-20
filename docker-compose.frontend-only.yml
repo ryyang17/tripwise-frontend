@@ -1,0 +1,35 @@
+# Docker Compose for frontend E2E testing
+# Uses existing backend running on host
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: tripwise-frontend-e2e
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_API_URL: http://host.docker.internal:8081
+    networks:
+      - tripwise-network
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.56.1-jammy
+    container_name: tripwise-playwright
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      BASE_URL: http://frontend:3000
+    depends_on:
+      - frontend
+    networks:
+      - tripwise-network
+    profiles:
+      - e2e
+
+networks:
+  tripwise-network:
+    driver: bridge
