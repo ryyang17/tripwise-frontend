@@ -40,24 +40,31 @@ playwright-e2e-job:
         POSTGRES_DB: tripwise_test
         POSTGRES_USER: tripwise
         POSTGRES_PASSWORD: tripwise123
-    # Backend API service - use the correct GitLab Container Registry URL
-    - name: registry.gitlab.com/ruyi-group/s3-ip-tripwise-api:latest
-      alias: backend
-      variables:
-        SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/tripwise_test"
-        SPRING_DATASOURCE_USERNAME: "tripwise"
-        SPRING_DATASOURCE_PASSWORD: "tripwise123"
-        SPRING_PROFILES_ACTIVE: "test"
-  
   variables:
-    BASE_URL: "http://localhost:3000"
-    REACT_APP_API_URL: "http://backend:8080"
+    # Frontend URL
+    BASE_URL: ""
+    # Backend API URL - points to backend service  
+    SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/tripwise_test"
+    SPRING_DATASOURCE_USERNAME: "tripwise"
+    SPRING_DATASOURCE_PASSWORD: "tripwise123"
+    SPRING_PROFILES_ACTIVE: "test"
+    # Docker-in-Docker configuration
+    DOCKER_HOST: tcp://docker:2376
     DOCKER_TLS_CERTDIR: ""
-
+    DOCKER_DRIVER: overlay2
   before_script:
-    # Docker login to GitLab registry
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    # Install Node dependencies and Playwright
+    # Install Docker CLI
+    - apt-get update && apt-get install -y docker.io curl
+    # Wait for Docker daemon to be ready
+    - until docker info; do sleep 1; done
+    # Create Docker config directory
+    - mkdir -p ~/.docker
+    # Login to GitLab Container Registry using deploy token
+    - echo $BACKEND_REGISTRY_TOKEN | docker login $CI_REGISTRY -u $BACKEND_REGISTRY_USER --password-stdin
+    
+    # Pull and start backend container manually
+    - docker pull registry.gitlab.com/ruyi-group/s3-ip-tripwise-api:latest
+    - docker run -d --name backend -p 8080:8080 -e SPRING_DATASOURCE_URL="$SPRING_DATASOURCE_URL" -e SPRING_DATASOURCE_USERNAME="$SPRING_DATASOURCE_USERNAME" -e SPRING_DATASOURCE_PASSWORD="$SPRING_DATASOURCE_PASSWORD" -e SPRING_PROFILES_ACTIVE="$SPRING_PROFILES_ACTIVE" registry.gitlab.com/ruyi-group/s3-ip-tripwise-api:latest
     - echo "Installing dependencies..."
     - npm ci
     - npx playwright install --with-deps
@@ -75,8 +82,10 @@ playwright-e2e-job:
 
   script:
     - echo "Building frontend with backend API URL..."
-    - export REACT_APP_API_URL=http://backend:8080
+    # Set environment variable for React build
+    - export REACT_APP_API_URL=http://localhost:8080
     - npm run build
+    # Start frontend server
     - npx serve -s build -l 3000 &
     - FRONTEND_PID=$!
     - npx wait-on http://localhost:3000 --timeout 60000
