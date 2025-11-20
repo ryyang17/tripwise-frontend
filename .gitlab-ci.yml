@@ -40,22 +40,27 @@ playwright-e2e-job:
         POSTGRES_DB: tripwise_test
         POSTGRES_USER: tripwise
         POSTGRES_PASSWORD: tripwise123
-    # Backend API service
-    - name: registry.gitlab.com/ruyi-group/s3-ip-tripwise-api:latest
-      alias: backend
-      variables:
-        SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/tripwise_test"
-        SPRING_DATASOURCE_USERNAME: "tripwise"
-        SPRING_DATASOURCE_PASSWORD: "tripwise123"
-        SPRING_PROFILES_ACTIVE: "test"
         
   variables:
     BASE_URL: "http://localhost:3000"
-    REACT_APP_API_URL: "http://backend:8080"
+    REACT_APP_API_URL: "http://localhost:8080"
     DOCKER_TLS_CERTDIR: ""
+    # Backend database connection variables
+    SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/tripwise_test"
+    SPRING_DATASOURCE_USERNAME: "tripwise"
+    SPRING_DATASOURCE_PASSWORD: "tripwise123"
+    SPRING_PROFILES_ACTIVE: "test"
+
   before_script:
-    # Docker login to GitLab registry
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    # Install Docker if not available
+    - apt-get update && apt-get install -y docker.io curl
+    # Login to GitLab Container Registry using deploy token
+    - echo $BACKEND_REGISTRY_TOKEN | docker login $CI_REGISTRY -u $BACKEND_REGISTRY_USER --password-stdin
+    
+    # Pull and start backend container manually
+    - docker pull registry.gitlab.com/ruyi-group/s3-ip-tripwise-api:latest
+    - docker run -d --name backend -p 8080:8080 --network="container:$HOSTNAME" -e SPRING_DATASOURCE_URL="$SPRING_DATASOURCE_URL" -e SPRING_DATASOURCE_USERNAME="$SPRING_DATASOURCE_USERNAME" -e SPRING_DATASOURCE_PASSWORD="$SPRING_DATASOURCE_PASSWORD" -e SPRING_PROFILES_ACTIVE="$SPRING_PROFILES_ACTIVE" registry.gitlab.com/ruyi-group/s3-ip-tripwise-api:latest
+    
     # Install Node dependencies and Playwright
     - echo "Installing dependencies..."
     - npm ci
@@ -64,7 +69,7 @@ playwright-e2e-job:
     - echo "Waiting for backend service to be ready..."
     - |
       for i in {1..30}; do
-        if curl -f http://backend:8080/actuator/health 2>/dev/null || curl -f http://backend:8080/api/trips 2>/dev/null; then
+        if curl -f http://localhost:8080/actuator/health 2>/dev/null || curl -f http://localhost:8080/api/trips 2>/dev/null; then
           echo "Backend is ready!";
           break;
         fi
@@ -74,12 +79,12 @@ playwright-e2e-job:
 
   script:
     - echo "Building frontend with backend API URL..."
-    - export REACT_APP_API_URL=http://backend:8080
+    - export REACT_APP_API_URL=http://localhost:8080
     - npm run build
     - npx serve -s build -l 3000 &
     - FRONTEND_PID=$!
     - npx wait-on http://localhost:3000 --timeout 60000
-    - echo "Running E2E tests against backend service at http://backend:8080..."
+    - echo "Running E2E tests against backend service at http://localhost:8080..."
     - npx playwright test
 
   after_script:
