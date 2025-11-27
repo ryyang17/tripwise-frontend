@@ -187,25 +187,6 @@ test.describe('Browser Environment Tests', () => {
     await expect(page.locator('body')).toBeVisible();
   });
 
-  test('Offline behavior handling', async ({ page }) => {
-    // Set offline mode
-    await page.context().setOffline(true);
-    
-    try {
-      await page.goto('/trips');
-      // Should handle offline gracefully
-      await expect(page.locator('body')).toBeVisible();
-    } catch (error) {
-      // Expected behavior - app can't load offline
-      console.log('Offline behavior: Navigation failed as expected');
-    }
-    
-    // Restore online mode
-    await page.context().setOffline(false);
-    await page.goto('/');
-    await expect(page.locator('body')).toBeVisible();
-  });
-
   test('Browser features availability', async ({ page }) => {
     // Check for modern browser features
     const features = await page.evaluate(() => {

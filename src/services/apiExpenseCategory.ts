@@ -1,11 +1,12 @@
 import { ExpenseCategory } from '../types/ExpenseCategory';
+import { apiFetch } from './apiService';
 
 const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 const API_BASE_URL = `${API_HOST}/api/categories`;
 
 // Get all categories
 export async function getAllCategories(): Promise<ExpenseCategory[]> {
-  const response = await fetch(`${API_BASE_URL}`);
+  const response = await apiFetch(`${API_BASE_URL}`);
   if (!response.ok) return [];
   const contentType = response.headers.get("content-type");
   if (!contentType || !contentType.includes("application/json")) return [];
@@ -16,7 +17,7 @@ export async function getAllCategories(): Promise<ExpenseCategory[]> {
 
 // Get only active categories
 export async function getActiveCategories(): Promise<ExpenseCategory[]> {
-  const response = await fetch(`${API_BASE_URL}/active`);
+  const response = await apiFetch(`${API_BASE_URL}/active`);
   if (!response.ok) return [];
   const contentType = response.headers.get("content-type");
   if (!contentType || !contentType.includes("application/json")) return [];
@@ -27,7 +28,7 @@ export async function getActiveCategories(): Promise<ExpenseCategory[]> {
 
 // Get category by ID
 export async function getCategoryById(id: number): Promise<ExpenseCategory | null> {
-  const response = await fetch(`${API_BASE_URL}/${id}`);
+  const response = await apiFetch(`${API_BASE_URL}/${id}`);
   if (!response.ok) return null;
   const contentType = response.headers.get("content-type");
   if (!contentType || !contentType.includes("application/json")) return null;
@@ -38,7 +39,7 @@ export async function getCategoryById(id: number): Promise<ExpenseCategory | nul
 
 // Create new category
 export async function createCategory(category: Omit<ExpenseCategory, "categoryId" | "createdDate">): Promise<ExpenseCategory> {
-  const response = await fetch(`${API_BASE_URL}`, {
+  const response = await apiFetch(`${API_BASE_URL}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(category),
@@ -53,7 +54,7 @@ export async function createCategory(category: Omit<ExpenseCategory, "categoryId
 
 // Update category
 export async function updateCategory(id: number, categoryDetails: Partial<ExpenseCategory>): Promise<ExpenseCategory> {
-  const response = await fetch(`${API_BASE_URL}/${id}`, {
+  const response = await apiFetch(`${API_BASE_URL}/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(categoryDetails),

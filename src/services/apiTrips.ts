@@ -1,26 +1,27 @@
 import { Trip, CreateTripDto, UpdateTripDto, TripParticipant, CreateSharedExpenseDto } from "../types";
 import { getAllUsers } from './apiUser';
+import { apiFetch } from './apiService';
 
 const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 export const API_BASE_URL = `${API_HOST}/api/trips`;
 
 // Fetch all trips
 export async function getTrips(userId: number): Promise<Trip[]> {
-  const response = await fetch(`${API_BASE_URL}?userId=${userId}`);
+  const response = await apiFetch(`${API_BASE_URL}?userId=${userId}`);
   if (!response.ok) throw new Error("Failed to fetch trips");
   return response.json();
 }
 
 // Fetch a single trip by ID
 export async function getTripById(tripId: number): Promise<Trip> {
-  const response = await fetch(`${API_BASE_URL}/${tripId}`);
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}`);
   if (!response.ok) throw new Error("Failed to fetch trip");
   return response.json();
 }
 
 // Create a new trip
 export async function createTrip(tripData: CreateTripDto): Promise<Trip> {
-  const response = await fetch(API_BASE_URL, {
+  const response = await apiFetch(API_BASE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(tripData),
@@ -34,7 +35,7 @@ export async function createTrip(tripData: CreateTripDto): Promise<Trip> {
 
 // Update a trip
 export async function updateTrip(tripId: number, tripData: UpdateTripDto): Promise<Trip> {
-  const response = await fetch(`${API_BASE_URL}/${tripId}`, {
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(tripData),
@@ -45,7 +46,7 @@ export async function updateTrip(tripId: number, tripData: UpdateTripDto): Promi
 
 // Delete a trip
 export async function deleteTrip(tripId: number): Promise<boolean> {
-  const response = await fetch(`${API_BASE_URL}/${tripId}`, {
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}`, {
     method: "DELETE",
   });
   if (!response.ok) throw new Error("Failed to delete trip");
@@ -53,7 +54,7 @@ export async function deleteTrip(tripId: number): Promise<boolean> {
 }
 
 export async function getBudgetByTrip(tripId: number): Promise<{ totalBudget: number; currency: string }> {
-  const response = await fetch(`${API_BASE_URL}/trips/${tripId}/budget`);
+  const response = await apiFetch(`${API_BASE_URL}/trips/${tripId}/budget`);
   if (!response.ok) throw new Error("Failed to fetch budget");
   return response.json();
 }

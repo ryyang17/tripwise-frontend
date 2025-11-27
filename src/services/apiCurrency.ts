@@ -1,4 +1,5 @@
 import type { ExchangeRate, Currency } from "../types/expense";
+import { apiFetch } from './apiService';
 
 const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 const API_BASE_URL = `${API_HOST}/api`;
@@ -24,7 +25,7 @@ export const SUPPORTED_CURRENCIES: Currency[] = [
 // Get current exchange rate between two currencies
 export async function getExchangeRate(from: string, to: string): Promise<ExchangeRate | null> {
   try {
-    const response = await fetch(`${API_BASE_URL}/currency/exchange-rate?from=${from}&to=${to}`);
+    const response = await apiFetch(`${API_BASE_URL}/currency/exchange-rate?from=${from}&to=${to}`);
     if (!response.ok) {
       // Fallback to a free exchange rate API if backend doesn't support it yet
       return await getFallbackExchangeRate(from, to);

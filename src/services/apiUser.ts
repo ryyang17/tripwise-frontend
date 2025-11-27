@@ -1,14 +1,15 @@
 import { User, CreateUserRequest, UpdateUserRequest } from '../types/User';
+import { getToken } from './authService';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 const BASE_URL = `${API_URL}/api/users`;
 
-/**
- * Get all users
- */
 export const getAllUsers = async (): Promise<User[]> => {
   try {
-    const response = await fetch(BASE_URL);
+    const token = getToken();
+    const response = await fetch(BASE_URL, {
+      headers: token ? { 'Authorization': `Bearer ${token}` } : undefined
+    });
     if (!response.ok) {
       throw new Error(`Failed to fetch users: ${response.statusText}`);
     }
@@ -19,12 +20,29 @@ export const getAllUsers = async (): Promise<User[]> => {
   }
 };
 
-/**
- * Get user by ID
- */
+export const getCurrentUser = async (): Promise<User> => {
+  try {
+    const token = getToken();
+    const response = await fetch(`${BASE_URL}/me`, {
+      credentials: 'include',
+      headers: token ? { 'Authorization': `Bearer ${token}` } : undefined
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch current user: ${response.statusText}`);
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error fetching current user:', error);
+    throw error;
+  }
+};
+
 export const getUserById = async (userId: number): Promise<User> => {
   try {
-    const response = await fetch(`${BASE_URL}/${userId}`);
+    const token = getToken();
+    const response = await fetch(`${BASE_URL}/${userId}`, {
+      headers: token ? { 'Authorization': `Bearer ${token}` } : undefined
+    });
     if (!response.ok) {
       throw new Error(`Failed to fetch user: ${response.statusText}`);
     }
@@ -35,15 +53,14 @@ export const getUserById = async (userId: number): Promise<User> => {
   }
 };
 
-/**
- * Create a new user
- */
 export const createUser = async (userData: CreateUserRequest): Promise<User> => {
   try {
+    const token = getToken();
     const response = await fetch(BASE_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
       },
       body: JSON.stringify(userData),
     });
@@ -60,42 +77,77 @@ export const createUser = async (userData: CreateUserRequest): Promise<User> => 
   }
 };
 
-/**
- * Update an existing user
- * Sends ALL profile fields in the request body
- */
 export const updateUser = async (userId: number, userData: UpdateUserRequest): Promise<User> => {
   try {
-    // Ensure all required fields are included in the request
-    const completeUserData: UpdateUserRequest = {
-      username: userData.username || userData.email.split('@')[0], // Generate username from email if not provided
-      name: userData.name,
-      email: userData.email,
-      bio: userData.bio || '',
-      location: userData.location || '',
-      joinDate: userData.joinDate,
-      favoriteDestination: userData.favoriteDestination || '',
-      travelStyle: userData.travelStyle || 'Adventure',
-      notifications: userData.notifications ?? true,
-      currency: userData.currency || 'USD'
-    };
-
+    const token = getToken();
     const response = await fetch(`${BASE_URL}/${userId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
       },
-      body: JSON.stringify(completeUserData),
+      body: JSON.stringify(userData),
     });
-    
     if (!response.ok) {
       const errorData = await response.text();
       throw new Error(errorData || 'Failed to update user');
     }
-    
     return await response.json();
   } catch (error) {
     console.error('Error updating user:', error);
+    throw error;
+  }
+};
+
+/**
+ * Update user's preferred currency (PATCH /api/users/{id}/currency)
+ */
+export const updateUserCurrency = async (userId: number, currency: string): Promise<{ success: boolean; message: string; currency: string }> => {
+  try {
+    const token = getToken();
+    const response = await fetch(`${BASE_URL}/${userId}/currency`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      },
+      body: JSON.stringify({ currency }),
+    });
+    if (!response.ok) {
+      const errorData = await response.text();
+      throw new Error(errorData || 'Failed to update currency');
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating user currency:', error);
+    throw error;
+  }
+};
+
+/**
+ * Update user profile fields (PATCH /api/users/{id}/profile)
+ */
+export const updateUserProfile = async (
+  userId: number,
+  updates: Partial<Pick<User, 'bio' | 'location' | 'favoriteDestination' | 'travelStyle' | 'notifications' | 'currency'>>
+): Promise<{ success: boolean; message: string; user: User }> => {
+  try {
+    const token = getToken();
+    const response = await fetch(`${BASE_URL}/${userId}/profile`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+      },
+      body: JSON.stringify(updates),
+    });
+    if (!response.ok) {
+      const errorData = await response.text();
+      throw new Error(errorData || 'Failed to update profile');
+    }
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating user profile:', error);
     throw error;
   }
 };
@@ -105,8 +157,10 @@ export const updateUser = async (userId: number, userData: UpdateUserRequest): P
  */
 export const deleteUser = async (userId: number): Promise<void> => {
   try {
+    const token = getToken();
     const response = await fetch(`${BASE_URL}/${userId}`, {
       method: 'DELETE',
+      headers: token ? { 'Authorization': `Bearer ${token}` } : undefined
     });
     
     if (!response.ok) {

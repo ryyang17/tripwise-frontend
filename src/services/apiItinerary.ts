@@ -1,4 +1,5 @@
 import type { Activity, CreateActivityDto, UpdateActivityDto } from '../types/itinerary';
+import { apiFetch } from './apiService';
 
 const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 const API_BASE_URL = `${API_HOST}/api/trips`;
@@ -6,7 +7,7 @@ const API_BASE_URL = `${API_HOST}/api/trips`;
 // Fetch all activities for a trip
 export async function getActivities(tripId: number): Promise<Activity[]> {
   try {
-    const response = await fetch(`${API_BASE_URL}/${tripId}/activities`);
+    const response = await apiFetch(`${API_BASE_URL}/${tripId}/activities`);
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`Failed to fetch activities: ${response.status} - ${errorText}`);
@@ -33,7 +34,7 @@ export async function createActivity(tripId: number, activityData: CreateActivit
       estimatedCost: activityData.estimatedCost
     };
 
-    const response = await fetch(`${API_BASE_URL}/${tripId}/activities`, {
+    const response = await apiFetch(`${API_BASE_URL}/${tripId}/activities`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(activityPayload),

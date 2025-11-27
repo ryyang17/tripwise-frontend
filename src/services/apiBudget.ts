@@ -1,10 +1,11 @@
 import type { Budget, CreateBudgetDto, UpdateBudgetDto } from "../types/Budget";
+import { apiFetch } from './apiService';
 const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 const API_BASE_URL = `${API_HOST}/api/trips`;
 
 // Fetch budget for a trip
 export async function getBudget(tripId: number): Promise<Budget | null> {
-	const response = await fetch(`${API_BASE_URL}/${tripId}/budget`);
+	const response = await apiFetch(`${API_BASE_URL}/${tripId}/budget`);
 	if (!response.ok) return null;
 	
 	// Check if response has content before parsing JSON
@@ -23,7 +24,7 @@ export async function getBudget(tripId: number): Promise<Budget | null> {
 
 // Add budget to a trip
 export async function addBudget(tripId: number, budgetData: CreateBudgetDto): Promise<Budget> {
-	const response = await fetch(`${API_BASE_URL}/${tripId}/budget`, {
+	const response = await apiFetch(`${API_BASE_URL}/${tripId}/budget`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(budgetData),
@@ -38,7 +39,7 @@ export async function addBudget(tripId: number, budgetData: CreateBudgetDto): Pr
 
 // Update budget for a trip
 export async function updateBudget(tripId: number, budgetData: UpdateBudgetDto): Promise<Budget> {
-	const response = await fetch(`${API_BASE_URL}/${tripId}/budget`, {
+	const response = await apiFetch(`${API_BASE_URL}/${tripId}/budget`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(budgetData),
@@ -53,7 +54,7 @@ export async function updateBudget(tripId: number, budgetData: UpdateBudgetDto):
 
 // Remove budget from a trip
 export async function removeBudget(tripId: number): Promise<boolean> {
-	const response = await fetch(`${API_BASE_URL}/${tripId}/budget`, {
+	const response = await apiFetch(`${API_BASE_URL}/${tripId}/budget`, {
 		method: "DELETE" });
 	if (!response.ok) {
 		const errorData = await response.json().catch(() => ({}));

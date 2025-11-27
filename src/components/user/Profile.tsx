@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUser } from '../../hooks/useUser';
 import { useCurrency } from '../../hooks/useCurrency';
 import { UserProfile, Theme } from '../../types';
+import { logout } from '../../services/authService';
 import CurrencySelector from '../common/CurrencySelector';
 
 interface ProfileProps {
@@ -15,7 +16,6 @@ interface ProfileProps {
 const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
   const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
-  const [showLogoutMessage, setShowLogoutMessage] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const { user: apiUser, loading, error, updateUserProfile } = useUser(userId);
   const { updatePreferredCurrency, getCurrencyInfo } = useCurrency();
@@ -34,6 +34,8 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
       setEditForm(safeUser);
     }
   }, [apiUser]);
+
+ 
 
   const bgClass = theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50';
   const cardClass = theme === 'dark' ? 'bg-slate-800' : 'bg-white';
@@ -118,10 +120,8 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
   };
 
   const handleLogout = () => {
-    setShowLogoutMessage(true);
-    setTimeout(() => {
-      setShowLogoutMessage(false);
-    }, 3000);
+    logout();
+    navigate('/login');
   };
 
   // Calculate unique destinations
@@ -163,15 +163,6 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
               }`}>
                 <Check className="w-4 h-4" />
                 Profile updated successfully!
-              </div>
-            )}
-            {showLogoutMessage && (
-              <div className={`px-4 py-2 rounded-lg ${
-                theme === 'dark' 
-                  ? 'bg-yellow-900 text-yellow-200' 
-                  : 'bg-yellow-100 text-yellow-800'
-              }`}>
-                Logout functionality will be implemented with authentication
               </div>
             )}
             {error && (

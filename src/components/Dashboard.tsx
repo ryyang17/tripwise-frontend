@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Theme } from '../types';
-import { Plane, Building2, MapPin, Calendar, TrendingDown, Map, Navigation } from 'lucide-react';
+import { Plane, Building2, MapPin, Calendar, TrendingDown, Map, Navigation, LogOut } from 'lucide-react';
 import BookingIntegration from './bookings/BookingIntegration';
 import RoutePlanner from './maps/RoutePlanner';
 import Logo from '../Logo.png';
+import { logout, getCurrentUser } from '../services/authService';
 
 interface DashboardProps {
   theme: Theme;
@@ -18,6 +19,12 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
     ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white'
     : 'bg-gradient-to-br from-white via-gray-100 to-white text-black';
   const navigate = useNavigate();
+  const currentUser = getCurrentUser();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
   const [showBookingSearch, setShowBookingSearch] = useState(false);
   const [selectedTripForBooking, setSelectedTripForBooking] = useState<any>(null);
   const [showMapsView, setShowMapsView] = useState(false);
@@ -93,6 +100,12 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
                 <button onClick={toggleTheme} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
                   {theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}
                 </button>
+                {currentUser && (
+                  <button onClick={handleLogout} className={`px-6 py-3 rounded-lg transition-all duration-300 flex items-center gap-2 ${theme === 'dark' ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-red-500 text-white hover:bg-red-600'}`}>
+                    <LogOut size={16} />
+                    Uitloggen
+                  </button>
+                )}
               </div>
             </div>
           </div>
