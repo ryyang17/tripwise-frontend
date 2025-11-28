@@ -1,6 +1,7 @@
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 
 export const TOKEN_KEY = 'jwt_token';
+export const REFRESH_TOKEN_KEY = 'refresh_token';
 
 export function saveToken(token: string) {
   localStorage.setItem(TOKEN_KEY, token);
@@ -12,6 +13,18 @@ export function getToken(): string | null {
 
 export function removeToken() {
   localStorage.removeItem(TOKEN_KEY);
+}
+
+export function saveRefreshToken(refreshToken: string) {
+  localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+}
+
+export function getRefreshToken(): string | null {
+  return localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
+export function removeRefreshToken() {
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
 }
 
 export function isAuthenticated(): boolean {
@@ -33,6 +46,7 @@ export async function validateTokenWithBackend(): Promise<boolean> {
   if (!token) return false;
   
   try {
+    console.log('📡 Validating token with backend /api/auth/validate');
     const response = await fetch(`${API_BASE_URL}/api/auth/validate`, {
       method: 'GET',
       headers: {
@@ -41,8 +55,25 @@ export async function validateTokenWithBackend(): Promise<boolean> {
       }
     });
     
+    console.log('📡 Validate response status:', response.status);
+    
+    // If /api/auth/validate doesn't exist (404), try /api/users/me as fallback
+    if (response.status === 404) {
+      console.log('📡 /api/auth/validate not found, trying /api/users/me as fallback');
+      const meResponse = await fetch(`${API_BASE_URL}/api/users/me`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      console.log('📡 /api/users/me response status:', meResponse.status);
+      return meResponse.ok;
+    }
+    
     return response.ok;
-  } catch {
+  } catch (err) {
+    console.error('📡 Validate error:', err);
     return false;
   }
 }
@@ -112,9 +143,12 @@ export async function login(username: string, password: string): Promise<void> {
     if (!data.token) {
       throw new Error('No token received from server');
     }
-    
+
     console.log('Login successful, saving token');
     saveToken(data.token);
+    if (data.refreshToken) {
+      saveRefreshToken(data.refreshToken);
+    }
   } catch (error: any) {
     console.error('Login error:', error);
     if (error.name === 'TypeError' && error.message.includes('fetch')) {
@@ -154,9 +188,12 @@ export async function register(username: string, email: string, password: string
     if (!data.token) {
       throw new Error('No token received from server');
     }
-    
+
     console.log('Registration successful, saving token');
     saveToken(data.token);
+    if (data.refreshToken) {
+      saveRefreshToken(data.refreshToken);
+    }
     
     // Store registration info for debugging
     localStorage.setItem('last_registered_user', JSON.stringify({ username, email }));
@@ -166,6 +203,57 @@ export async function register(username: string, email: string, password: string
       throw new Error('Cannot connect to backend server. Please ensure it\'s running on ' + API_BASE_URL);
     }
     throw error;
+  }
+}
+
+/**
+ * Try refreshing the access token.
+ * Strategy:
+ * 1) Try calling /api/auth/refresh with credentials include (httpOnly cookie refresh flow)
+ * 2) If that fails or backend doesn't use cookies, attempt POST /api/auth/refresh with stored refresh token
+ * On success, save and return true. On failure return false.
+ */
+export async function refreshToken(): Promise<boolean> {
+  const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+
+  try {
+    // First try cookie-based refresh (credentials include)
+    const cookieResp = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' }
+    });
+
+    if (cookieResp.ok) {
+      const data = await cookieResp.json().catch(() => null);
+      if (data && data.token) {
+        saveToken(data.token);
+        if (data.refreshToken) saveRefreshToken(data.refreshToken);
+      }
+      return true;
+    }
+
+    // Fallback: use stored refresh token in localStorage
+    const stored = getRefreshToken();
+    if (!stored) return false;
+
+    const resp = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: stored })
+    });
+
+    if (!resp.ok) return false;
+    const data = await resp.json();
+    if (data && data.token) {
+      saveToken(data.token);
+      if (data.refreshToken) saveRefreshToken(data.refreshToken);
+      return true;
+    }
+    return false;
+  } catch (err) {
+    console.error('Refresh token error:', err);
+    return false;
   }
 }
 

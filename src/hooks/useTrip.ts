@@ -5,13 +5,15 @@ import { getTrips, createTrip, updateTrip, deleteTrip, getTripById, getTripParti
 // Gebruik de Trip interface uit het gedeelde types bestand
 import type { Trip, UpdateTripDto, CreateTripDto, TripParticipant } from "../types/index";
 
-export function useTrips(userId: number) {
+export function useTrips(userId?: number) {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   // Haal alle trips op
   const fetchTrips = async () => {
+    // Do not attempt to fetch if we don't have a valid userId
+    if (!userId) return;
     setLoading(true);
     try {
       const data = await getTrips(userId);
@@ -25,9 +27,15 @@ export function useTrips(userId: number) {
 
   // Voeg een nieuwe trip toe
   const addTrip = async (tripData: Omit<CreateTripDto, "userId">) => {
+    if (!userId) {
+      const errMsg = 'Cannot create trip: missing userId';
+      setError(errMsg);
+      throw new Error(errMsg);
+    }
+
     try {
       const createData: CreateTripDto = {
-        userId,
+        userId: userId,
         tripName: tripData.tripName,
         startDate: tripData.startDate,
         endDate: tripData.endDate,
@@ -72,6 +80,7 @@ export function useTrips(userId: number) {
   // Initial fetch
   useEffect(() => {
   const fetchData = async () => {
+    if (!userId) return;
     setLoading(true);
     try {
       const data = await getTrips(userId);

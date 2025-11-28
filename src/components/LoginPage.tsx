@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { login, getLastRegisteredUser } from '../services/authService';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { getLastRegisteredUser } from '../services/authService';
+import { useAuth } from '../context/AuthContext';
 
 const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -8,6 +9,9 @@ const LoginPage: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as any)?.from?.pathname || '/dashboard';
+  const { login } = useAuth();
 
   // Auto-fill with last registered user for easier testing
   useEffect(() => {
@@ -24,7 +28,7 @@ const LoginPage: React.FC = () => {
     setLoading(true);
     try {
       await login(username, password);
-      navigate('/dashboard');
+      navigate(from, { replace: true });
     } catch (err: any) {
       setError(err.message || 'Login failed');
     } finally {

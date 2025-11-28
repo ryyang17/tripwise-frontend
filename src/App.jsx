@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { AuthProvider } from './context/AuthContext';
 import RegisterPage from './components/RegisterPage';
 import LoginPage from './components/LoginPage';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -25,13 +26,13 @@ import CreateCategory from './components/expenses/CreateCategory';
 import EditCategory from './components/expenses/EditCategory';
 import BudgetOverview from './components/budget/BudgetOverview';
 import { useTrips } from './hooks/useTrip';
+import { useAuth } from './context/AuthContext';
 import { getBudget } from './services/apiBudget';
-import { getCurrentUser } from './services/authService';
 
 function AppContent() {
-  // Get current user from authentication token
-  const currentUser = getCurrentUser();
-  const userId = currentUser?.userId 
+  // Get current user from AuthContext (keeps in sync with login/logout)
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { trips, setTrips, fetchTrips } = useTrips(userId);
   const [budgets, setBudgets] = React.useState([]);
   const [selectedTrip, setSelectedTrip] = React.useState(null);
@@ -112,7 +113,9 @@ function AppContent() {
 function App() {
   return (
     <ThemeProvider>
-      <AppContent />
+      <AuthProvider>
+        <AppContent />
+      </AuthProvider>
     </ThemeProvider>
   );
 }

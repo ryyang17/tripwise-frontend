@@ -24,80 +24,78 @@ const RegisterPage: React.FC = () => {
     }
   };
 
-  const containerStyle: React.CSSProperties = {
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    padding: '20px'
-  };
 
-  const formStyle: React.CSSProperties = {
-    background: 'white',
-    padding: '40px',
-    borderRadius: '12px',
-    boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
-    width: '100%',
-    maxWidth: '400px'
-  };
-
-  const titleStyle: React.CSSProperties = {
-    fontSize: '28px',
-    fontWeight: 'bold',
-    marginBottom: '30px',
-    textAlign: 'center',
-    color: '#333'
-  };
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px',
-    marginBottom: '16px',
-    border: '2px solid #e1e5e9',
-    borderRadius: '8px',
-    fontSize: '16px',
-    transition: 'border-color 0.3s',
-    color: '#333'
-  };
-
-  const buttonStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px',
-    backgroundColor: loading ? '#ccc' : '#667eea',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    fontSize: '16px',
-    fontWeight: 'bold',
-    cursor: loading ? 'not-allowed' : 'pointer',
-    transition: 'background-color 0.3s'
-  };
-
-  const errorStyle: React.CSSProperties = {
-    color: '#e53e3e',
-    backgroundColor: '#fed7d7',
-    padding: '10px',
-    borderRadius: '6px',
-    marginTop: '16px',
-    textAlign: 'center'
-  };
-
-  const linkStyle: React.CSSProperties = {
-    textAlign: 'center',
-    marginTop: '20px',
-    color: '#667eea',
-    textDecoration: 'none',
-    cursor: 'pointer'
+  // Inline styles grouped for clarity
+  const styles = {
+    container: {
+      minHeight: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      padding: '20px',
+    },
+    form: {
+      background: 'white',
+      padding: '40px',
+      borderRadius: '12px',
+      boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
+      width: '100%',
+      maxWidth: '400px',
+    },
+    title: {
+      fontSize: '28px',
+      fontWeight: 'bold',
+      marginBottom: '30px',
+      textAlign: 'center' as React.CSSProperties['textAlign'],
+      color: '#333',
+    },
+    input: {
+      width: '100%',
+      padding: '12px',
+      marginBottom: '16px',
+      border: '2px solid #e1e5e9',
+      borderRadius: '8px',
+      fontSize: '16px',
+      transition: 'border-color 0.3s',
+      color: '#333',
+    },
+    button: {
+      width: '100%',
+      padding: '12px',
+      backgroundColor: loading ? '#ccc' : '#667eea',
+      color: 'white',
+      border: 'none',
+      borderRadius: '8px',
+      fontSize: '16px',
+      fontWeight: 'bold',
+      cursor: loading ? 'not-allowed' : 'pointer',
+      transition: 'background-color 0.3s',
+    },
+    error: {
+      color: '#e53e3e',
+      backgroundColor: '#fed7d7',
+      padding: '10px',
+      borderRadius: '6px',
+      marginTop: '16px',
+      textAlign: 'center' as React.CSSProperties['textAlign'],
+    },
+    link: {
+      textAlign: 'center' as React.CSSProperties['textAlign'],
+      marginTop: '20px',
+      color: '#667eea',
+      textDecoration: 'none',
+      cursor: 'pointer',
+    },
   };
 
   return (
-    <div style={containerStyle}>
-      <div style={formStyle}>
-        <h2 style={titleStyle}>Registreren</h2>
+    <div style={styles.container}>
+      <div style={styles.form}>
+        <h2 style={styles.title}>Registreren</h2>
         <form onSubmit={handleSubmit}>
           <input
-            style={inputStyle}
+            style={styles.input}
             type="text"
             placeholder="Gebruikersnaam"
             value={username}
@@ -106,7 +104,7 @@ const RegisterPage: React.FC = () => {
             disabled={loading}
           />
           <input
-            style={inputStyle}
+            style={styles.input}
             type="email"
             placeholder="E-mail"
             value={email}
@@ -115,7 +113,7 @@ const RegisterPage: React.FC = () => {
             disabled={loading}
           />
           <input
-            style={inputStyle}
+            style={styles.input}
             type="password"
             placeholder="Wachtwoord"
             value={password}
@@ -124,15 +122,15 @@ const RegisterPage: React.FC = () => {
             disabled={loading}
           />
           <button 
-            style={buttonStyle} 
+            style={styles.button} 
             type="submit" 
             disabled={loading}
           >
             {loading ? 'Bezig met registreren...' : 'Registreren'}
           </button>
         </form>
-        {error && <div style={errorStyle}>{error}</div>}
-        <div style={linkStyle} onClick={() => navigate('/login')}>
+        {error && <div style={styles.error}>{error}</div>}
+        <div style={styles.link} onClick={() => navigate('/login')}>
           Heb je al een account? Inloggen
         </div>
       </div>

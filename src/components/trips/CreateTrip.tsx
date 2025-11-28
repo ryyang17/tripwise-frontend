@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Trip, Transportation } from "../../types";
 import BookingIntegration from "../bookings/BookingIntegration";
 import { SavedBookingOption } from "../../types/booking";
+import { useAuth } from '../../context/AuthContext';
 
 interface CreateTripProps {
   theme: 'dark' | 'light';
@@ -14,8 +15,9 @@ interface CreateTripProps {
 
 const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
   //note: get addTrip handler from custom hook
-  const { addTrip } = useTrips(1);
+  const { addTrip } = useTrips(user?.userId);
 
   //note: local state for new trip form
   const [newTrip, setNewTrip] = useState<{

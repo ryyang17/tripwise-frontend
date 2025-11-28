@@ -30,7 +30,13 @@ export const getCurrentUser = async (): Promise<User> => {
     if (!response.ok) {
       throw new Error(`Failed to fetch current user: ${response.statusText}`);
     }
-    return await response.json();
+    const data = await response.json();
+    
+    return {
+      ...data,
+      userId: data.id,
+      name: data.username 
+    };
   } catch (error) {
     console.error('Error fetching current user:', error);
     throw error;

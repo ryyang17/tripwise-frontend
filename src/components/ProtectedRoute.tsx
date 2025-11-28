@@ -1,55 +1,33 @@
-import React, { useEffect, useState } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
-import { isAuthenticated, validateTokenWithBackend, removeToken } from '../services/authService';
+import React from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const ProtectedRoute: React.FC = () => {
-  const [isValidating, setIsValidating] = useState(true);
-  const [isValid, setIsValid] = useState(false);
+  const { authenticated, isValidating } = useAuth();
 
-  useEffect(() => {
-    const validateAuth = async () => {
-      // First check if token exists and is not expired locally
-      if (!isAuthenticated()) {
-        setIsValid(false);
-        setIsValidating(false);
-        return;
-      }
-
-      // Then validate with backend
-      try {
-        const isValidToken = await validateTokenWithBackend();
-        if (!isValidToken) {
-          removeToken();
-          setIsValid(false);
-        } else {
-          setIsValid(true);
-        }
-      } catch {
-        removeToken();
-        setIsValid(false);
-      } finally {
-        setIsValidating(false);
-      }
-    };
-
-    validateAuth();
-  }, []);
+  const location = useLocation();
 
   if (isValidating) {
     return (
-      <div style={{ 
-        display: 'flex', 
-        justifyContent: 'center', 
-        alignItems: 'center', 
-        minHeight: '100vh',
-        fontSize: '18px'
-      }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          minHeight: '100vh',
+          fontSize: '18px',
+        }}
+      >
         Validating authentication...
       </div>
     );
   }
 
-  return isValid ? <Outlet /> : <Navigate to="/login" replace />;
+  return authenticated ? (
+    <Outlet />
+  ) : (
+    <Navigate to="/login" replace state={{ from: location }} />
+  );
 };
 
 export default ProtectedRoute;

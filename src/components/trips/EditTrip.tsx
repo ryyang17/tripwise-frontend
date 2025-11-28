@@ -4,6 +4,7 @@ import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
 import { useTrips } from '../../hooks/useTrip';
 import { View, Trip, UpdateTripDto, Transportation, toTransportation } from "../../types";
 import { useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 
 interface EditTripProps {
   theme: 'dark' | 'light';
@@ -17,7 +18,8 @@ interface EditTripProps {
 const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTrips, fetchTrips, trip: propTrip }) => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  const { editTrip, removeTrip } = useTrips(1);
+  const { user } = useAuth();
+  const { editTrip, removeTrip } = useTrips(user?.userId);
   const [trip, setTrip] = useState<Trip | null>(propTrip || null);
   const [editedTrip, setEditedTrip] = useState<UpdateTripDto>({
     tripId: 0,
