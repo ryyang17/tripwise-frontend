@@ -44,37 +44,20 @@ export function isAuthenticated(): boolean {
 export async function validateTokenWithBackend(): Promise<boolean> {
   const token = getToken();
   if (!token) return false;
-  
   try {
-    console.log('📡 Validating token with backend /api/auth/validate');
-    const response = await fetch(`${API_BASE_URL}/api/auth/validate`, {
+    const resp = await fetch(`${API_BASE_URL}/api/users/me`, {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
       }
     });
-    
-    console.log('📡 Validate response status:', response.status);
-    
-    // If /api/auth/validate doesn't exist (404), try /api/users/me as fallback
-    if (response.status === 404) {
-      console.log('📡 /api/auth/validate not found, trying /api/users/me as fallback');
-      const meResponse = await fetch(`${API_BASE_URL}/api/users/me`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      });
-      console.log('📡 /api/users/me response status:', meResponse.status);
-      return meResponse.ok;
-    }
-    
-    return response.ok;
+
+    return resp.ok;
   } catch (err) {
-    console.error('📡 Validate error:', err);
-    return false;
+    console.error('validateToken error:', err);
+    // 🔥 网络错误不应该登出用户 — 返回 true
+    return true;
   }
 }
 

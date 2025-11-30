@@ -62,6 +62,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } catch (err) {
         console.error('❌ Auth validation error:', err);
         // Keep optimistic authenticated state on network errors
+        // validateTokenWithBackend already returns true on network errors
+        setAuthenticated(true);
+        setUser(getCurrentUser());
       } finally {
         setIsValidating(false);
         console.log('✓ AuthContext init complete');
@@ -122,7 +125,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return true;
     } catch (err) {
       console.error('Validate error:', err);
-      return false;
+      // Keep user authenticated on network errors
+      // validateTokenWithBackend returns true on network errors
+      setAuthenticated(true);
+      setUser(getCurrentUser());
+      return true;
     } finally {
       setIsValidating(false);
     }

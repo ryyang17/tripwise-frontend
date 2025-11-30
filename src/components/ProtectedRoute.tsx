@@ -27,8 +27,10 @@ const ProtectedRoute: React.FC = () => {
     <Outlet />
   ) : (
     <Navigate to="/login" replace state={{ from: location }} />
+    
   );
 };
+
 
 export default ProtectedRoute;
 

@@ -134,7 +134,7 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
         {/* Header Navigation */}
         <div className="flex justify-between items-center mb-6">
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate(`/dashboard/${userId}`)}
             className={`px-4 py-2 rounded-lg ${
               theme === 'dark'
                 ? 'bg-slate-700 text-white hover:bg-slate-600'

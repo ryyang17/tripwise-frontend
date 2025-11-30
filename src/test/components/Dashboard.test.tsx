@@ -22,7 +22,7 @@ const mockToggleTheme = vi.fn();
 const renderDashboard = (theme: 'dark' | 'light' = 'light', trips: any[] = [], budgets: any = null) => {
   return render(
     <BrowserRouter>
-      <Dashboard theme={theme} trips={trips} budgets={budgets} toggleTheme={mockToggleTheme} />
+      <Dashboard theme={theme} trips={trips} budgets={budgets} toggleTheme={mockToggleTheme} userId={1} />
     </BrowserRouter>
   );
 };
