@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Receipt, DollarSign, AlertTriangle } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useExpense } from '../../hooks/useExpense';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
 import { useBudget } from '../../hooks/useBudget';
@@ -16,6 +17,8 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
   const { id } = useParams();
   const tripId = Number(id);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { addExpense, expenses, fetchExpenses } = useExpense(tripId);
   const { categories, fetchActiveCategories } = useExpenseCategory();
   const { budget, fetchBudget } = useBudget();
@@ -127,7 +130,7 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
     setSubmitLoading(true);
     try {
       await addExpense(form);
-      navigate(`/expenses/${tripId}`);
+      navigate(`/expenses/${tripId}/${userId}`);
     } catch (error) {
       console.error('Failed to add expense:', error);
     } finally {
@@ -311,7 +314,7 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
               </label>
               <button
                 type="button"
-                onClick={() => navigate('/categories/create')}
+                onClick={() => navigate(`/categories/create/${userId}`)}
                 className={`text-xs px-3 py-1 rounded transition-colors ${
                   theme === 'dark'
                     ? 'text-blue-400 hover:bg-slate-700'
@@ -330,7 +333,7 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => navigate('/categories/create')}
+                  onClick={() => navigate(`/categories/create/${userId}`)}
                   className={`mt-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                     theme === 'dark'
                       ? 'bg-blue-600 hover:bg-blue-700 text-white'

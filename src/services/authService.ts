@@ -31,8 +31,6 @@ export function isAuthenticated(): boolean {
   const token = getToken();
   if (!token) return false;
   
-  // For JWT tokens, you can decode and check expiration
-  // This is a basic check - in production, validate with backend
   try {
     const payload = JSON.parse(atob(token.split('.')[1]));
     return payload.exp * 1000 > Date.now();
@@ -44,6 +42,7 @@ export function isAuthenticated(): boolean {
 export async function validateTokenWithBackend(): Promise<boolean> {
   const token = getToken();
   if (!token) return false;
+  
   try {
     const resp = await fetch(`${API_BASE_URL}/api/users/me`, {
       method: 'GET',
@@ -55,8 +54,7 @@ export async function validateTokenWithBackend(): Promise<boolean> {
 
     return resp.ok;
   } catch (err) {
-    console.error('validateToken error:', err);
-    // 🔥 网络错误不应该登出用户 — 返回 true
+    // Network errors should not log user out - return true to keep session
     return true;
   }
 }
@@ -66,7 +64,6 @@ export function getCurrentUser(): { username: string; userId?: number } | null {
   if (!token) return null;
   
   try {
-    // JWT tokens have 3 parts separated by dots: header.payload.signature
     const parts = token.split('.');
     if (parts.length !== 3) return null;
     
@@ -75,7 +72,6 @@ export function getCurrentUser(): { username: string; userId?: number } | null {
     
     return {
       username: payload.sub || payload.username,
-      // Try different possible field names for user ID
       userId: payload.userId || payload.user_id || payload.id
     };
   } catch {
@@ -98,7 +94,6 @@ export function getLastRegisteredUser(): { username: string; email: string } | n
 
 export async function login(username: string, password: string): Promise<void> {
   try {
-    console.log('Attempting login for:', username);
     const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 
@@ -108,16 +103,12 @@ export async function login(username: string, password: string): Promise<void> {
       body: JSON.stringify({ username, password })
     });
     
-    console.log('Login response status:', response.status);
-    
-    // Check if response is actually JSON
     const contentType = response.headers.get('content-type');
     if (!contentType || !contentType.includes('application/json')) {
       throw new Error('Server is not responding with JSON. Please check if backend is running on ' + API_BASE_URL);
     }
     
     const data = await response.json();
-    console.log('Login response data:', data);
     
     if (!response.ok) {
       throw new Error(data.message || `Login failed (${response.status})`);
@@ -127,13 +118,11 @@ export async function login(username: string, password: string): Promise<void> {
       throw new Error('No token received from server');
     }
 
-    console.log('Login successful, saving token');
     saveToken(data.token);
     if (data.refreshToken) {
       saveRefreshToken(data.refreshToken);
     }
   } catch (error: any) {
-    console.error('Login error:', error);
     if (error.name === 'TypeError' && error.message.includes('fetch')) {
       throw new Error('Cannot connect to backend server. Please ensure it\'s running on ' + API_BASE_URL);
     }
@@ -143,7 +132,6 @@ export async function login(username: string, password: string): Promise<void> {
 
 export async function register(username: string, email: string, password: string): Promise<void> {
   try {
-    console.log('Attempting registration for:', username, email);
     const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
       method: 'POST',
       headers: { 
@@ -153,16 +141,12 @@ export async function register(username: string, email: string, password: string
       body: JSON.stringify({ username, email, password })
     });
     
-    console.log('Registration response status:', response.status);
-    
-    // Check if response is actually JSON
     const contentType = response.headers.get('content-type');
     if (!contentType || !contentType.includes('application/json')) {
       throw new Error('Server is not responding with JSON. Please check if backend is running on ' + API_BASE_URL);
     }
     
     const data = await response.json();
-    console.log('Registration response data:', data);
     
     if (!response.ok) {
       throw new Error(data.message || `Registration failed (${response.status})`);
@@ -172,16 +156,13 @@ export async function register(username: string, email: string, password: string
       throw new Error('No token received from server');
     }
 
-    console.log('Registration successful, saving token');
     saveToken(data.token);
     if (data.refreshToken) {
       saveRefreshToken(data.refreshToken);
     }
     
-    // Store registration info for debugging
     localStorage.setItem('last_registered_user', JSON.stringify({ username, email }));
   } catch (error: any) {
-    console.error('Registration error:', error);
     if (error.name === 'TypeError' && error.message.includes('fetch')) {
       throw new Error('Cannot connect to backend server. Please ensure it\'s running on ' + API_BASE_URL);
     }
@@ -197,8 +178,6 @@ export async function register(username: string, email: string, password: string
  * On success, save and return true. On failure return false.
  */
 export async function refreshToken(): Promise<boolean> {
-  const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
-
   try {
     // First try cookie-based refresh (credentials include)
     const cookieResp = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
@@ -235,7 +214,6 @@ export async function refreshToken(): Promise<boolean> {
     }
     return false;
   } catch (err) {
-    console.error('Refresh token error:', err);
     return false;
   }
 }

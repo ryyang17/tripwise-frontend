@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { MapPin, Clock, DollarSign, Plus, Edit2, Trash2, Map, List, BookmarkCheck } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useItinerary } from '../../hooks/useItinerary';
 import { useBudget } from '../../hooks/useBudget';
 import { useNavigate } from 'react-router-dom';
@@ -27,6 +28,8 @@ const Itinerary: React.FC<ItineraryProps> = ({
   // Prioritize URL parameter over prop to ensure correct tripId
   const realTripId = params.id ? Number(params.id) : tripId;
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { activities, removeActivity } = useItinerary(realTripId);
   const { budget, fetchBudget } = useBudget();
   const [viewMode, setViewMode] = useState<'list' | 'map' | 'bookings'>('list');
@@ -109,13 +112,13 @@ const Itinerary: React.FC<ItineraryProps> = ({
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-4">
             <button
-              onClick={() => navigate('/trips')}
+              onClick={() => navigate(`/trips/${userId}`)}
               className={`px-4 py-2 rounded-lg ${theme === 'dark' ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
             >
               ← Back to Trips
             </button>
             <button
-              onClick={() => navigate(`/itinerary/${realTripId}/create`)}
+              onClick={() => navigate(`/itinerary/${realTripId}/create/${userId}`)}
               className={`px-4 py-2 rounded-lg ${buttonClass}`}
             >
               <Plus size={20} />
@@ -251,7 +254,7 @@ const Itinerary: React.FC<ItineraryProps> = ({
                             </div>
                             <div className="flex gap-2 ml-4">
                               <button
-                                onClick={() => navigate(`/itinerary/${realTripId}/edit/${activity.activityId}`)}
+                                onClick={() => navigate(`/itinerary/${realTripId}/edit/${activity.activityId}/${userId}`)}
                                 className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
                               >
                                 <Edit2 size={16} className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Receipt, DollarSign } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useExpense } from '../../hooks/useExpense';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
 import { Expense } from '../../types/expense';
@@ -16,6 +17,8 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
   const tripId = Number(id);
   const expenseIdNum = Number(expenseId);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { expenses, fetchExpenses, updateExpense } = useExpense(tripId);
   const { categories, fetchActiveCategories } = useExpenseCategory();
 
@@ -126,7 +129,7 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
     setSubmitLoading(true);
     try {
       await updateExpense(expenseIdNum, form);
-      navigate(`/expenses/${tripId}`);
+      navigate(`/expenses/${tripId}/${userId}`);
     } catch (error) {
       console.error('Failed to update expense:', error);
     } finally {

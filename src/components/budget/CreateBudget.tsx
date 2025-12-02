@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useAuth } from '../../context/AuthContext';
 import { useBudget } from "../../hooks/useBudget";
 import { Theme } from "../../types";
 
@@ -12,6 +13,8 @@ const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
   const { tripId: routeTripId } = useParams();
   const tripId = Number(routeTripId);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { budget, addBudget, updateBudget, fetchBudget } = useBudget();
   const [form, setForm] = useState<{ totalBudget?: number; currency?: string }>({
     totalBudget: 0,
@@ -61,7 +64,7 @@ const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
         });
       }
       await fetchBudget(tripId);
-      navigate('/');
+      navigate(`/dashboard/${userId}`);
     } catch (error) {
       console.error('Error saving budget:', error);
     } finally {
@@ -107,7 +110,7 @@ const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
             <div className="flex gap-4 mt-6">
               <button
                 type="button"
-                onClick={() => navigate('/')} 
+                onClick={() => navigate(`/dashboard/${userId}`)} 
                 className={`flex-1 px-6 py-3 border rounded-lg transition-colors ${theme === 'dark' ? 'border-slate-600 text-white bg-slate-700 hover:bg-slate-600' : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'}`}
               >
                 Cancel

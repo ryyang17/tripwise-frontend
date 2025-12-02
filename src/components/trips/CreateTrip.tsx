@@ -84,7 +84,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
     });
     setCreatedTrip(null);
     setShowBookingIntegration(false);
-    navigate('/');
+    navigate(`/dashboard/${user?.userId}`);
   };
 
   return (
@@ -205,7 +205,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
             <div className="flex gap-4 mt-6">
               <button
                 //note: cancel and go back to dashboard
-                onClick={() => navigate('/')}
+                onClick={() => navigate(`/dashboard/${user?.userId}`)}
                 className={`flex-1 px-6 py-3 border rounded-lg transition-colors ${
                   theme === 'dark' 
                     ? 'border-slate-600 text-white bg-slate-700 hover:bg-slate-600' 

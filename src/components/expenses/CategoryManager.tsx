@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Tag, Plus, Edit2, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
 
 interface CategoryManagerProps {
@@ -9,6 +10,8 @@ interface CategoryManagerProps {
 
 const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { categories, fetchCategories, deactivateCategory, loading } = useExpenseCategory();
   const [filter, setFilter] = useState<'all' | 'active' | 'inactive'>('active');
 
@@ -48,7 +51,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
             </p>
           </div>
           <button
-            onClick={() => navigate('/categories/create')}
+            onClick={() => navigate(`/categories/create/${userId}`)}
             className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
               theme === 'dark'
                 ? 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -125,7 +128,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
               Create your first category to start organizing expenses
             </p>
             <button
-              onClick={() => navigate('/categories/create')}
+              onClick={() => navigate(`/categories/create/${userId}`)}
               className={`mt-4 px-6 py-3 rounded-lg font-medium transition-colors ${
                 theme === 'dark'
                   ? 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -177,7 +180,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
 
                   <div className="flex gap-2 ml-4">
                     <button
-                      onClick={() => navigate(`/categories/edit/${category.categoryId}`)}
+                      onClick={() => navigate(`/categories/edit/${category.categoryId}/${userId}`)}
                       className={`p-2 rounded-lg transition-colors ${
                         theme === 'dark'
                           ? 'hover:bg-slate-700 text-blue-400'
@@ -218,7 +221,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
         {/* Back Button */}
         <div className="mt-8">
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate(`/dashboard/${userId}`)}
             className={`px-6 py-3 rounded-lg font-medium transition-colors ${
               theme === 'dark'
                 ? 'border border-slate-600 text-gray-300 hover:bg-slate-700'

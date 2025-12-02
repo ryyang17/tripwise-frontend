@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Tag } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
 
 interface CreateCategoryProps {
@@ -9,6 +10,8 @@ interface CreateCategoryProps {
 
 const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { createCategory } = useExpenseCategory();
 
   const [form, setForm] = useState({
@@ -32,7 +35,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
     setSubmitLoading(true);
     try {
       await createCategory(form);
-      navigate('/categories');
+      navigate(`/categories/${userId}`);
     } catch (error) {
       console.error('Failed to create category:', error);
       alert('Failed to create category. Please try again.');
@@ -131,7 +134,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
           <div className="flex gap-4 pt-6">
             <button
               type="button"
-              onClick={() => navigate('/categories')}
+              onClick={() => navigate(`/categories/${userId}`)}
               className={`flex-1 px-6 py-3 rounded-lg border ${
                 theme === 'dark'
                   ? 'border-slate-600 text-gray-300 hover:bg-slate-700'

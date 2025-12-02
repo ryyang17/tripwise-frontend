@@ -28,46 +28,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const init = async () => {
-      console.log('🔄 AuthContext init started');
       const local = svcIsAuthenticated();
-      console.log('🔑 Local token check:', local);
       if (!local) {
-        console.log('❌ No valid token found');
         setAuthenticated(false);
         setUser(null);
         setIsValidating(false);
         return;
       }
-
-      // Optimistically use local token so UI doesn't flash
+      
       const tokenUser = getCurrentUser();
-      console.log('👤 Token user:', tokenUser);
       setAuthenticated(true);
       setUser(tokenUser);
 
       try {
-        console.log('🔍 Validating token with backend...');
         const ok = await validateTokenWithBackend();
-        console.log('✓ Backend validation result:', ok);
         if (!ok) {
-          console.warn('⚠️ Backend validation failed - logging out');
           svcLogout();
           setAuthenticated(false);
           setUser(null);
         } else {
-          console.log('✅ Backend validation successful');
           setAuthenticated(true);
           setUser(getCurrentUser());
         }
       } catch (err) {
-        console.error('❌ Auth validation error:', err);
         // Keep optimistic authenticated state on network errors
-        // validateTokenWithBackend already returns true on network errors
         setAuthenticated(true);
         setUser(getCurrentUser());
       } finally {
         setIsValidating(false);
-        console.log('✓ AuthContext init complete');
       }
     };
 
@@ -89,17 +77,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (username: string, password: string) => {
     await svcLogin(username, password);
     setAuthenticated(true);
-    // Prefer authoritative user data from backend
+    
     try {
       const currentFromApi = await apiGetCurrentUser();
-      console.log('✅ User from API /me endpoint:', currentFromApi);
       setUser({ 
         username: currentFromApi.username, 
-        userId: currentFromApi.userId // Now properly mapped in apiUser.ts
+        userId: currentFromApi.userId
       });
     } catch (err) {
       const current = getCurrentUser();
-      console.log('⚠️ Fallback to token user (API failed):', current, 'error:', err);
       setUser(current);
     }
   };
@@ -124,9 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(getCurrentUser());
       return true;
     } catch (err) {
-      console.error('Validate error:', err);
       // Keep user authenticated on network errors
-      // validateTokenWithBackend returns true on network errors
       setAuthenticated(true);
       setUser(getCurrentUser());
       return true;
@@ -147,5 +131,3 @@ export const useAuth = () => {
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
 };
-
-export default AuthContext;

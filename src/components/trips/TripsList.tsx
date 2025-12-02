@@ -2,6 +2,7 @@ import React from "react";
 import { MapPin, Calendar, Plane, Car, Bus, Train, Download } from "lucide-react";
 import { Trip, isTripActive } from "../../types";
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { PDFExportService } from "../../services/pdfExportService";
 import { getActivities } from "../../services/apiItinerary";
 import { getExpenses } from "../../services/apiExpense";
@@ -18,6 +19,8 @@ interface TripsListProps {
 
 const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedTrip, theme }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { preferredCurrency } = useCurrency();
   const [filter, setFilter] = React.useState<'all' | 'active' | 'inactive'>('all');
   const transportationOptions = [
@@ -86,7 +89,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
         <div className="flex justify-between items-center mb-8">
           <div className="flex items-center gap-4">
             <button
-              onClick={() => navigate("/")}
+              onClick={() => navigate(`/dashboard/${userId}`)}
               className={`px-4 py-2 rounded-lg ${
                 theme === "dark"
                   ? "bg-slate-700 text-white hover:bg-slate-600"
@@ -98,7 +101,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
             <h2 className="text-2xl font-bold">Your Trips</h2>
           </div>
           <button
-            onClick={() => navigate("/trips/create")}
+            onClick={() => navigate(`/trips/create/${userId}`)}
             className={`px-4 py-2 rounded-lg ${
               theme === "dark"
                 ? "bg-blue-600 text-white hover:bg-blue-700"
@@ -173,7 +176,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
               </p>
               {filter === 'all' && (
                 <button
-                  onClick={() => navigate('/trips/create')}
+                  onClick={() => navigate(`/trips/create/${userId}`)}
                   className={`mt-4 px-6 py-3 rounded-lg font-medium transition-colors ${
                     theme === 'dark'
                       ? 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -242,21 +245,21 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
                   <button
                     onClick={() => {
                       setSelectedTrip(trip);
-                      navigate(`/trips/edit/${trip.tripId}`);
+                      navigate(`/trips/edit/${trip.tripId}/${userId}`);
                     }}
                     className={`flex-1 px-4 py-2 rounded-lg ${theme === "dark" ? "bg-slate-700 text-white hover:bg-slate-600" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
                   >
                     Edit
                   </button>
                   <button
-                    onClick={() => navigate(`/itinerary/${trip.tripId}`)}
+                    onClick={() => navigate(`/itinerary/${trip.tripId}/${userId}`)}
                     className={`flex-1 px-4 py-2 rounded-lg flex items-center justify-center gap-2 ${theme === "dark" ? "bg-yellow-600 text-white hover:bg-yellow-700" : "bg-yellow-500 text-white hover:bg-yellow-600"}`}
                   >
                     <span><svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3" /></svg></span>
                     Activities
                   </button>
                   <button
-                    onClick={() => navigate(`/expenses/${trip.tripId}`)}
+                    onClick={() => navigate(`/expenses/${trip.tripId}/${userId}`)}
                     className={`flex-1 px-4 py-2 rounded-lg flex items-center justify-center gap-2 ${theme === "dark" ? "bg-green-600 text-white hover:bg-green-700" : "bg-green-500 text-white hover:bg-green-600"}`}
                   >
                     <span><svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></span>

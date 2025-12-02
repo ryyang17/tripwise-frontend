@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { MapPin, Clock, DollarSign, FileText, Map, Calendar } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { CreateActivityDto, Location } from '../../types/itinerary';
 import { useItinerary } from '../../hooks/useItinerary';
 import { useSingleTrip } from '../../hooks/useTrip';
@@ -11,6 +12,8 @@ import LeafletMapComponent from '../maps/LeafletMapComponent';
 const CreateActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
   const { id } = useParams();
   const tripId = Number(id);
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { addActivity } = useItinerary(tripId);
   const { trip } = useSingleTrip(tripId);
   const { budget, fetchBudget } = useBudget();
@@ -79,7 +82,7 @@ const CreateActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
       console.log('Creating activity with data:', cleanedForm);
       const result = await addActivity(cleanedForm);
       console.log('Activity created successfully:', result);
-      navigate(`/itinerary/${tripId}`, { replace: true });
+      navigate(`/itinerary/${tripId}/${userId}`, { replace: true });
     } catch (error) {
       console.error('Error creating activity:', error);
       const errorMessage = error instanceof Error ? error.message : 'Failed to create activity. Please try again.';

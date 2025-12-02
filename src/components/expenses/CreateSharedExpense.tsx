@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Users, DollarSign, Calendar, Tag, Receipt, AlertCircle } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
 import { useCurrency } from '../../hooks/useCurrency';
 import { useTripParticipants } from '../../hooks/useTrip';
@@ -16,6 +17,8 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
   const { id } = useParams();
   const tripId = Number(id);
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.userId;
   const { participants, loading: participantsLoading, error: participantsError } = useTripParticipants(tripId);
   const { categories, fetchActiveCategories } = useExpenseCategory();
   const { 
@@ -142,7 +145,7 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
       };
 
       await createSharedExpense(tripId, expenseData);
-      navigate(`/expenses/${tripId}`);
+      navigate(`/expenses/${tripId}/${userId}`);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to create shared expense';
       setError(errorMessage);
@@ -552,7 +555,7 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
           <div className="flex gap-4 pt-6">
             <button
               type="button"
-              onClick={() => navigate(`/expenses/${tripId}`)}
+              onClick={() => navigate(`/expenses/${tripId}/${userId}`)}
               className={`flex-1 px-6 py-3 rounded-lg border ${
                 theme === 'dark'
                   ? 'border-slate-600 text-gray-300 hover:bg-slate-700'
