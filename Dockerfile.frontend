@@ -1,19 +1,31 @@
-# Frontend Dockerfile for E2E testing
-FROM node:20-alpine
+# Multi-stage build for optimized frontend
+# Stage 1: Build
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci --only=production
+# Install all dependencies (including dev dependencies for build)
+RUN npm ci
 
 # Copy source code
 COPY . .
 
-# Build the app
+# Build the app with environment variables
+ARG REACT_APP_API_URL=http://localhost:8081
+ENV REACT_APP_API_URL=$REACT_APP_API_URL
+
 RUN npm run build
+
+# Stage 2: Production
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy built assets from builder stage
+COPY --from=builder /app/build ./build
 
 # Install serve to serve the built app
 RUN npm install -g serve
