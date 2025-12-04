@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Users, Plus, Trash2, UserPlus } from 'lucide-react';
 import { useTripParticipants } from '../../hooks/useTrip';
 import { TripParticipant } from '../../types';
+import { getAllUsersForTrip } from '../../services/apiTrips';
+import { User } from '../../types/User';
 
 interface TripParticipantsManagerProps {
   theme: 'dark' | 'light';
@@ -14,21 +16,57 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
   const { participants, loading, error, addParticipant, removeParticipant } = useTripParticipants(tripId);
   
   const [showAddForm, setShowAddForm] = useState(false);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
   const [newParticipant, setNewParticipant] = useState({
-    userId: 1, // Default test user ID
+    userId: 0,
     userName: '',
     userEmail: '',
+    role: 'member',
     isOwner: false
   });
+
+  // Fetch all users when component mounts or when add form is shown
+  useEffect(() => {
+    if (showAddForm) {
+      fetchAllUsers();
+    }
+  }, [showAddForm]);
+
+  const fetchAllUsers = async () => {
+    try {
+      setLoadingUsers(true);
+      const users = await getAllUsersForTrip();
+      setAllUsers(users);
+    } catch (err) {
+      console.error('Failed to fetch users:', err);
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
+
+  const handleUserSelect = (userId: number) => {
+    const selectedUser = allUsers.find(u => (u.id || u.userId) === userId);
+    if (selectedUser) {
+      setNewParticipant({
+        userId: selectedUser.id || selectedUser.userId || userId,
+        userName: selectedUser.username || selectedUser.name || '',
+        userEmail: selectedUser.email || '',
+        role: 'member',
+        isOwner: false
+      });
+    }
+  };
 
   const handleAddParticipant = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
       await addParticipant(newParticipant);
       setNewParticipant({
-        userId: 1,
+        userId: 0,
         userName: '',
         userEmail: '',
+        role: 'member',
         isOwner: false
       });
       setShowAddForm(false);
@@ -89,18 +127,31 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
           <h3 className="text-lg font-semibold mb-4">Add New Participant</h3>
           <form onSubmit={handleAddParticipant} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium mb-2">User ID</label>
-              <input
-                type="number"
-                value={newParticipant.userId}
-                onChange={(e) => setNewParticipant(prev => ({ ...prev, userId: parseInt(e.target.value) }))}
-                className={`w-full p-3 border rounded-lg ${
-                  theme === 'dark' 
-                    ? 'bg-gray-600 border-gray-500 text-white' 
-                    : 'bg-white border-gray-300 text-gray-900'
-                } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
-                required
-              />
+              <label className="block text-sm font-medium mb-2">Select User</label>
+              {loadingUsers ? (
+                <div className="flex items-center justify-center p-3">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-500"></div>
+                  <span className="ml-2 text-sm">Loading users...</span>
+                </div>
+              ) : (
+                <select
+                  value={newParticipant.userId}
+                  onChange={(e) => handleUserSelect(parseInt(e.target.value))}
+                  className={`w-full p-3 border rounded-lg ${
+                    theme === 'dark' 
+                      ? 'bg-gray-600 border-gray-500 text-white' 
+                      : 'bg-white border-gray-300 text-gray-900'
+                  } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+                  required
+                >
+                  <option value="">-- Select a user --</option>
+                  {allUsers.map((user) => (
+                    <option key={user.id || user.userId} value={user.id || user.userId}>
+                      {user.username || user.name} ({user.email})
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
             <div>
               <label className="block text-sm font-medium mb-2">Name</label>
@@ -130,6 +181,20 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
                 } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
                 placeholder="Enter participant email"
                 required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-2">Role</label>
+              <input
+                type="text"
+                value={newParticipant.role}
+                onChange={(e) => setNewParticipant(prev => ({ ...prev, role: e.target.value }))}
+                className={`w-full p-3 border rounded-lg ${
+                  theme === 'dark' 
+                    ? 'bg-gray-600 border-gray-500 text-white' 
+                    : 'bg-white border-gray-300 text-gray-900'
+                } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
+                placeholder="e.g., member, co-organizer"
               />
             </div>
             <div className="flex items-center space-x-3">

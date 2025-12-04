@@ -1,15 +1,12 @@
 import { User, CreateUserRequest, UpdateUserRequest } from '../types/User';
-import { getToken } from './authService';
+import { apiFetch } from './apiService';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 const BASE_URL = `${API_URL}/api/users`;
 
 export const getAllUsers = async (): Promise<User[]> => {
   try {
-    const token = getToken();
-    const response = await fetch(BASE_URL, {
-      headers: token ? { 'Authorization': `Bearer ${token}` } : undefined
-    });
+    const response = await apiFetch(BASE_URL);
     if (!response.ok) {
       throw new Error(`Failed to fetch users: ${response.statusText}`);
     }
@@ -22,10 +19,8 @@ export const getAllUsers = async (): Promise<User[]> => {
 
 export const getCurrentUser = async (): Promise<User> => {
   try {
-    const token = getToken();
-    const response = await fetch(`${BASE_URL}/me`, {
-      credentials: 'include',
-      headers: token ? { 'Authorization': `Bearer ${token}` } : undefined
+    const response = await apiFetch(`${BASE_URL}/me`, {
+      credentials: 'include'
     });
     if (!response.ok) {
       throw new Error(`Failed to fetch current user: ${response.statusText}`);
@@ -45,10 +40,7 @@ export const getCurrentUser = async (): Promise<User> => {
 
 export const getUserById = async (userId: number): Promise<User> => {
   try {
-    const token = getToken();
-    const response = await fetch(`${BASE_URL}/${userId}`, {
-      headers: token ? { 'Authorization': `Bearer ${token}` } : undefined
-    });
+    const response = await apiFetch(`${BASE_URL}/${userId}`);
     if (!response.ok) {
       throw new Error(`Failed to fetch user: ${response.statusText}`);
     }
@@ -61,12 +53,10 @@ export const getUserById = async (userId: number): Promise<User> => {
 
 export const createUser = async (userData: CreateUserRequest): Promise<User> => {
   try {
-    const token = getToken();
-    const response = await fetch(BASE_URL, {
+    const response = await apiFetch(BASE_URL, {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(userData),
     });
@@ -85,12 +75,10 @@ export const createUser = async (userData: CreateUserRequest): Promise<User> => 
 
 export const updateUser = async (userId: number, userData: UpdateUserRequest): Promise<User> => {
   try {
-    const token = getToken();
-    const response = await fetch(`${BASE_URL}/${userId}`, {
+    const response = await apiFetch(`${BASE_URL}/${userId}`, {
       method: 'PUT',
       headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(userData),
     });
@@ -110,12 +98,10 @@ export const updateUser = async (userId: number, userData: UpdateUserRequest): P
  */
 export const updateUserCurrency = async (userId: number, currency: string): Promise<{ success: boolean; message: string; currency: string }> => {
   try {
-    const token = getToken();
-    const response = await fetch(`${BASE_URL}/${userId}/currency`, {
+    const response = await apiFetch(`${BASE_URL}/${userId}/currency`, {
       method: 'PATCH',
       headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify({ currency }),
     });
@@ -138,12 +124,10 @@ export const updateUserProfile = async (
   updates: Partial<Pick<User, 'bio' | 'location' | 'favoriteDestination' | 'travelStyle' | 'notifications' | 'currency'>>
 ): Promise<{ success: boolean; message: string; user: User }> => {
   try {
-    const token = getToken();
-    const response = await fetch(`${BASE_URL}/${userId}/profile`, {
+    const response = await apiFetch(`${BASE_URL}/${userId}/profile`, {
       method: 'PATCH',
       headers: {
-        'Content-Type': 'application/json',
-        ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        'Content-Type': 'application/json'
       },
       body: JSON.stringify(updates),
     });
@@ -163,10 +147,8 @@ export const updateUserProfile = async (
  */
 export const deleteUser = async (userId: number): Promise<void> => {
   try {
-    const token = getToken();
-    const response = await fetch(`${BASE_URL}/${userId}`, {
-      method: 'DELETE',
-      headers: token ? { 'Authorization': `Bearer ${token}` } : undefined
+    const response = await apiFetch(`${BASE_URL}/${userId}`, {
+      method: 'DELETE'
     });
     
     if (!response.ok) {

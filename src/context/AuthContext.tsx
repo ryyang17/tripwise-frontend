@@ -43,15 +43,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const ok = await validateTokenWithBackend();
         if (!ok) {
-          svcLogout();
-          setAuthenticated(false);
-          setUser(null);
+          // Don't auto-logout on validation failure
+          // Keep user authenticated but show warning
+          console.warn('Token validation failed - user may need to re-login');
+          setAuthenticated(true);
+          setUser(getCurrentUser());
         } else {
           setAuthenticated(true);
           setUser(getCurrentUser());
         }
       } catch (err) {
         // Keep optimistic authenticated state on network errors
+        console.warn('Token validation error (network issue):', err);
         setAuthenticated(true);
         setUser(getCurrentUser());
       } finally {
@@ -61,17 +64,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     init();
 
-    // Listen for application-level logout events (dispatched by apiService on 401)
-    const onAppLogout = () => {
-      svcLogout();
-      setAuthenticated(false);
-      setUser(null);
-    };
-
-    window.addEventListener('app:logout', onAppLogout as EventListener);
-    return () => {
-      window.removeEventListener('app:logout', onAppLogout as EventListener);
-    };
+    // Remove the auto-logout listener since we don't want automatic logouts
+    // Users should only be logged out when they explicitly click logout
   }, []);
 
   const login = async (username: string, password: string) => {
@@ -101,9 +95,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const ok = await validateTokenWithBackend();
       if (!ok) {
-        svcLogout();
-        setAuthenticated(false);
-        setUser(null);
+        // Don't auto-logout on validation failure
+        // Let user decide when to logout
+        console.warn('Token validation failed - user may need to re-login');
+        setAuthenticated(true);
+        setUser(getCurrentUser());
         return false;
       }
       setAuthenticated(true);
@@ -111,6 +107,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return true;
     } catch (err) {
       // Keep user authenticated on network errors
+      console.warn('Token validation error (network issue):', err);
       setAuthenticated(true);
       setUser(getCurrentUser());
       return true;

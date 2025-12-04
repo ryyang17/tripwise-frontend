@@ -68,7 +68,7 @@ export async function updateActivity(activityId: number, activityData: UpdateAct
     estimatedCost: activityData.estimatedCost
   };
 
-  const response = await fetch(`${API_HOST}/api/activities/${activityId}`, {
+  const response = await apiFetch(`${API_HOST}/api/activities/${activityId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(activityPayload),
@@ -85,7 +85,7 @@ export async function updateActivity(activityId: number, activityData: UpdateAct
 
 // Delete an activity
 export async function deleteActivity(activityId: number): Promise<void> {
-  const response = await fetch(`${API_HOST}/api/activities/${activityId}`, {
+  const response = await apiFetch(`${API_HOST}/api/activities/${activityId}`, {
     method: "DELETE",
   });
   
@@ -98,7 +98,7 @@ export async function deleteActivity(activityId: number): Promise<void> {
 
 // Extra endpoint: Fetch all activities with cost for a trip
 export async function getActivitiesWithCost(tripId: number): Promise<Activity[]> {
-  const response = await fetch(`${API_BASE_URL}/${tripId}/activities/with-cost`);
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}/activities/with-cost`);
   if (!response.ok) throw new Error("Failed to fetch activities with cost");
   return response.json();
 }

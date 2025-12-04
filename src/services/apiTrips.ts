@@ -60,7 +60,7 @@ export async function getBudgetByTrip(tripId: number): Promise<{ totalBudget: nu
 }
 
 export async function setBudgetForTrip(tripId: number, budgetData: { totalBudget: number; currency: string }): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/trips/${tripId}/budget`, {
+  const response = await apiFetch(`${API_BASE_URL}/trips/${tripId}/budget`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(budgetData),
@@ -72,7 +72,7 @@ export async function setBudgetForTrip(tripId: number, budgetData: { totalBudget
 
 // Get participants for a trip
 export async function getTripParticipants(tripId: number): Promise<TripParticipant[]> {
-  const response = await fetch(`${API_BASE_URL}/${tripId}/participants`);
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}/participants`);
   if (!response.ok) throw new Error("Failed to fetch trip participants");
 
   // Raw participant payload from backend
@@ -109,7 +109,7 @@ export async function getTripParticipants(tripId: number): Promise<TripParticipa
 
 // Add participant to a trip
 export async function addTripParticipant(tripId: number, participant: Omit<TripParticipant, 'participantId' | 'tripId'>): Promise<TripParticipant> {
-  const response = await fetch(`${API_BASE_URL}/${tripId}/participants`, {
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}/participants`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(participant),
@@ -123,7 +123,7 @@ export async function addTripParticipant(tripId: number, participant: Omit<TripP
 
 // Remove participant from a trip
 export async function removeTripParticipant(participantId: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/participants/${participantId}`, {
+  const response = await apiFetch(`${API_BASE_URL}/participants/${participantId}`, {
     method: "DELETE",
   });
   if (!response.ok) throw new Error("Failed to remove participant");
@@ -133,7 +133,7 @@ export async function removeTripParticipant(participantId: number): Promise<void
 
 // Create a shared expense
 export async function createSharedExpense(tripId: number, expenseData: CreateSharedExpenseDto): Promise<any> {
-  const response = await fetch(`${API_BASE_URL}/${tripId}/shared-expenses`, {
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}/shared-expenses`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(expenseData),
@@ -147,7 +147,7 @@ export async function createSharedExpense(tripId: number, expenseData: CreateSha
 
 // Update a shared expense
 export async function updateSharedExpense(tripId: number, expenseId: number, expenseData: CreateSharedExpenseDto): Promise<any> {
-  const response = await fetch(`${API_BASE_URL}/${tripId}/shared-expenses/${expenseId}`, {
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}/shared-expenses/${expenseId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(expenseData),
@@ -158,3 +158,4 @@ export async function updateSharedExpense(tripId: number, expenseId: number, exp
   }
   return response.json();
 }
+

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { User, LogOut, Edit3, Mail, MapPin, Calendar, Globe, X, Check, Loader } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { useUser } from '../../hooks/useUser';
 import { useCurrency } from '../../hooks/useCurrency';
 import { UserProfile, Theme } from '../../types';
-import { logout } from '../../services/authService';
 import CurrencySelector from '../common/CurrencySelector';
 
 interface ProfileProps {
@@ -15,6 +15,7 @@ interface ProfileProps {
 
 const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
   const navigate = useNavigate();
+  const { logout: authLogout } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const { user: apiUser, loading, error, updateUserProfile } = useUser(userId);
@@ -120,7 +121,7 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
   };
 
   const handleLogout = () => {
-    logout();
+    authLogout();
     navigate('/login');
   };
 

@@ -60,7 +60,7 @@ export async function deleteExpense(expenseId: number): Promise<void> {
 
 // Fetch all expense categories
 export async function getExpenseCategories(): Promise<ExpenseCategory[]> {
-  const response = await fetch(`${API_BASE_URL}/categories`);
+  const response = await apiFetch(`${API_BASE_URL}/categories`);
   if (!response.ok) return [];
   const contentType = response.headers.get("content-type");
   if (!contentType || !contentType.includes("application/json")) return [];

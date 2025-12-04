@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { Theme } from '../types';
 import { Plane, Building2, MapPin, Calendar, TrendingDown, Map, Navigation, LogOut } from 'lucide-react';
 import BookingIntegration from './bookings/BookingIntegration';
 import RoutePlanner from './maps/RoutePlanner';
 import Logo from '../Logo.png';
-import { logout, getCurrentUser } from '../services/authService';
+import { getCurrentUser } from '../services/authService';
 
 interface DashboardProps {
   theme: Theme;
@@ -20,10 +21,11 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
     ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white'
     : 'bg-gradient-to-br from-white via-gray-100 to-white text-black';
   const navigate = useNavigate();
+  const { logout: authLogout } = useAuth();
   const currentUser = getCurrentUser();
 
   const handleLogout = () => {
-    logout();
+    authLogout();
     navigate('/login');
   };
   const [showBookingSearch, setShowBookingSearch] = useState(false);

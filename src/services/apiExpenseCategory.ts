@@ -69,7 +69,7 @@ export async function updateCategory(id: number, categoryDetails: Partial<Expens
 
 // Soft delete (deactivate) category
 export async function deactivateCategory(id: number): Promise<string> {
-  const response = await fetch(`${API_BASE_URL}/${id}`, {
+  const response = await apiFetch(`${API_BASE_URL}/${id}`, {
     method: "DELETE",
   });
   if (!response.ok) {
@@ -82,7 +82,7 @@ export async function deactivateCategory(id: number): Promise<string> {
 
 // Hard delete (permanent) category
 export async function hardDeleteCategory(id: number): Promise<string> {
-  const response = await fetch(`${API_BASE_URL}/${id}/hard`, {
+  const response = await apiFetch(`${API_BASE_URL}/${id}/hard`, {
     method: "DELETE",
   });
   if (!response.ok) {
