@@ -66,13 +66,21 @@ const EditSharedExpense: React.FC<EditSharedExpenseProps> = ({ theme }) => {
     if (expenses.length > 0 && categories.length > 0 && participants.length > 0 && !dataLoaded) {
       const expense = expenses.find(exp => exp.expenseId === expenseIdNum);
       if (expense) {
+        // Find valid paidByParticipantId
+        let paidByParticipantId = expense.paidById || 0;
+        const validParticipantIds = participants.map(p => p.participantId);
+        if (!validParticipantIds.includes(paidByParticipantId)) {
+          // Default to current user if present, else first participant
+          const currentUserParticipant = participants.find(p => p.userId === userId);
+          paidByParticipantId = currentUserParticipant?.participantId || validParticipantIds[0] || 0;
+        }
         setForm({
           description: expense.description,
           amount: expense.originalAmount || expense.amount,
           currency: expense.currency || preferredCurrency,
           categoryId: expense.category.categoryId,
           expenseDate: expense.expenseDate,
-          paidByParticipantId: expense.paidById || 0,
+          paidByParticipantId,
           splitWithParticipantIds: expense.splitWith || [],
           splitEvenly: expense.splitEvenly !== false, // default to true if undefined
           customSplits: expense.customSplits || {}
@@ -80,14 +88,21 @@ const EditSharedExpense: React.FC<EditSharedExpenseProps> = ({ theme }) => {
         setDataLoaded(true);
       }
     }
-  }, [expenses, categories, participants, expenseIdNum, preferredCurrency, dataLoaded]);
+  }, [expenses, categories, participants, expenseIdNum, preferredCurrency, dataLoaded, userId]);
+
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
-    
     setForm(prev => ({
       ...prev,
       [name]: type === 'number' ? Number(value) : value
+    }));
+  };
+
+  const handlePaidByChange = (participantId: number) => {
+    setForm(prev => ({
+      ...prev,
+      paidByParticipantId: participantId
     }));
   };
 
@@ -372,13 +387,14 @@ const EditSharedExpense: React.FC<EditSharedExpenseProps> = ({ theme }) => {
                       ? 'bg-slate-700 border-slate-600 text-gray-300 hover:bg-slate-600'
                       : 'bg-gray-50 border-gray-300 text-gray-700 hover:bg-gray-100'
                   }`}
+                  onClick={() => handlePaidByChange(participant.participantId)}
                 >
                   <input
                     type="radio"
                     name="paidByParticipantId"
                     value={participant.participantId}
                     checked={form.paidByParticipantId === participant.participantId}
-                    onChange={handleInputChange}
+                    onChange={() => {}}
                     className="sr-only"
                   />
                   <span className="font-medium">

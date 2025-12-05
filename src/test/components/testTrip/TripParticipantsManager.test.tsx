@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import TripParticipantsManager from '../../../components/trips/TripParticipantsManager';
+import TripParticipantsManager from '../../../components/trip/TripParticipantsManager';
 import '@testing-library/jest-dom';
 
 // Mock hooks and dependencies

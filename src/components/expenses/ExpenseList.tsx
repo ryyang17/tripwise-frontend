@@ -536,8 +536,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                                          expense.paidById !== undefined || 
                                          expense.splitWith !== undefined;
                           const editRoute = isShared 
-                            ? `/expenses/${tripId}/edit-shared/${expense.expenseId}`
-                            : `/expenses/${tripId}/edit/${expense.expenseId}`;
+                            ? `/expenses/${tripId}/edit-shared/${expense.expenseId}/${userId}`
+                            : `/expenses/${tripId}/edit/${expense.expenseId}/${userId}`;
                           
                           navigate(editRoute);
                         }}

@@ -1,6 +1,6 @@
 
 import { useState, useEffect, useCallback } from "react";
-import { getTrips, createTrip, updateTrip, deleteTrip, getTripById, getTripParticipants, addTripParticipant, removeTripParticipant } from "../services/apiTrips";
+import { getTrips, createTrip, updateTrip, deleteTrip, getTripById, getTripParticipants, addTripParticipant, removeTripParticipant, updateTripParticipant } from "../services/apiTrips";
 
 // Gebruik de Trip interface uit het gedeelde types bestand
 import type { Trip, UpdateTripDto, CreateTripDto, TripParticipant } from "../types/index";
@@ -150,6 +150,31 @@ export function useTripParticipants(tripId: number) {
     }
   };
 
+  // Edit participant in trip
+  const editParticipant = async (participantId: number, participantData: { role?: string; isOwner?: boolean }) => {
+    try {
+      setLoading(true);
+      setError(null);
+      console.log('Hook: Editing participant', participantId, 'with data:', participantData);
+      
+      const updatedParticipant = await updateTripParticipant(participantId, participantData);
+      console.log('Hook: Participant updated successfully:', updatedParticipant);
+      
+      // Update the participants list with the response from backend
+      setParticipants(prev => prev.map(p => 
+        p.participantId === participantId ? { ...p, ...updatedParticipant } : p
+      ));
+      
+      return updatedParticipant;
+    } catch (err: any) {
+      console.error('Hook: Error editing participant:', err);
+      setError(err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Fetch participants on mount
   useEffect(() => {
     if (tripId) {
@@ -163,7 +188,8 @@ export function useTripParticipants(tripId: number) {
     error, 
     fetchTripParticipants, 
     addParticipant, 
-    removeParticipant 
+    removeParticipant,
+    editParticipant
   };
 }
 
