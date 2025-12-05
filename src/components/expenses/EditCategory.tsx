@@ -52,7 +52,7 @@ const EditCategory: React.FC<EditCategoryProps> = ({ theme }) => {
     setSubmitLoading(true);
     try {
       await updateCategory(categoryId, form);
-      navigate(`/categories/${userId}`);
+      navigate(`/categories`);
     } catch (error) {
       console.error('Failed to update category:', error);
       alert('Failed to update category. Please try again.');
@@ -147,7 +147,7 @@ const EditCategory: React.FC<EditCategoryProps> = ({ theme }) => {
           <div className="flex gap-4 pt-6">
             <button
               type="button"
-              onClick={() => navigate(`/categories/${userId}`)}
+              onClick={() => navigate(`/categories`)}
               className={`flex-1 px-6 py-3 rounded-lg border ${
                 theme === 'dark'
                   ? 'border-slate-600 text-gray-300 hover:bg-slate-700'

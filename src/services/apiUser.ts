@@ -1,16 +1,10 @@
 import { User, CreateUserRequest, UpdateUserRequest } from '../types/User';
-import { apiFetch } from './apiService';
-
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
-const BASE_URL = `${API_URL}/api/users`;
+import api from './axiosConfig';
 
 export const getAllUsers = async (): Promise<User[]> => {
   try {
-    const response = await apiFetch(BASE_URL);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch users: ${response.statusText}`);
-    }
-    return await response.json();
+    const response = await api.get('/api/users');
+    return response.data as User[];
   } catch (error) {
     console.error('Error fetching all users:', error);
     throw error;
@@ -19,18 +13,13 @@ export const getAllUsers = async (): Promise<User[]> => {
 
 export const getCurrentUser = async (): Promise<User> => {
   try {
-    const response = await apiFetch(`${BASE_URL}/me`, {
-      credentials: 'include'
-    });
-    if (!response.ok) {
-      throw new Error(`Failed to fetch current user: ${response.statusText}`);
-    }
-    const data = await response.json();
+    const response = await api.get('/api/users/me');
+    const data = response.data as any;
     
     return {
       ...data,
-      userId: data.id,
-      name: data.username 
+      userId: data.id || data.userId,
+      name: data.username || data.name
     };
   } catch (error) {
     console.error('Error fetching current user:', error);
@@ -40,11 +29,8 @@ export const getCurrentUser = async (): Promise<User> => {
 
 export const getUserById = async (userId: number): Promise<User> => {
   try {
-    const response = await apiFetch(`${BASE_URL}/${userId}`);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch user: ${response.statusText}`);
-    }
-    return await response.json();
+    const response = await api.get(`/api/users/${userId}`);
+    return response.data as User;
   } catch (error) {
     console.error(`Error fetching user ${userId}:`, error);
     throw error;
@@ -53,20 +39,8 @@ export const getUserById = async (userId: number): Promise<User> => {
 
 export const createUser = async (userData: CreateUserRequest): Promise<User> => {
   try {
-    const response = await apiFetch(BASE_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(userData),
-    });
-    
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(errorData || 'Failed to create user');
-    }
-    
-    return await response.json();
+    const response = await api.post('/api/users', userData);
+    return response.data as User;
   } catch (error) {
     console.error('Error creating user:', error);
     throw error;
@@ -75,18 +49,8 @@ export const createUser = async (userData: CreateUserRequest): Promise<User> => 
 
 export const updateUser = async (userId: number, userData: UpdateUserRequest): Promise<User> => {
   try {
-    const response = await apiFetch(`${BASE_URL}/${userId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(userData),
-    });
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(errorData || 'Failed to update user');
-    }
-    return await response.json();
+    const response = await api.put(`/api/users/${userId}`, userData);
+    return response.data as User;
   } catch (error) {
     console.error('Error updating user:', error);
     throw error;
@@ -98,18 +62,8 @@ export const updateUser = async (userId: number, userData: UpdateUserRequest): P
  */
 export const updateUserCurrency = async (userId: number, currency: string): Promise<{ success: boolean; message: string; currency: string }> => {
   try {
-    const response = await apiFetch(`${BASE_URL}/${userId}/currency`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ currency }),
-    });
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(errorData || 'Failed to update currency');
-    }
-    return await response.json();
+    const response = await api.patch(`/api/users/${userId}/currency`, { currency });
+    return response.data as { success: boolean; message: string; currency: string };
   } catch (error) {
     console.error('Error updating user currency:', error);
     throw error;
@@ -124,18 +78,8 @@ export const updateUserProfile = async (
   updates: Partial<Pick<User, 'bio' | 'location' | 'favoriteDestination' | 'travelStyle' | 'notifications' | 'currency'>>
 ): Promise<{ success: boolean; message: string; user: User }> => {
   try {
-    const response = await apiFetch(`${BASE_URL}/${userId}/profile`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(updates),
-    });
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(errorData || 'Failed to update profile');
-    }
-    return await response.json();
+    const response = await api.patch(`/api/users/${userId}/profile`, updates);
+    return response.data as { success: boolean; message: string; user: User };
   } catch (error) {
     console.error('Error updating user profile:', error);
     throw error;
@@ -147,13 +91,7 @@ export const updateUserProfile = async (
  */
 export const deleteUser = async (userId: number): Promise<void> => {
   try {
-    const response = await apiFetch(`${BASE_URL}/${userId}`, {
-      method: 'DELETE'
-    });
-    
-    if (!response.ok) {
-      throw new Error(`Failed to delete user: ${response.statusText}`);
-    }
+    await api.delete(`/api/users/${userId}`);
   } catch (error) {
     console.error(`Error deleting user ${userId}:`, error);
     throw error;

@@ -112,13 +112,13 @@ const Itinerary: React.FC<ItineraryProps> = ({
         <div className="flex justify-between items-center mb-6">
           <div className="flex items-center gap-4">
             <button
-              onClick={() => navigate(`/trips/${userId}`)}
+              onClick={() => navigate(`/trips`)}
               className={`px-4 py-2 rounded-lg ${theme === 'dark' ? 'bg-slate-700 text-white hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
             >
               ← Back to Trips
             </button>
             <button
-              onClick={() => navigate(`/itinerary/${realTripId}/create/${userId}`)}
+              onClick={() => navigate(`/itinerary/${realTripId}/create`)}
               className={`px-4 py-2 rounded-lg ${buttonClass}`}
             >
               <Plus size={20} />
@@ -254,7 +254,7 @@ const Itinerary: React.FC<ItineraryProps> = ({
                             </div>
                             <div className="flex gap-2 ml-4">
                               <button
-                                onClick={() => navigate(`/itinerary/${realTripId}/edit/${activity.activityId}/${userId}`)}
+                                onClick={() => navigate(`/itinerary/${realTripId}/edit/${activity.activityId}`)}
                                 className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
                               >
                                 <Edit2 size={16} className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />

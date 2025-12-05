@@ -1,7 +1,8 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
+import { initializeAuth } from './services/authService';
 import RegisterPage from './components/RegisterPage';
 import LoginPage from './components/LoginPage';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -37,6 +38,12 @@ function AppContent() {
   const [selectedTrip, setSelectedTrip] = React.useState(null);
   const { theme } = useTheme();
   const { toggleTheme } = useTheme();
+
+  // Initialize authentication on app start
+  useEffect(() => {
+    initializeAuth();
+  }, []);
+
   // Fetch budgets for all trips
   React.useEffect(() => {
     const fetchBudgets = async () => {
@@ -76,34 +83,32 @@ function AppContent() {
           <Route path="/register" element={<RegisterPage {...appProps} toggleTheme={toggleTheme}/>} />
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
-            {/* Redirect /dashboard to /dashboard/:userId */}
-            <Route path="/dashboard" element={<Navigate to={userId ? `/dashboard/${userId}` : '/login'} replace />} />
-            <Route path="/dashboard/:userId" element={<Dashboard {...appProps} userId={userId} toggleTheme={toggleTheme} />} />
-            <Route path="/profile/:userId" element={<Profile userId={userId} {...appProps} />} />
-            <Route path="/trips/:userId" element={<TripsList {...appProps} budgets={budgets} setBudgets={setBudgets} userId={userId} />} />
-            <Route path="/trips/create/:userId" element={<CreateTrip {...appProps} userId={userId} />} />
-            <Route path="/trips/edit/:id/:userId" element={<EditTrip {...appProps} userId={userId} />} />
-            <Route path="/trips/:id/participants/:userId" element={<TripParticipantsManager theme={theme} userId={userId} />} />
-            <Route path="/itinerary/:id/:userId" element={<Itinerary 
+            <Route path="/dashboard" element={<Dashboard {...appProps} userId={userId} toggleTheme={toggleTheme} />} />
+            <Route path="/profile" element={<Profile userId={userId} {...appProps} />} />
+            <Route path="/trips" element={<TripsList {...appProps} budgets={budgets} setBudgets={setBudgets} userId={userId} />} />
+            <Route path="/trips/create" element={<CreateTrip {...appProps} userId={userId} />} />
+            <Route path="/trips/edit/:id" element={<EditTrip {...appProps} userId={userId} />} />
+            <Route path="/trips/:id/participants" element={<TripParticipantsManager theme={theme} userId={userId} />} />
+            <Route path="/itinerary/:id" element={<Itinerary 
               tripId={selectedTrip?.tripId}
               theme={theme}
               startDate={selectedTrip?.startDate}
               endDate={selectedTrip?.endDate}
               userId={userId}
             />} />
-            <Route path="/itinerary/:id/create/:userId" element={<CreateActivity theme={theme} userId={userId} />} />
-            <Route path="/itinerary/:id/edit/:activityId/:userId" element={<EditActivity theme={theme} userId={userId} />} />
-            <Route path="/budget/create/:tripId/:userId" element={<CreateBudget theme={theme} userId={userId} />} />
-            <Route path="/budget/edit/:tripId/:budgetId/:userId" element={<EditBudget theme={theme} userId={userId} />} />
-            <Route path="/budget/overview/:userId" element={<BudgetOverview {...appProps} userId={userId} />} />
-            <Route path="/expenses/:id/:userId" element={<ExpenseList theme={theme} userId={userId} />} />
-            <Route path="/expenses/:id/create/:userId" element={<CreateExpense theme={theme} userId={userId} />} />
-            <Route path="/expenses/:id/create-shared/:userId" element={<CreateSharedExpense theme={theme} userId={userId} />} />
-            <Route path="/expenses/:id/edit/:expenseId/:userId" element={<EditExpense theme={theme} userId={userId} />} />
-            <Route path="/expenses/:id/edit-shared/:expenseId/:userId" element={<EditSharedExpense theme={theme} userId={userId} />} />
-            <Route path="/categories/:userId" element={<CategoryManager theme={theme} userId={userId} />} />
-            <Route path="/categories/create/:userId" element={<CreateCategory theme={theme} userId={userId} />} />
-            <Route path="/categories/edit/:id/:userId" element={<EditCategory theme={theme} userId={userId} />} />
+            <Route path="/itinerary/:id/create" element={<CreateActivity theme={theme} userId={userId} />} />
+            <Route path="/itinerary/:id/edit/:activityId" element={<EditActivity theme={theme} userId={userId} />} />
+            <Route path="/budget/create/:tripId" element={<CreateBudget theme={theme} userId={userId} />} />
+            <Route path="/budget/edit/:tripId/:budgetId" element={<EditBudget theme={theme} userId={userId} />} />
+            <Route path="/budget/overview" element={<BudgetOverview {...appProps} userId={userId} />} />
+            <Route path="/expenses/:id" element={<ExpenseList theme={theme} userId={userId} />} />
+            <Route path="/expenses/:id/create" element={<CreateExpense theme={theme} userId={userId} />} />
+            <Route path="/expenses/:id/create-shared" element={<CreateSharedExpense theme={theme} userId={userId} />} />
+            <Route path="/expenses/:id/edit/:expenseId" element={<EditExpense theme={theme} userId={userId} />} />
+            <Route path="/expenses/:id/edit-shared/:expenseId" element={<EditSharedExpense theme={theme} userId={userId} />} />
+            <Route path="/categories" element={<CategoryManager theme={theme} userId={userId} />} />
+            <Route path="/categories/create" element={<CreateCategory theme={theme} userId={userId} />} />
+            <Route path="/categories/edit/:id" element={<EditCategory theme={theme} userId={userId} />} />
           </Route>
         </Routes>
       </div>

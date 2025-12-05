@@ -92,7 +92,7 @@ const EditActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
       };
       
       await editActivity(form.activityId, cleanedForm);
-      navigate(`/itinerary/${tripId}/${userId}`);
+      navigate(`/itinerary/${tripId}`);
     } catch (error) {
       console.error('Error updating activity:', error);
       const errorMessage = error instanceof Error ? error.message : 'Failed to update activity. Please try again.';
@@ -112,7 +112,7 @@ const EditActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
     
     try {
       await removeActivity(form.activityId);
-      navigate(`/itinerary/${tripId}/${userId}`);
+      navigate(`/itinerary/${tripId}`);
     } catch (error) {
       console.error('Error deleting activity:', error);
       const errorMessage = error instanceof Error ? error.message : 'Failed to delete activity. Please try again.';

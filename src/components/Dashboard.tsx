@@ -93,13 +93,13 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
               </p>
               {/* <HealthCheck /> removed for production */}
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
-                <Link to={`/trips/${userId}`} className={`px-8 py-4 border-2 rounded-lg font-medium transition-all duration-300 ${theme === 'dark' ? 'bg-transparent border-gray-400 text-gray-300 hover:bg-gray-700 hover:border-gray-300' : 'bg-transparent border-gray-400 text-gray-700 hover:bg-gray-200 hover:border-gray-600'}`}>View My Trips</Link>
-                <Link to={`/trips/create/${userId}`} className={`px-8 py-4 rounded-lg font-medium shadow-lg transition-all duration-300 ${theme === 'dark' ? 'bg-black text-white hover:bg-gray-900' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>Plan a Trip</Link>
+                <Link to={`/trips`} className={`px-8 py-4 border-2 rounded-lg font-medium transition-all duration-300 ${theme === 'dark' ? 'bg-transparent border-gray-400 text-gray-300 hover:bg-gray-700 hover:border-gray-300' : 'bg-transparent border-gray-400 text-gray-700 hover:bg-gray-200 hover:border-gray-600'}`}>View My Trips</Link>
+                <Link to={`/trips/create`} className={`px-8 py-4 rounded-lg font-medium shadow-lg transition-all duration-300 ${theme === 'dark' ? 'bg-black text-white hover:bg-gray-900' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>Plan a Trip</Link>
               </div>
               <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
-                <Link to={`/profile/${userId}`} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>My Profile</Link>
-                <Link to={`/budget/overview/${userId}`} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Budget Overview</Link>
-                <Link to={`/categories/${userId}`} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Expense Categories</Link>
+                <Link to={`/profile`} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>My Profile</Link>
+                <Link to={`/budget/overview`} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Budget Overview</Link>
+                <Link to={`/categories`} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Expense Categories</Link>
                 <button onClick={toggleTheme} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
                   {theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}
                 </button>
@@ -251,7 +251,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
               {trips.length > 3 && (
                 <div className="text-center">
                   <Link 
-                    to={`/trips/${userId}`}
+                    to={`/trips`}
                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                       theme === 'dark' 
                         ? 'text-blue-400 hover:text-blue-300' 
@@ -273,7 +273,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
                 Create your first trip to start booking flights and hotels
               </p>
               <Link 
-                to={`/trips/create/${userId}`}
+                to={`/trips/create`}
                 className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
                   theme === 'dark' 
                     ? 'bg-blue-600 text-white hover:bg-blue-700' 
@@ -399,7 +399,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
               {trips.length > 3 && (
                 <div className="text-center">
                   <Link 
-                    to={`/trips/${userId}`}
+                    to={`/trips`}
                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                       theme === 'dark' 
                         ? 'text-green-400 hover:text-green-300' 
@@ -421,7 +421,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
                 Create your first trip to start planning routes and exploring maps
               </p>
               <Link 
-                to={`/trips/create/${userId}`}
+                to={`/trips/create`}
                 className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
                   theme === 'dark' 
                     ? 'bg-green-600 text-white hover:bg-green-700' 

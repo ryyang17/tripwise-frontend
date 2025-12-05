@@ -181,7 +181,7 @@ const EditSharedExpense: React.FC<EditSharedExpenseProps> = ({ theme }) => {
       };
 
       await updateSharedExpense(tripId, expenseIdNum, expenseData);
-      navigate(`/expenses/${tripId}/${userId}`);
+      navigate(`/expenses/${tripId}`);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to update shared expense';
       setError(errorMessage);
@@ -601,7 +601,7 @@ const EditSharedExpense: React.FC<EditSharedExpenseProps> = ({ theme }) => {
           <div className="flex gap-4 pt-6">
             <button
               type="button"
-              onClick={() => navigate(`/expenses/${tripId}/${userId}`)}
+              onClick={() => navigate(`/expenses/${tripId}`)}
               className={`flex-1 px-6 py-3 rounded-lg border ${
                 theme === 'dark'
                   ? 'border-slate-600 text-gray-300 hover:bg-slate-700'

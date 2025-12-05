@@ -7,6 +7,7 @@ import {
   validateTokenWithBackend,
 } from '../services/authService';
 import { getCurrentUser as apiGetCurrentUser } from '../services/apiUser';
+import api from '../services/axiosConfig';
 
 type User = { username?: string; userId?: number } | null;
 
@@ -73,18 +74,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthenticated(true);
     
     try {
+      // Try to get user from API first
       const currentFromApi = await apiGetCurrentUser();
       setUser({ 
         username: currentFromApi.username, 
-        userId: currentFromApi.userId
+        userId: currentFromApi.userId || currentFromApi.id
       });
     } catch (err) {
+      // Fallback to token data if API call fails
+      console.warn('Failed to fetch user from API, using token data:', err);
       const current = getCurrentUser();
       setUser(current);
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    try {
+      // Call logout endpoint to clear HttpOnly cookie
+      await api.post('/api/auth/logout');
+    } catch (err) {
+      // Ignore errors, still clear local token
+      console.warn('Logout API call failed, clearing local session anyway');
+    }
+    
     svcLogout();
     setAuthenticated(false);
     setUser(null);

@@ -44,7 +44,7 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   await updateBudget(Number(tripId), form);
   await fetchBudget(Number(tripId));
-  navigate(`/dashboard/${userId}`);
+  navigate(`/dashboard`);
 };
 
 const handleDeleteBudget = () => setShowConfirmation(true);
@@ -52,7 +52,7 @@ const handleDeleteBudget = () => setShowConfirmation(true);
 const confirmDelete = async () => {
   await removeBudget(Number(tripId));
   setShowConfirmation(false);
-  navigate(`/dashboard/${userId}`);
+  navigate(`/dashboard`);
 };
 
 if (!budget) return <div className="text-center mt-10 text-gray-500">No budget found for this trip.</div>;
@@ -95,7 +95,7 @@ if (!budget) return <div className="text-center mt-10 text-gray-500">No budget f
             <div className="flex gap-4 mt-6">
               <button
                 type="button"
-                onClick={() => navigate(`/dashboard/${userId}`)} 
+                onClick={() => navigate(`/dashboard`)} 
                 className={`flex-1 px-6 py-3 border rounded-lg transition-colors ${theme === 'dark' ? 'border-slate-600 text-white bg-slate-700 hover:bg-slate-600' : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'}`}
               >
                 Cancel

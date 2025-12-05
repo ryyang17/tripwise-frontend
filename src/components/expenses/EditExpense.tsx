@@ -129,7 +129,7 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
     setSubmitLoading(true);
     try {
       await updateExpense(expenseIdNum, form);
-      navigate(`/expenses/${tripId}/${userId}`);
+      navigate(`/expenses/${tripId}`);
     } catch (error) {
       console.error('Failed to update expense:', error);
     } finally {

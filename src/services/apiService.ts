@@ -1,51 +1,38 @@
-import { getToken, refreshToken } from './authService';
+import api from './axiosConfig';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+// Export the configured axios instance for use throughout the app
+export default api;
 
+// For backward compatibility, provide a fetch-like wrapper
 export async function apiFetch(input: RequestInfo, init: RequestInit = {}): Promise<Response> {
-  const token = getToken();
-  const headers = new Headers(init.headers || {});
-  
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
-  
-  const url = typeof input === 'string' && input.startsWith('/') 
-    ? `${API_BASE_URL}${input}` 
-    : input;
+  try {
+    const url = typeof input === 'string' ? input : input.toString();
+    const method = init.method || 'GET';
+    const headers = init.headers ? Object.fromEntries(new Headers(init.headers).entries()) : {};
+    const data = init.body;
 
-  const response = await fetch(url, { ...init, headers });
-  
-  if (response.status === 401) {
-    // Only try to refresh token if we actually have a token
-    if (token) {
-      try {
-        const ok = await refreshToken();
-        if (ok) {
-          const newToken = getToken();
-          if (newToken) {
-            headers.set('Authorization', `Bearer ${newToken}`);
-            const retryResp = await fetch(url, { ...init, headers });
-            if (retryResp.status !== 401) return retryResp;
-          }
-        }
-      } catch (err) {
-        console.warn('Token refresh failed:', err);
-      }
-    }
+    const response = await api({
+      url: url.startsWith('/') ? url : url,
+      method: method as any,
+      headers,
+      data: data ? JSON.parse(data.toString()) : undefined,
+    });
 
-    // Only force logout if we're in an authenticated context
-    // Don't auto-logout on navigation/page reload
-    if (token && window.location.pathname !== '/login' && window.location.pathname !== '/register') {
-      // Give user a chance - don't immediately logout
-      // Let the component handle the error appropriately
-      console.warn('Authentication required - token may be expired');
+    // Convert axios response to fetch-like response
+    return new Response(JSON.stringify(response.data), {
+      status: response.status,
+      statusText: response.statusText,
+      headers: new Headers(response.headers as any),
+    });
+  } catch (error: any) {
+    if (error.response) {
+      // Convert axios error to fetch-like response
+      return new Response(JSON.stringify(error.response.data), {
+        status: error.response.status,
+        statusText: error.response.statusText,
+        headers: new Headers(error.response.headers as any),
+      });
     }
-    
-    // Don't automatically remove token or dispatch logout
-    // Let the calling component decide what to do
-    throw new Error('Unauthorized - please login again');
+    throw error;
   }
-  
-  return response;
 }
