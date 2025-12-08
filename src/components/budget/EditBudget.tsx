@@ -9,8 +9,7 @@ import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
 const EditBudget: React.FC<{ theme?: 'dark' | 'light' }> = ({ theme = 'light' }) => {
   const { tripId, budgetId } = useParams<{ tripId: string; budgetId: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { fetchBudget, updateBudget, removeBudget, budget } = useBudget();
   const [form, setForm] = useState({
     totalBudget: 0,

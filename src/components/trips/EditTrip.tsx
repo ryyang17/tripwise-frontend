@@ -99,6 +99,9 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
     if (!trip) return;
     try {
       await removeTrip(trip.tripId);
+      if (fetchTrips) {
+        await fetchTrips();
+      }
       setShowConfirmation(false);
       navigate(`/trips`);
     } catch (error) {
