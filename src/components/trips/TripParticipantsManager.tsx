@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Users, Plus, Trash2, UserPlus } from 'lucide-react';
 import { useTripParticipants } from '../../hooks/useTrip';
 import { TripParticipant } from '../../types';
-import { getAllUsersForTrip } from '../../services/apiTrips';
+import { getAllUsers } from '../../services/apiUser';
 import { User } from '../../types/User';
 
 interface TripParticipantsManagerProps {
@@ -36,7 +36,7 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
   const fetchAllUsers = async () => {
     try {
       setLoadingUsers(true);
-      const users = await getAllUsersForTrip();
+      const users = await getAllUsers();
       setAllUsers(users);
     } catch (err) {
       console.error('Failed to fetch users:', err);
