@@ -77,7 +77,8 @@ const RegisterPage: React.FC = () => {
             </button>
           </form>
           {error && <div className="login-error">{error}</div>}
-          <div className="">
+          <div className="register-back-home">
+            <button type="button" onClick={() => navigate('/')}>Back to Home</button>
           </div>
           <div className="register-login-cta">
             <span>Already have an account?</span>
@@ -106,16 +107,16 @@ const RegisterPage: React.FC = () => {
 
           <div className="footer-column">
             <h4>Discover</h4>
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#tours">Tours</a>
+            <button type="button" className="footer-link" onClick={() => navigate('/')}>Home</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/about')}>About</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/tours')}>Tours</button>
           </div>
 
           <div className="footer-column">
             <h4>Quick Links</h4>
-            <a href="#gallery">Gallery</a>
-            <button type="button" onClick={() => navigate('/login')}>Login</button>
-            <button type="button" onClick={() => navigate('/register')}>Register</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/gallery')}>Gallery</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/login')}>Login</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/register')}>Register</button>
           </div>
 
           <div className="footer-column footer-contact">

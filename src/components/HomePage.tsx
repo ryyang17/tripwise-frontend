@@ -213,16 +213,16 @@ const HomePage: React.FC = () => {
 
           <div className="footer-column">
             <h4>Discover</h4>
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#tours">Tours</a>
+            <button type="button" className="footer-link" onClick={() => navigate('/')}>Home</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/about')}>About</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/tours')}>Tours</button>
           </div>
 
           <div className="footer-column">
             <h4>Quick Links</h4>
-            <a href="#gallery">Gallery</a>
-            <button type="button" onClick={() => navigate('/login')}>Login</button>
-            <button type="button" onClick={() => navigate('/register')}>Register</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/gallery')}>Gallery</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/login')}>Login</button>
+            <button type="button" className="footer-link" onClick={() => navigate('/register')}>Register</button>
           </div>
 
           <div className="footer-column footer-contact">

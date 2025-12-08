@@ -162,36 +162,6 @@ const AboutPage: React.FC = () => {
             ))}
           </div>
         </section>
-
-        <section className="about-contact" id="contact">
-          <div className="contact-card">
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, enim.
-            </p>
-            <div className="social-buttons">
-              {socialLinks.map(link => (
-                <button type="button" key={link.label} aria-label={link.label}>
-                  {link.abbr}
-                </button>
-              ))}
-            </div>
-            <p className="contact-card__copy">© 2025 TripWise_designs. All Rights Reserved</p>
-          </div>
-          <div className="contact-details">
-            <div className="contact-item">
-              <span className="contact-label">Phone :</span>
-              <span className="contact-value">000 222 00222</span>
-            </div>
-            <div className="contact-item">
-              <span className="contact-label">Address :</span>
-              <span className="contact-value">Lorem ipsum 123</span>
-            </div>
-            <div className="contact-item">
-              <span className="contact-label">Email :</span>
-              <span className="contact-value">info@tripwise.com</span>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className="about-footer">
@@ -216,13 +186,14 @@ const AboutPage: React.FC = () => {
           <div className="footer-column">
             <h4>Discover</h4>
             {discoverLinks.map(link => (
-              <a
+              <button
+                type="button"
                 key={link.label}
                 className="footer-link"
-                href={link.href}
+                onClick={() => navigate(link.href)}
               >
                 {link.label}
-              </a>
+              </button>
             ))}
           </div>
 
