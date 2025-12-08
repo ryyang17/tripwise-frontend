@@ -4,6 +4,8 @@ import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import RegisterPage from './components/RegisterPage';
 import LoginPage from './components/LoginPage';
+import HomePage from './components/HomePage';
+import AboutPage from './components/AboutPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import Dashboard from './components/Dashboard';
 import Profile from './components/user/Profile';
@@ -71,7 +73,8 @@ function AppContent() {
     <Router>
       <div className={`App min-h-screen ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-white text-black'}`}> 
         <Routes>
-          <Route path="/" element={<RegisterPage {...appProps} toggleTheme={toggleTheme}/>} />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/login" element={<LoginPage {...appProps} toggleTheme={toggleTheme}/>} />
           <Route path="/register" element={<RegisterPage {...appProps} toggleTheme={toggleTheme}/>} />
           {/* Protected Routes */}

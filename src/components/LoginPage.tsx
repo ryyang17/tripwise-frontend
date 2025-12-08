@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { getLastRegisteredUser } from '../services/authService';
+import { useNavigate } from 'react-router-dom';
+import { getLastLoggedUser } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
+import Logo from '../Logo.png';
+import './LoginPage.css';
 
 const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -9,16 +11,14 @@ const LoginPage: React.FC = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
-  const from = (location.state as any)?.from?.pathname || '/dashboard';
   const { login } = useAuth();
 
-  // Auto-fill with last registered user for easier testing
+  // Auto-fill with last logged user for easier testing
   useEffect(() => {
-    const lastUser = getLastRegisteredUser();
+    const lastUser = getLastLoggedUser();
     if (lastUser) {
       setUsername(lastUser.username);
-      console.log('Last registered user:', lastUser);
+      console.log('Last logged user:', lastUser);
     }
   }, []);
 
@@ -28,7 +28,8 @@ const LoginPage: React.FC = () => {
     setLoading(true);
     try {
       await login(username, password);
-      navigate(from, { replace: true });
+      // Navigate to dashboard after successful login
+      navigate('/dashboard', { replace: true });
     } catch (err: any) {
       setError(err.message || 'Login failed');
     } finally {
@@ -36,109 +37,115 @@ const LoginPage: React.FC = () => {
     }
   };
 
-  const containerStyle: React.CSSProperties = {
-    minHeight: '100vh',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: 'linear-gradient(135deg, #764ba2 0%, #667eea 100%)',
-    padding: '20px'
-  };
-
-  const formStyle: React.CSSProperties = {
-    background: 'white',
-    padding: '40px',
-    borderRadius: '12px',
-    boxShadow: '0 20px 40px rgba(0,0,0,0.1)',
-    width: '100%',
-    maxWidth: '400px'
-  };
-
-  const titleStyle: React.CSSProperties = {
-    fontSize: '28px',
-    fontWeight: 'bold',
-    marginBottom: '30px',
-    textAlign: 'center',
-    color: '#333'
-  };
-
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px',
-    marginBottom: '16px',
-    border: '2px solid #e1e5e9',
-    borderRadius: '8px',
-    fontSize: '16px',
-    transition: 'border-color 0.3s',
-    color: '#333'
-  };
-
-  const buttonStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '12px',
-    backgroundColor: loading ? '#ccc' : '#764ba2',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    fontSize: '16px',
-    fontWeight: 'bold',
-    cursor: loading ? 'not-allowed' : 'pointer',
-    transition: 'background-color 0.3s'
-  };
-
-  const errorStyle: React.CSSProperties = {
-    color: '#e53e3e',
-    backgroundColor: '#fed7d7',
-    padding: '10px',
-    borderRadius: '6px',
-    marginTop: '16px',
-    textAlign: 'center'
-  };
-
-  const linkStyle: React.CSSProperties = {
-    textAlign: 'center',
-    marginTop: '20px',
-    color: '#764ba2',
-    textDecoration: 'none',
-    cursor: 'pointer'
-  };
-
   return (
-    <div style={containerStyle}>
-      <div style={formStyle}>
-        <h2 style={titleStyle}>Inloggen</h2>
-        <form onSubmit={handleSubmit}>
-          <input
-            style={inputStyle}
-            type="text"
-            placeholder="Gebruikersnaam"
-            value={username}
-            onChange={e => setUsername(e.target.value)}
-            required
-            disabled={loading}
-          />
-          <input
-            style={inputStyle}
-            type="password"
-            placeholder="Wachtwoord"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            required
-            disabled={loading}
-          />
-          <button 
-            style={buttonStyle} 
-            type="submit" 
-            disabled={loading}
-          >
-            {loading ? 'Bezig met inloggen...' : 'Inloggen'}
-          </button>
-        </form>
-        {error && <div style={errorStyle}>{error}</div>}
-        <div style={linkStyle} onClick={() => navigate('/register')}>
-          Nog geen account? Registreren
+    <div className="login-page">
+      <div className="login-hero">
+        <div className="hero-background" />
+        <div className="hero-splash hero-splash--sun" />
+        <div className="hero-splash hero-splash--wave" />
+        <div className="login-card">
+          <img src={Logo} alt="TripWise logo" className="login-card__logo" />
+          <div className="login-card__welcome">
+            <p className="overline">Welcome</p>
+            <h1>Login</h1>
+          </div>
+          <form className="login-form" onSubmit={handleSubmit}>
+            <label htmlFor="username" className="input-label">Username</label>
+            <input
+              id="username"
+              className="input"
+              type="text"
+              placeholder="Enter email or username"
+              value={username}
+              onChange={e => setUsername(e.target.value)}
+              required
+              disabled={loading}
+            />
+            <label htmlFor="password" className="input-label">Password</label>
+            <input
+              id="password"
+              className="input"
+              type="password"
+              placeholder="Enter password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+              disabled={loading}
+            />
+            <div className="login-form__aux">
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => alert('Password reset flow coming soon')}
+              >
+                Forgot your password?
+              </button>
+            </div>
+            <button className="primary-btn" type="submit" disabled={loading}>
+              {loading ? 'Bezig met inloggen...' : 'Login'}
+            </button>
+          </form>
+          {error && <div className="login-error">{error}</div>}
+          <div className="login-register">
+            <span>Don’t have account?</span>
+            <button type="button" onClick={() => navigate('/register')}>
+              Register Now
+            </button>
+          </div>
+          <div className="">
+          </div>
         </div>
       </div>
+
+      <footer className="login-footer">
+        <div className="footer-shell">
+          <div className="footer-brand">
+            <div className="footer-logo">
+              <img src={Logo} alt="TripWise footer logo" />
+            </div>
+            <p>
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Commodi, enim.
+            </p>
+            <div className="footer-social">
+              <button aria-label="YouTube">Yt</button>
+              <button aria-label="Twitter">Tw</button>
+              <button aria-label="Facebook">Fb</button>
+              <button aria-label="Instagram">Ig</button>
+            </div>
+            <p className="footer-copy">© 2025 TripWise_designs. All Rights Reserved</p>
+          </div>
+
+          <div className="footer-column">
+            <h4>Discover</h4>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#tours">Tours</a>
+          </div>
+
+          <div className="footer-column">
+            <h4>Quick Links</h4>
+            <a href="#gallery">Gallery</a>
+            <button type="button" onClick={() => navigate('/login')}>Login</button>
+            <button type="button" onClick={() => navigate('/register')}>Register</button>
+          </div>
+
+          <div className="footer-column footer-contact">
+            <h4>Contact</h4>
+            <div className="contact-row">
+              <span className="contact-label">Phone :</span>
+              <span className="contact-value">000 222 00222</span>
+            </div>
+            <div className="contact-row">
+              <span className="contact-label">Address :</span>
+              <span className="contact-value">Lorem ipsum 123</span>
+            </div>
+            <div className="contact-row">
+              <span className="contact-label">Email :</span>
+              <span className="contact-value">info@tripwise.com</span>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };
