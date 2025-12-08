@@ -1,88 +1,99 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { register } from '../services/authService';
-import Logo from '../Logo.png';
-import './RegisterPage.css';
+import { getLastLoggedUser } from '../../services/authService';
+import { useAuth } from '../../context/AuthContext';
+import Logo from '../../Logo.png';
+import './LoginPage.css';
 
-const RegisterPage: React.FC = () => {
+const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
+
+  // Auto-fill with last logged user for easier testing
+  useEffect(() => {
+    const lastUser = getLastLoggedUser();
+    if (lastUser) {
+      setUsername(lastUser.username);
+      console.log('Last logged user:', lastUser);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      await register(username, email, password);
-      navigate('/dashboard');
+      await login(username, password);
+      // Navigate to dashboard after successful login
+      navigate('/dashboard', { replace: true });
     } catch (err: any) {
-      setError(err.message || 'Registratie mislukt');
+      setError(err.message || 'Login failed');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="register-page">
-      <div className="register-hero">
+    <div className="login-page">
+      <div className="login-hero">
         <div className="hero-background" />
         <div className="hero-splash hero-splash--sun" />
         <div className="hero-splash hero-splash--wave" />
-        <div className="register-card">
-          <img src={Logo} alt="TripWise logo" className="register-card__logo" />
-          <div className="register-card__welcome">
-            <p className="overline">Create An Account</p>
-            <h1>Join TripWise today</h1>
-            <p className="terms">
-              By creating an account, you agree to our Privacy Policy and Terms of Use.
-            </p>
+        <div className="login-card">
+          <img src={Logo} alt="TripWise logo" className="login-card__logo" />
+          <div className="login-card__welcome">
+            <p className="overline">Welcome</p>
+            <h1>Login</h1>
           </div>
-          <form className="register-form" onSubmit={handleSubmit}>
-            <label htmlFor="username">Username</label>
+          <form className="login-form" onSubmit={handleSubmit}>
+            <label htmlFor="username" className="input-label">Username</label>
             <input
               id="username"
+              className="input"
               type="text"
+              placeholder="Enter email or username"
               value={username}
               onChange={e => setUsername(e.target.value)}
               required
               disabled={loading}
             />
-
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              disabled={loading}
-            />
-
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password" className="input-label">Password</label>
             <input
               id="password"
+              className="input"
               type="password"
+              placeholder="Enter password"
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
               disabled={loading}
             />
-
+            <div className="login-form__aux">
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => alert('Password reset flow coming soon')}
+              >
+                Forgot your password?
+              </button>
+            </div>
             <button className="primary-btn" type="submit" disabled={loading}>
-              {loading ? 'Bezig met registreren...' : 'Register'}
+              {loading ? 'Bezig met inloggen...' : 'Login'}
             </button>
           </form>
           {error && <div className="login-error">{error}</div>}
-          <div className="register-back-home">
-            <button type="button" onClick={() => navigate('/')}>Back to Home</button>
+          <div className="login-register">
+            <span>Don’t have account?</span>
+            <button type="button" onClick={() => navigate('/register')}>
+              Register Now
+            </button>
           </div>
-          <div className="register-login-cta">
-            <span>Already have an account?</span>
-            <button type="button" onClick={() => navigate('/login')}>Login</button>
+          <div className="login-back-home">
+            <button type="button" onClick={() => navigate('/')}>Back to Home</button>
           </div>
         </div>
       </div>
@@ -140,4 +151,4 @@ const RegisterPage: React.FC = () => {
   );
 };
 
-export default RegisterPage;
+export default LoginPage;

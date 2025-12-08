@@ -1,4 +1,4 @@
-# External API Configuration & Flight Booking System
+# External API Flight Booking System
 
 This file explains how to configure external APIs for flight and hotel booking integration. The system uses **real Amadeus API data only** with comprehensive **flight price comparison** and **best price recommendations**.
 
