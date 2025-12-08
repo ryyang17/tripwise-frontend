@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -44,6 +43,9 @@ const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   await updateBudget(Number(tripId), form);
   await fetchBudget(Number(tripId));
+  if (fetchBudget) {
+    await fetchBudget(Number(tripId));
+  }
   navigate(`/dashboard`);
 };
 
@@ -51,6 +53,9 @@ const handleDeleteBudget = () => setShowConfirmation(true);
 
 const confirmDelete = async () => {
   await removeBudget(Number(tripId));
+  if (fetchBudget) {
+    await fetchBudget(Number(tripId));
+  }
   setShowConfirmation(false);
   navigate(`/dashboard`);
 };

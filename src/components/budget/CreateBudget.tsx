@@ -13,8 +13,7 @@ const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
   const { tripId: routeTripId } = useParams();
   const tripId = Number(routeTripId);
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { budget, addBudget, updateBudget, fetchBudget } = useBudget();
   const [form, setForm] = useState<{ totalBudget?: number; currency?: string }>({
     totalBudget: 0,

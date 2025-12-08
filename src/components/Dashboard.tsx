@@ -139,6 +139,12 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
                   <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                     {new Date(trip.startDate).toLocaleDateString()} - {new Date(trip.endDate).toLocaleDateString()}
                   </p>
+                    <button
+                      className={`mt-3 px-4 py-2 rounded-lg font-medium transition-all duration-300 ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
+                      onClick={() => navigate(`/trips/edit/${trip.tripId || trip.id}`)}
+                    >
+                      Edit Trip
+                    </button>
                 </div>
               ))}
             </div>
