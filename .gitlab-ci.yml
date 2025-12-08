@@ -3,6 +3,10 @@ stages:
   - test
   - deploy
 
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
 build-job:
   stage: build
   script:
@@ -27,14 +31,21 @@ unit-test-job:  # coverage requirements can be added later
     reports:
       junit: junit.xml
     expire_in: 7 days
- 
 
-deploy-job: # This job runs in the deploy stage.
-  stage: deploy # It only runs when *both* jobs in the test stage complete successfully.
+railway-deploy:
+  stage: deploy
+  image: ghcr.io/railwayapp/cli:latest
   environment: production
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "production"'
-      when: always
+  variables:
+    # Get these from Railway dashboard
+    # Set RAILWAY_TOKEN and SERVICE_ID as GitLab CI/CD variables in Settings > CI/CD > Variables
+    SVC_ID: $RAILWAY_SERVICE_ID
   script:
-    - echo "Deploying application..."
-    - echo "Application successfully deployed."
+    - echo "Deploying to Railway..."
+    - railway up --service=$SVC_ID
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: always
+  only:
+    - main
+    - production
