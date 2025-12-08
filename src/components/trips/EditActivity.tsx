@@ -8,12 +8,12 @@ import { useSingleTrip } from '../../hooks/useTrip';
 import { useBudget } from '../../hooks/useBudget';
 import { Theme } from '../../types';
 import LeafletMapComponent from '../maps/LeafletMapComponent';
+import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
 
 const EditActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
   const { id, activityId } = useParams();
   const tripId = Number(id);
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { activities, editActivity, removeActivity } = useItinerary(tripId);
   const { trip } = useSingleTrip(tripId);
   const { budget, fetchBudget } = useBudget();
@@ -24,6 +24,7 @@ const EditActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<UpdateActivityDto | null>(null);
   const [activityCurrency, setActivityCurrency] = useState<string>('EUR');
+  const [deleteModal, setDeleteModal] = useState(false);
 
   // Fetch budget for the trip to get the currency
   useEffect(() => {
@@ -103,15 +104,15 @@ const EditActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm('Are you sure you want to delete this activity? This action cannot be undone.')) {
-      return;
-    }
+    setDeleteModal(true);
+  };
 
+  const confirmDelete = async () => {
     setIsSubmitting(true);
     setError(null);
     
     try {
-      await removeActivity(form.activityId);
+      await removeActivity(form!.activityId);
       navigate(`/itinerary/${tripId}`);
     } catch (error) {
       console.error('Error deleting activity:', error);
@@ -119,11 +120,24 @@ const EditActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
       setError(errorMessage);
     } finally {
       setIsSubmitting(false);
+      setDeleteModal(false);
     }
   };
 
   return (
     <div className={`container mx-auto px-4 py-8 min-h-screen ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
+      <DeleteConfirmationModal
+        isOpen={deleteModal}
+        title="Delete Activity"
+        message={`Are you sure you want to delete "${form?.name}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        isDangerous={true}
+        isLoading={isSubmitting}
+        theme={theme}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteModal(false)}
+      />
       <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
         <div className="mb-8">
           <h2 className={`text-3xl font-bold mb-2 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>

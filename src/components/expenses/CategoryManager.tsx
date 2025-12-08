@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Tag, Plus, Edit2, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
+import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
 
 interface CategoryManagerProps {
   theme: 'dark' | 'light';
@@ -14,16 +15,26 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
   const userId = user?.userId;
   const { categories, fetchCategories, deactivateCategory, loading } = useExpenseCategory();
   const [filter, setFilter] = useState<'all' | 'active' | 'inactive'>('active');
+  const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; categoryId?: number; categoryName?: string }>({ isOpen: false });
 
   useEffect(() => {
     fetchCategories();
   }, [fetchCategories]);
 
   const handleDelete = async (id: number, categoryName: string) => {
-    if (window.confirm(`Are you sure you want to deactivate "${categoryName}"?`)) {
+    setDeleteModal({
+      isOpen: true,
+      categoryId: id,
+      categoryName
+    });
+  };
+
+  const confirmDelete = async () => {
+    if (deleteModal.categoryId) {
       try {
-        await deactivateCategory(id);
+        await deactivateCategory(deleteModal.categoryId);
         fetchCategories();
+        setDeleteModal({ isOpen: false });
       } catch (error) {
         console.error('Failed to deactivate category:', error);
       }
@@ -38,6 +49,17 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
 
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        title="Deactivate Category"
+        message={`Are you sure you want to deactivate "${deleteModal.categoryName}"? This will prevent it from being used for new expenses.`}
+        confirmText="Deactivate"
+        cancelText="Cancel"
+        isDangerous={false}
+        theme={theme}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteModal({ isOpen: false })}
+      />
       <div className={`max-w-5xl mx-auto`}>
         {/* Header */}
         <div className="flex justify-between items-center mb-8">

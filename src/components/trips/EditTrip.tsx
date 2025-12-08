@@ -5,6 +5,7 @@ import { useTrips } from '../../hooks/useTrip';
 import { View, Trip, UpdateTripDto, Transportation, toTransportation } from "../../types";
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
 
 interface EditTripProps {
   theme: 'dark' | 'light';
@@ -96,9 +97,13 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
 
   const confirmDelete = async () => {
     if (!trip) return;
-    await removeTrip(trip.tripId);
-    setShowConfirmation(false);
-    navigate(`/trips`);
+    try {
+      await removeTrip(trip.tripId);
+      setShowConfirmation(false);
+      navigate(`/trips`);
+    } catch (error) {
+      console.error('Failed to delete trip:', error);
+    }
   };
 
   // Show loading if trip is not found yet
@@ -114,6 +119,17 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
 
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
+      <DeleteConfirmationModal
+        isOpen={showConfirmation}
+        title="Delete Trip"
+        message={`Are you sure you want to delete "${trip?.tripName}"? This will also delete all associated expenses, activities, and budgets.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        isDangerous={true}
+        theme={theme}
+        onConfirm={confirmDelete}
+        onCancel={() => setShowConfirmation(false)}
+      />
       <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
         <div className="mb-8">
           <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Edit Trip</h2>

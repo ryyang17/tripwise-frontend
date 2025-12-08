@@ -6,6 +6,7 @@ import { useExpense } from '../../hooks/useExpense';
 import { useBudget } from '../../hooks/useBudget';
 import { useCurrency } from '../../hooks/useCurrency';
 import { PDFExportService } from '../../services/pdfExportService';
+import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
 
 interface ExpenseListProps {
   theme: 'dark' | 'light';
@@ -23,6 +24,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
   const [categoryTotals, setCategoryTotals] = useState<{ [key: string]: number }>({});
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [viewMode, setViewMode] = useState<'list' | 'charts'>('list');
+  const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; expenseId?: number; description?: string }>({ isOpen: false });
 
   useEffect(() => {
     fetchExpenses();
@@ -43,9 +45,19 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
   }, [expenses]);
 
   const handleDelete = async (expenseId: number) => {
-    if (window.confirm('Are you sure you want to delete this expense?')) {
+    const expense = expenses.find(e => e.expenseId === expenseId);
+    setDeleteModal({
+      isOpen: true,
+      expenseId,
+      description: expense?.description || 'this expense'
+    });
+  };
+
+  const confirmDelete = async () => {
+    if (deleteModal.expenseId) {
       try {
-        await deleteExpense(expenseId);
+        await deleteExpense(deleteModal.expenseId);
+        setDeleteModal({ isOpen: false });
       } catch (error) {
         console.error('Failed to delete expense:', error);
       }
@@ -103,6 +115,17 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
 
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        title="Delete Expense"
+        message={`Are you sure you want to delete "${deleteModal.description}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        isDangerous={true}
+        theme={theme}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteModal({ isOpen: false })}
+      />
       <div className={`max-w-6xl mx-auto`}>
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
@@ -536,8 +559,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                                          expense.paidById !== undefined || 
                                          expense.splitWith !== undefined;
                           const editRoute = isShared 
-                            ? `/expenses/${tripId}/edit-shared/${expense.expenseId}/${userId}`
-                            : `/expenses/${tripId}/edit/${expense.expenseId}/${userId}`;
+                            ? `/expenses/${tripId}/edit-shared/${expense.expenseId}`
+                            : `/expenses/${tripId}/edit/${expense.expenseId}`;
                           
                           navigate(editRoute);
                         }}

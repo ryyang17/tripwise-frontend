@@ -1,9 +1,11 @@
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 const ProtectedRoute: React.FC = () => {
   const { authenticated, isValidating, user } = useAuth();
+  const { theme } = useTheme();
   const location = useLocation();
 
   if (isValidating) {
@@ -33,10 +35,10 @@ const ProtectedRoute: React.FC = () => {
         <div
           style={{
             padding: '12px 24px',
-            backgroundColor: '#f5f5f5',
-            borderBottom: '1px solid #e0e0e0',
+            backgroundColor: theme === 'dark' ? '#23272f' : '#f5f5f5',
+            borderBottom: theme === 'dark' ? '1px solid #333' : '1px solid #e0e0e0',
             fontSize: '14px',
-            color: '#666',
+            color: theme === 'dark' ? '#eee' : '#666',
             textAlign: 'right',
           }}
         >

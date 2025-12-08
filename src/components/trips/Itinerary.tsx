@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { Theme } from '../../types';
 import RoutePlanner from '../maps/RoutePlanner';
 import BookingManager from '../bookings/BookingManager';
+import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
 
 interface ItineraryProps {
   tripId: number;
@@ -34,6 +35,7 @@ const Itinerary: React.FC<ItineraryProps> = ({
   const { budget, fetchBudget } = useBudget();
   const [viewMode, setViewMode] = useState<'list' | 'map' | 'bookings'>('list');
   const [currency, setCurrency] = useState<string>('EUR');
+  const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; activityId?: number; activityName?: string }>({ isOpen: false });
   
   // Fetch budget for the trip to get the currency
   useEffect(() => {
@@ -54,10 +56,22 @@ const Itinerary: React.FC<ItineraryProps> = ({
     : 'bg-blue-500 text-white hover:bg-blue-600';
 
   const handleDeleteActivity = async (activityId: number) => {
-    try {
-      await removeActivity(activityId);
-    } catch (error) {
-      console.error('Error deleting activity:', error);
+    const activity = activities.find(a => a.activityId === activityId);
+    setDeleteModal({
+      isOpen: true,
+      activityId,
+      activityName: activity?.name || 'this activity'
+    });
+  };
+
+  const confirmDeleteActivity = async () => {
+    if (deleteModal.activityId) {
+      try {
+        await removeActivity(deleteModal.activityId);
+        setDeleteModal({ isOpen: false });
+      } catch (error) {
+        console.error('Error deleting activity:', error);
+      }
     }
   };
 
@@ -107,6 +121,17 @@ const Itinerary: React.FC<ItineraryProps> = ({
 
   return (
     <div className={`min-h-screen p-6 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
+      <DeleteConfirmationModal
+        isOpen={deleteModal.isOpen}
+        title="Delete Activity"
+        message={`Are you sure you want to delete "${deleteModal.activityName}"? This action cannot be undone.`}
+        confirmText="Delete"
+        cancelText="Cancel"
+        isDangerous={true}
+        theme={theme}
+        onConfirm={confirmDeleteActivity}
+        onCancel={() => setDeleteModal({ isOpen: false })}
+      />
       <div className={`max-w-6xl mx-auto p-6 rounded-lg shadow-lg ${theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900'}`}>
         {/* Header with view mode toggle */}
         <div className="flex justify-between items-center mb-6">
