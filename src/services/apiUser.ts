@@ -15,10 +15,14 @@ export const getCurrentUser = async (): Promise<User> => {
   try {
     const response = await api.get('/api/users/me');
     const data = response.data as any;
+    console.log('Raw API response from /api/users/me:', data);
+    
+    const userId = data.id || data.userId || data.user_id;
+    console.log('Extracted userId from API response:', userId);
     
     return {
       ...data,
-      userId: data.id || data.userId,
+      userId: userId,
       name: data.username || data.name
     };
   } catch (error) {

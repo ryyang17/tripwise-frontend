@@ -34,7 +34,9 @@ import { getBudget } from './services/apiBudget';
 
 function AppContent() {
   const { user } = useAuth();
-  const userId = user?.userId;
+  const userId = user?.userId || user?.id;
+  console.log('Current user in AppContent:', user);
+  console.log('Extracted userId:', userId);
   const { trips, setTrips, fetchTrips } = useTrips(userId);
   const [budgets, setBudgets] = React.useState([]);
   const [selectedTrip, setSelectedTrip] = React.useState(null);

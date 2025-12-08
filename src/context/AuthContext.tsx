@@ -38,6 +38,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       
       const tokenUser = getCurrentUser();
+      console.log('Token user on init:', tokenUser);
       setAuthenticated(true);
       setUser(tokenUser);
 
@@ -48,16 +49,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // Keep user authenticated but show warning
           console.warn('Token validation failed - user may need to re-login');
           setAuthenticated(true);
-          setUser(getCurrentUser());
+          const currentUser = getCurrentUser();
+          console.log('Current user after validation fail:', currentUser);
+          setUser(currentUser);
         } else {
-          setAuthenticated(true);
-          setUser(getCurrentUser());
+          // Fetch fresh user data from API
+          try {
+            const freshUser = await apiGetCurrentUser();
+            console.log('Fresh user data from API:', freshUser);
+            setUser({
+              username: freshUser.username || freshUser.name,
+              userId: freshUser.userId || freshUser.id
+            });
+          } catch (err) {
+            console.warn('Could not fetch fresh user from API:', err);
+            setAuthenticated(true);
+            const currentUser = getCurrentUser();
+            console.log('Fallback to token user after validation:', currentUser);
+            setUser(currentUser);
+          }
         }
       } catch (err) {
         // Keep optimistic authenticated state on network errors
         console.warn('Token validation error (network issue):', err);
         setAuthenticated(true);
-        setUser(getCurrentUser());
+        const currentUser = getCurrentUser();
+        console.log('Current user after network error:', currentUser);
+        setUser(currentUser);
       } finally {
         setIsValidating(false);
       }
@@ -76,14 +94,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       // Try to get user from API first
       const currentFromApi = await apiGetCurrentUser();
-      setUser({ 
-        username: currentFromApi.username, 
+      console.log('Got user from API:', currentFromApi);
+      const userToSet = { 
+        username: currentFromApi.username || currentFromApi.name, 
         userId: currentFromApi.userId || currentFromApi.id
-      });
+      };
+      console.log('Setting user to:', userToSet);
+      setUser(userToSet);
     } catch (err) {
       // Fallback to token data if API call fails
       console.warn('Failed to fetch user from API, using token data:', err);
       const current = getCurrentUser();
+      console.log('Fallback user from token:', current);
       setUser(current);
     }
   };

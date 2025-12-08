@@ -26,24 +26,26 @@ const ProtectedRoute: React.FC = () => {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  // If user data is not available yet, show loading
-  if (!user || !user.userId) {
-    return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
-          fontSize: '18px',
-        }}
-      >
-        Loading user data...
-      </div>
-    );
-  }
-
-  return <Outlet />;
+  // User is authenticated, show user info and allow access
+  return (
+    <>
+      {user && (
+        <div
+          style={{
+            padding: '12px 24px',
+            backgroundColor: '#f5f5f5',
+            borderBottom: '1px solid #e0e0e0',
+            fontSize: '14px',
+            color: '#666',
+            textAlign: 'right',
+          }}
+        >
+          Welcome, <strong>{user.username}</strong>
+        </div>
+      )}
+      <Outlet />
+    </>
+  );
 };
 
 export default ProtectedRoute;
