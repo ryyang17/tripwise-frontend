@@ -51,7 +51,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
             </p>
           </div>
           <button
-            onClick={() => navigate(`/categories/create/${userId}`)}
+            onClick={() => navigate(`/categories/create`)}
             className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
               theme === 'dark'
                 ? 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -128,7 +128,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
               Create your first category to start organizing expenses
             </p>
             <button
-              onClick={() => navigate(`/categories/create/${userId}`)}
+              onClick={() => navigate(`/categories/create`)}
               className={`mt-4 px-6 py-3 rounded-lg font-medium transition-colors ${
                 theme === 'dark'
                   ? 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -180,7 +180,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
 
                   <div className="flex gap-2 ml-4">
                     <button
-                      onClick={() => navigate(`/categories/edit/${category.categoryId}/${userId}`)}
+                      onClick={() => navigate(`/categories/edit/${category.categoryId}`)}
                       className={`p-2 rounded-lg transition-colors ${
                         theme === 'dark'
                           ? 'hover:bg-slate-700 text-blue-400'
@@ -221,7 +221,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
         {/* Back Button */}
         <div className="mt-8">
           <button
-            onClick={() => navigate(`/dashboard/${userId}`)}
+            onClick={() => navigate(`/dashboard`)}
             className={`px-6 py-3 rounded-lg font-medium transition-colors ${
               theme === 'dark'
                 ? 'border border-slate-600 text-gray-300 hover:bg-slate-700'

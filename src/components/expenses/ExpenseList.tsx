@@ -148,7 +148,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
               </button>
             </div>
             <button
-              onClick={() => navigate(`/trips/${tripId}/participants/${userId}`)}
+              onClick={() => navigate(`/trips/${tripId}/participants`)}
               className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
                 theme === 'dark'
                   ? 'bg-gray-600 hover:bg-gray-700 text-white'
@@ -170,7 +170,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
               Export PDF
             </button>
             <button
-              onClick={() => navigate(`/expenses/${tripId}/create/${userId}`)}
+              onClick={() => navigate(`/expenses/${tripId}/create`)}
               className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
                 theme === 'dark'
                   ? 'bg-blue-600 hover:bg-blue-700 text-white'
@@ -181,7 +181,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
               Personal Expense
             </button>
             <button
-              onClick={() => navigate(`/expenses/${tripId}/create-shared/${userId}`)}
+              onClick={() => navigate(`/expenses/${tripId}/create-shared`)}
               className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
                 theme === 'dark'
                   ? 'bg-green-600 hover:bg-green-700 text-white'
@@ -240,7 +240,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                 <p className={`text-sm ${theme === 'dark' ? 'text-blue-200' : 'text-blue-700'}`}>
                   Set a budget for this trip to track your spending.{' '}
                   <button
-                    onClick={() => navigate(`/budget/create/${tripId}/${userId}`)}
+                    onClick={() => navigate(`/budget/create/${tripId}`)}
                     className="underline font-semibold hover:no-underline"
                   >
                     Create Budget
@@ -536,8 +536,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                                          expense.paidById !== undefined || 
                                          expense.splitWith !== undefined;
                           const editRoute = isShared 
-                            ? `/expenses/${tripId}/edit-shared/${expense.expenseId}`
-                            : `/expenses/${tripId}/edit/${expense.expenseId}`;
+                            ? `/expenses/${tripId}/edit-shared/${expense.expenseId}/${userId}`
+                            : `/expenses/${tripId}/edit/${expense.expenseId}/${userId}`;
                           
                           navigate(editRoute);
                         }}
@@ -576,7 +576,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
         {/* Back Button */}
         <div className="mt-8">
           <button
-            onClick={() => navigate(`/dashboard/${userId}`)}
+            onClick={() => navigate(`/dashboard`)}
             className={`px-6 py-3 rounded-lg font-medium transition-colors ${
               theme === 'dark'
                 ? 'border border-slate-600 text-gray-300 hover:bg-slate-700'

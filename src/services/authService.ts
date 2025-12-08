@@ -1,34 +1,15 @@
+import api, { saveAccessToken, getAccessToken, removeAccessToken, initializeAuth } from './axiosConfig';
+
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 
-export const TOKEN_KEY = 'jwt_token';
-export const REFRESH_TOKEN_KEY = 'refresh_token';
+export const TOKEN_KEY = 'accessToken';
 
-export function saveToken(token: string) {
-  localStorage.setItem(TOKEN_KEY, token);
-}
+// Export token management functions
+export { saveAccessToken as saveToken, getAccessToken as getToken, removeAccessToken as removeToken, initializeAuth };
 
-export function getToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
-}
-
-export function removeToken() {
-  localStorage.removeItem(TOKEN_KEY);
-}
-
-export function saveRefreshToken(refreshToken: string) {
-  localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-}
-
-export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
-}
-
-export function removeRefreshToken() {
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
-}
-
+// Remove refresh token functions since we now use HttpOnly cookies
 export function isAuthenticated(): boolean {
-  const token = getToken();
+  const token = getAccessToken();
   if (!token) return false;
   
   try {
@@ -40,19 +21,12 @@ export function isAuthenticated(): boolean {
 }
 
 export async function validateTokenWithBackend(): Promise<boolean> {
-  const token = getToken();
+  const token = getAccessToken();
   if (!token) return false;
   
   try {
-    const resp = await fetch(`${API_BASE_URL}/api/users/me`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      }
-    });
-
-    return resp.ok;
+    const resp = await api.get('/api/users/me');
+    return resp.status === 200;
   } catch (err) {
     // Network errors should not log user out - return true to keep session
     return true;
@@ -60,7 +34,7 @@ export async function validateTokenWithBackend(): Promise<boolean> {
 }
 
 export function getCurrentUser(): { username: string; userId?: number } | null {
-  const token = getToken();
+  const token = getAccessToken();
   if (!token) return null;
   
   try {
@@ -80,7 +54,12 @@ export function getCurrentUser(): { username: string; userId?: number } | null {
 }
 
 export function logout(): void {
-  removeToken();
+  // Call logout endpoint to clear HttpOnly cookie
+  api.post('/api/auth/logout').catch(() => {
+    // Ignore errors, still clear local token
+  });
+  
+  removeAccessToken();
 }
 
 export function getLastRegisteredUser(): { username: string; email: string } | null {
@@ -92,124 +71,91 @@ export function getLastRegisteredUser(): { username: string; email: string } | n
   }
 }
 
+export function saveLastLoggedUser(username: string) {
+  try {
+    localStorage.setItem('last_logged_user', JSON.stringify({ username }));
+  } catch {
+    // ignore
+  }
+}
+
+export function getLastLoggedUser(): { username: string } | null {
+  try {
+    const data = localStorage.getItem('last_logged_user');
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function login(username: string, password: string): Promise<void> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify({ username, password })
+    const response = await api.post('/api/auth/login', {
+      username,
+      password
     });
     
-    const contentType = response.headers.get('content-type');
-    if (!contentType || !contentType.includes('application/json')) {
-      throw new Error('Server is not responding with JSON. Please check if backend is running on ' + API_BASE_URL);
-    }
+    const data = response.data as any;
     
-    const data = await response.json();
+    // Backend might send either 'token' or 'accessToken'
+    const accessToken = data.accessToken || data.token;
     
-    if (!response.ok) {
-      throw new Error(data.message || `Login failed (${response.status})`);
-    }
-    
-    if (!data.token) {
-      throw new Error('No token received from server');
+    if (!accessToken) {
+      throw new Error('No access token received from server');
     }
 
-    saveToken(data.token);
-    if (data.refreshToken) {
-      saveRefreshToken(data.refreshToken);
-    }
+    saveAccessToken(accessToken);
+    // Persist last logged username for autofill convenience
+    try {
+      saveLastLoggedUser(username);
+    } catch {}
   } catch (error: any) {
-    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+    if (error.code === 'ERR_NETWORK') {
       throw new Error('Cannot connect to backend server. Please ensure it\'s running on ' + API_BASE_URL);
     }
-    throw error;
+    throw new Error(error.response?.data?.message || error.message || 'Login failed');
   }
 }
 
 export async function register(username: string, email: string, password: string): Promise<void> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify({ username, email, password })
+    const response = await api.post('/api/auth/register', {
+      username,
+      email,
+      password
     });
     
-    const contentType = response.headers.get('content-type');
-    if (!contentType || !contentType.includes('application/json')) {
-      throw new Error('Server is not responding with JSON. Please check if backend is running on ' + API_BASE_URL);
-    }
+    const data = response.data as any;
     
-    const data = await response.json();
+    // Backend might send either 'token' or 'accessToken'
+    const accessToken = data.accessToken || data.token;
     
-    if (!response.ok) {
-      throw new Error(data.message || `Registration failed (${response.status})`);
-    }
-    
-    if (!data.token) {
-      throw new Error('No token received from server');
+    if (!accessToken) {
+      throw new Error('No access token received from server');
     }
 
-    saveToken(data.token);
-    if (data.refreshToken) {
-      saveRefreshToken(data.refreshToken);
-    }
+    saveAccessToken(accessToken);
     
     localStorage.setItem('last_registered_user', JSON.stringify({ username, email }));
   } catch (error: any) {
-    if (error.name === 'TypeError' && error.message.includes('fetch')) {
+    if (error.code === 'ERR_NETWORK') {
       throw new Error('Cannot connect to backend server. Please ensure it\'s running on ' + API_BASE_URL);
     }
-    throw error;
+    throw new Error(error.response?.data?.message || error.message || 'Registration failed');
   }
 }
 
 /**
- * Try refreshing the access token.
- * Strategy:
- * 1) Try calling /api/auth/refresh with credentials include (httpOnly cookie refresh flow)
- * 2) If that fails or backend doesn't use cookies, attempt POST /api/auth/refresh with stored refresh token
- * On success, save and return true. On failure return false.
+ * Manual token refresh function (mostly for testing)
+ * The automatic refresh is handled by axios interceptor
  */
 export async function refreshToken(): Promise<boolean> {
   try {
-    // First try cookie-based refresh (credentials include)
-    const cookieResp = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' }
-    });
-
-    if (cookieResp.ok) {
-      const data = await cookieResp.json().catch(() => null);
-      if (data && data.token) {
-        saveToken(data.token);
-        if (data.refreshToken) saveRefreshToken(data.refreshToken);
-      }
-      return true;
-    }
-
-    // Fallback: use stored refresh token in localStorage
-    const stored = getRefreshToken();
-    if (!stored) return false;
-
-    const resp = await fetch(`${API_BASE_URL}/api/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken: stored })
-    });
-
-    if (!resp.ok) return false;
-    const data = await resp.json();
-    if (data && data.token) {
-      saveToken(data.token);
-      if (data.refreshToken) saveRefreshToken(data.refreshToken);
+    const response = await api.post('/api/auth/refresh');
+    const data = response.data as any;
+    
+    if (data && data.accessToken) {
+      saveAccessToken(data.accessToken);
       return true;
     }
     return false;

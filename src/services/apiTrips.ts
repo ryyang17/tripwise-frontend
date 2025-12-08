@@ -2,8 +2,8 @@ import { Trip, CreateTripDto, UpdateTripDto, TripParticipant, CreateSharedExpens
 import { getAllUsers } from './apiUser';
 import { apiFetch } from './apiService';
 
-const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
-export const API_BASE_URL = `${API_HOST}/api/trips`;
+// Use relative path to avoid double-prefixing /api if REACT_APP_API_URL already includes it
+export const API_BASE_URL = '/api/trips';
 
 // Fetch all trips
 export async function getTrips(userId: number): Promise<Trip[]> {
@@ -54,13 +54,13 @@ export async function deleteTrip(tripId: number): Promise<boolean> {
 }
 
 export async function getBudgetByTrip(tripId: number): Promise<{ totalBudget: number; currency: string }> {
-  const response = await apiFetch(`${API_BASE_URL}/trips/${tripId}/budget`);
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}/budget`);
   if (!response.ok) throw new Error("Failed to fetch budget");
   return response.json();
 }
 
 export async function setBudgetForTrip(tripId: number, budgetData: { totalBudget: number; currency: string }): Promise<void> {
-  const response = await apiFetch(`${API_BASE_URL}/trips/${tripId}/budget`, {
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}/budget`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(budgetData),
@@ -91,18 +91,23 @@ export async function getTripParticipants(tripId: number): Promise<TripParticipa
     console.warn('Failed to fetch users for participant enrichment:', err);
   }
 
-  // Map raw participants to frontend TripParticipant type
-  const mapped: TripParticipant[] = rawParticipants.map((p: any) => ({
-    participantId: p.participantId || p.id,
-    id: p.id,
-    tripId: p.tripId,
-    userId: p.userId,
-    userName: (usersMap[p.userId] && (usersMap[p.userId].username || usersMap[p.userId].name)) || p.userName,
-    userEmail: (usersMap[p.userId] && usersMap[p.userId].email) || p.userEmail,
-    role: p.role,
-    joinedDate: p.joinedDate,
-    isOwner: p.isOwner || false
-  }));
+ // Map raw participants to frontend TripParticipant type
+  const mapped: TripParticipant[] = rawParticipants.map((p: any) => {
+    const userId = p.userId;
+    const userInfo = usersMap[userId];
+    
+    return {
+      participantId: p.participantId || p.id,
+      id: p.id,
+      tripId: p.tripId,
+      userId: userId,
+      userName: userInfo?.username || userInfo?.name || p.userName || `User ${userId}`,
+      userEmail: userInfo?.email || p.userEmail || '',
+      role: p.role || 'member',
+      joinedDate: p.joinedDate,
+      isOwner: p.isOwner || false
+    };
+  });
 
   return mapped;
 }
@@ -129,7 +134,42 @@ export async function removeTripParticipant(participantId: number): Promise<void
   if (!response.ok) throw new Error("Failed to remove participant");
 }
 
+// Update participant in a trip
+export async function updateTripParticipant(participantId: number, participantData: { role?: string; isOwner?: boolean }): Promise<TripParticipant> {
+  console.log('API: Updating participant', participantId, 'with data:', participantData);
+  
+  const response = await apiFetch(`${API_BASE_URL}/participants/${participantId}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(participantData),
+  });
+  
+  console.log('API: Update response status:', response.status);
+  
+  if (!response.ok) {
+    let errorMessage = "Failed to update participant";
+    try {
+      const errorData = await response.json();
+      errorMessage = errorData.message || errorMessage;
+    } catch (e) {
+      console.error('Could not parse error response:', e);
+    }
+    throw new Error(errorMessage);
+  }
+  
+  const result = await response.json();
+  console.log('API: Update successful, result:', result);
+  return result;
+}
+
 // Shared Expenses API functions
+
+// Get shared expenses for a trip
+export async function getSharedExpenses(tripId: number): Promise<any[]> {
+  const response = await apiFetch(`${API_BASE_URL}/${tripId}/shared-expenses`);
+  if (!response.ok) throw new Error("Failed to fetch shared expenses");
+  return response.json();
+}
 
 // Create a shared expense
 export async function createSharedExpense(tripId: number, expenseData: CreateSharedExpenseDto): Promise<any> {
@@ -158,4 +198,6 @@ export async function updateSharedExpense(tripId: number, expenseId: number, exp
   }
   return response.json();
 }
+
+
 

@@ -35,7 +35,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
     setSubmitLoading(true);
     try {
       await createCategory(form);
-      navigate(`/categories/${userId}`);
+      navigate(`/categories`);
     } catch (error) {
       console.error('Failed to create category:', error);
       alert('Failed to create category. Please try again.');
@@ -134,7 +134,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
           <div className="flex gap-4 pt-6">
             <button
               type="button"
-              onClick={() => navigate(`/categories/${userId}`)}
+              onClick={() => navigate(`/categories`)}
               className={`flex-1 px-6 py-3 rounded-lg border ${
                 theme === 'dark'
                   ? 'border-slate-600 text-gray-300 hover:bg-slate-700'

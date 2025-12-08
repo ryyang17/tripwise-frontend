@@ -122,7 +122,7 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <button
-                onClick={() => navigate(`/dashboard/${userId}`)}
+                onClick={() => navigate(`/dashboard`)}
                 className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700 text-gray-400 hover:text-white' : 'hover:bg-gray-100 text-gray-600 hover:text-gray-900'}`}
               >
                 <ArrowLeft className="w-5 h-5" />
@@ -229,14 +229,14 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
                     </div>
                     <div className="flex space-x-2">
                       <button
-                        onClick={() => budget.trip && navigate(`/expenses/${budget.trip.tripId}/${userId}`)}
+                        onClick={() => budget.trip && navigate(`/expenses/${budget.trip.tripId}`)}
                         className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700 text-gray-400 hover:text-white' : 'hover:bg-gray-100 text-gray-600 hover:text-gray-900'}`}
                         title="View Expenses"
                       >
                         <Eye className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => budget.trip && budget.budgetId && navigate(`/budget/edit/${budget.trip.tripId}/${budget.budgetId}/${userId}`)}
+                        onClick={() => budget.trip && budget.budgetId && navigate(`/budget/edit/${budget.trip.tripId}/${budget.budgetId}`)}
                         className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700 text-gray-400 hover:text-white' : 'hover:bg-gray-100 text-gray-600 hover:text-gray-900'}`}
                         title="Edit Budget"
                       >
@@ -345,7 +345,7 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
                         )}
                       </div>
                       <button
-                        onClick={() => navigate(`/budget/create/${trip.tripId}/${userId}`)}
+                        onClick={() => navigate(`/budget/create/${trip.tripId}`)}
                         className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${theme === 'dark' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-blue-500 hover:bg-blue-600'} text-white transition-colors`}
                       >
                         <Plus className="w-4 h-4" />

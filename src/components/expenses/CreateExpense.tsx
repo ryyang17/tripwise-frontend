@@ -130,7 +130,7 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
     setSubmitLoading(true);
     try {
       await addExpense(form);
-      navigate(`/expenses/${tripId}/${userId}`);
+      navigate(`/expenses/${tripId}`);
     } catch (error) {
       console.error('Failed to add expense:', error);
     } finally {
@@ -314,7 +314,7 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
               </label>
               <button
                 type="button"
-                onClick={() => navigate(`/categories/create/${userId}`)}
+                onClick={() => navigate(`/categories/create`)}
                 className={`text-xs px-3 py-1 rounded transition-colors ${
                   theme === 'dark'
                     ? 'text-blue-400 hover:bg-slate-700'
@@ -333,7 +333,7 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => navigate(`/categories/create/${userId}`)}
+                  onClick={() => navigate(`/categories/create`)}
                   className={`mt-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                     theme === 'dark'
                       ? 'bg-blue-600 hover:bg-blue-700 text-white'

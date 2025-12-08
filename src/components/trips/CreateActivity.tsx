@@ -82,7 +82,7 @@ const CreateActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
       console.log('Creating activity with data:', cleanedForm);
       const result = await addActivity(cleanedForm);
       console.log('Activity created successfully:', result);
-      navigate(`/itinerary/${tripId}/${userId}`, { replace: true });
+      navigate(`/itinerary/${tripId}`, { replace: true });
     } catch (error) {
       console.error('Error creating activity:', error);
       const errorMessage = error instanceof Error ? error.message : 'Failed to create activity. Please try again.';

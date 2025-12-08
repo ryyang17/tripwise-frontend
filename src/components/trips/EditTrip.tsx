@@ -86,7 +86,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
       if (fetchTrips) {
         await fetchTrips();
       }
-      navigate(`/trips/${user?.userId}`);
+      navigate(`/trips`);
     } catch (error) {
       console.error('Failed to update trip:', error);
     }
@@ -98,7 +98,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
     if (!trip) return;
     await removeTrip(trip.tripId);
     setShowConfirmation(false);
-    navigate(`/trips/${user?.userId}`);
+    navigate(`/trips`);
   };
 
   // Show loading if trip is not found yet
@@ -219,7 +219,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
 
             <div className="flex gap-4 mt-6">
               <button
-                onClick={() => navigate(`/trips/${user?.userId}`)}
+                onClick={() => navigate(`/trips`)}
                 className={`px-6 py-3 border rounded-lg transition-colors ${
                   theme === 'dark' 
                     ? 'border-slate-600 text-white hover:bg-slate-700' 
