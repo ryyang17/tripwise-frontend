@@ -16,8 +16,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
   const { id } = useParams();
   const tripId = Number(id);
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { expenses, fetchExpenses, deleteExpense, loading } = useExpense(tripId);
   const { budget, fetchBudget } = useBudget();
   const { preferredCurrency, formatCurrency: formatCurrencyAmount } = useCurrency();
@@ -554,10 +553,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                     <div className="flex gap-2">
                       <button
                         onClick={() => {
-                          // Check multiple indicators for shared expense
-                          const isShared = expense.isSharedExpense || 
-                                         expense.paidById !== undefined || 
-                                         expense.splitWith !== undefined;
+                          // Only use isSharedExpense flag to determine if it's a shared expense
+                          const isShared = expense.isSharedExpense === true;
                           const editRoute = isShared 
                             ? `/expenses/${tripId}/edit-shared/${expense.expenseId}`
                             : `/expenses/${tripId}/edit/${expense.expenseId}`;
@@ -570,7 +567,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                             : 'hover:bg-gray-100 text-blue-600'
                         }`}
                         title={
-                          expense.isSharedExpense || expense.paidById !== undefined || expense.splitWith !== undefined
+                          expense.isSharedExpense === true
                             ? "Edit shared expense" 
                             : "Edit expense"
                         }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Receipt, DollarSign } from 'lucide-react';
+import { Receipt } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useExpense } from '../../hooks/useExpense';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
@@ -17,8 +17,7 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
   const tripId = Number(id);
   const expenseIdNum = Number(expenseId);
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { expenses, fetchExpenses, updateExpense } = useExpense(tripId);
   const { categories, fetchActiveCategories } = useExpenseCategory();
 
@@ -184,7 +183,6 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
           {/* Amount */}
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-              <DollarSign className="inline-block mr-1 mb-1" size={16} />
               Amount in {form.currency} *
             </label>
             <input

@@ -50,26 +50,45 @@ const EditSharedExpense: React.FC<EditSharedExpenseProps> = ({ theme }) => {
   useEffect(() => {
     const loadExpenseData = async () => {
       try {
-        await fetchExpenses();
-        await fetchActiveCategories();
+        console.log('Starting to load expenses and categories...');
+        console.log('tripId:', tripId);
+        
+        const expensesPromise = fetchExpenses();
+        const categoriesPromise = fetchActiveCategories();
+        
+        await Promise.all([expensesPromise, categoriesPromise]);
+        console.log('Data loading completed');
       } catch (err) {
+        console.error('Error during data load:', err);
         setError('Failed to load expense data');
-        console.error('Error loading expense data:', err);
+        setDataLoaded(true); // Mark as loaded even on error to prevent hanging
       }
     };
 
     loadExpenseData();
-  }, [fetchExpenses, fetchActiveCategories]);
+  }, [fetchExpenses, fetchActiveCategories, tripId]);
 
-  // Populate form with existing expense data
+  // Populate form with existing expense data - with safety timeout
   useEffect(() => {
-    if (expenses.length > 0 && categories.length > 0 && participants.length > 0 && !dataLoaded) {
+    const timeoutId = setTimeout(() => {
+      if (!dataLoaded && expenses.length === 0 && categories.length === 0) {
+        console.warn('Data loading timeout - marking as loaded');
+        setDataLoaded(true); // Force mark as loaded after 5 seconds to prevent infinite loading
+      }
+    }, 5000);
+
+    console.log('Data check - expenses:', expenses.length, 'categories:', categories.length, 'participants:', participants.length, 'dataLoaded:', dataLoaded);
+
+    // Mark as loaded if we have expenses and categories (participants might fail with 401, but we can still edit with empty participants)
+    if (expenses.length > 0 && categories.length > 0 && !dataLoaded) {
+      console.log('Data ready, populating form...');
       const expense = expenses.find(exp => exp.expenseId === expenseIdNum);
       if (expense) {
+        console.log('Found expense:', expense);
         // Find valid paidByParticipantId
         let paidByParticipantId = expense.paidById || 0;
         const validParticipantIds = participants.map(p => p.participantId);
-        if (!validParticipantIds.includes(paidByParticipantId)) {
+        if (validParticipantIds.length > 0 && !validParticipantIds.includes(paidByParticipantId)) {
           // Default to current user if present, else first participant
           const currentUserParticipant = participants.find(p => p.userId === userId);
           paidByParticipantId = currentUserParticipant?.participantId || validParticipantIds[0] || 0;
@@ -85,9 +104,13 @@ const EditSharedExpense: React.FC<EditSharedExpenseProps> = ({ theme }) => {
           splitEvenly: expense.splitEvenly !== false, // default to true if undefined
           customSplits: expense.customSplits || {}
         });
-        setDataLoaded(true);
+      } else {
+        console.warn('Expense with ID', expenseIdNum, 'not found in', expenses);
       }
+      setDataLoaded(true);
     }
+
+    return () => clearTimeout(timeoutId);
   }, [expenses, categories, participants, expenseIdNum, preferredCurrency, dataLoaded, userId]);
 
 
@@ -204,8 +227,16 @@ const EditSharedExpense: React.FC<EditSharedExpenseProps> = ({ theme }) => {
   if (participantsError) {
     return (
       <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
-        <div className={`p-8 text-center ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`}>
-          Error loading participants: {participantsError}
+        <div className={`max-w-2xl mx-auto p-8 rounded-lg ${theme === 'dark' ? 'bg-red-900 bg-opacity-20' : 'bg-red-50'}`}>
+          <h2 className={`text-xl font-bold mb-2 ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`}>
+            Warning: Could not load trip participants
+          </h2>
+          <p className={`text-sm ${theme === 'dark' ? 'text-red-300' : 'text-red-700'}`}>
+            {participantsError}
+          </p>
+          <p className={`text-sm mt-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+            The expense data below can still be edited. Participant selection may be limited.
+          </p>
         </div>
       </div>
     );
