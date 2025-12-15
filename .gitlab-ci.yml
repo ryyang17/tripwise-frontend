@@ -1,38 +1,15 @@
 stages:
-  - build
   - test
+  - build
   - deploy
 
-build-job:
-  stage: build
-  script:
-    - echo "Compiling the code..."
-    - echo "Compile complete."
-
-docker-build-job:
-  stage: build
-  image: docker:latest
-  services:
-    - docker:dind
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  script:
-    - docker version
-    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
-    - docker build -f Dockerfile.frontend -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    - docker push $CI_REGISTRY_IMAGE:latest
-  only:
-    - branches
-  except:
-    - production
-
-
-unit-test-job:  # coverage requirements can be added later
+unit-test-job:
   stage: test
-  image: node:20 
+  image: node:20
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
   before_script:
     - echo "Setting up environment..."
     - node --version
@@ -47,15 +24,48 @@ unit-test-job:  # coverage requirements can be added later
     when: always
     reports:
       junit: junit.xml
+    paths:
+      - junit.xml
     expire_in: 7 days
- 
+
+build-job:
+  stage: build
+  image: node:20
+  needs: ["unit-test-job"]
+  script:
+    - npm ci --prefer-offline --no-audit
+    - npm run build
+  artifacts:
+    paths:
+      - build
+    expire_in: 7 days
+
+docker-build-job:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_BUILDKIT: "1"
+  needs: ["build-job"]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'  
+  script:
+    - docker version
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker build -f Dockerfile.frontend -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    - docker push $CI_REGISTRY_IMAGE:latest
 
 deploy-job:
   stage: deploy
   environment: production
   rules:
     - if: '$CI_COMMIT_BRANCH == "production"'
-      when: manual 
+      when: manual
   script:
     - echo "=== Manual Deployment Instructions ==="
     - echo "1. docker login $CI_REGISTRY"
