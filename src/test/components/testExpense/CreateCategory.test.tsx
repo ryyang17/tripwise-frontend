@@ -1,12 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
-import CreateCategory from '../../../components/expenses/CreateCategory.js';
+import CreateCategory from '../../../components/expenses/CreateCategory';
 import '@testing-library/jest-dom';
 
-// Mock hooks and dependencies
 const mockNavigate = vi.fn();
-
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -16,7 +15,17 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// Add more mocks as needed based on component dependencies
+const mockCreateCategory = vi.fn().mockResolvedValue(undefined);
+
+vi.mock('../../../hooks/useExpenseCategory', () => ({
+  useExpenseCategory: () => ({
+    createCategory: mockCreateCategory
+  })
+}));
+
+vi.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { userId: 1 } })
+}));
 
 const renderCreateCategory = (theme: 'dark' | 'light' = 'light') => {
   return render(
@@ -31,72 +40,29 @@ describe('CreateCategory Component', () => {
     vi.clearAllMocks();
   });
 
-  describe('Rendering', () => {
-    it('should render without crashing', () => {
-      renderCreateCategory();
-      
-      // Add specific assertions based on your component
-      expect(screen.getByRole('heading')).toBeInTheDocument();
-    });
+  it('renders heading and form fields', () => {
+    renderCreateCategory();
 
-    it('should render main UI elements', () => {
-      renderCreateCategory();
-      
-      // TODO: Add assertions for key UI elements
-      // Example: expect(screen.getByText(/some text/i)).toBeInTheDocument();
-    });
+    expect(screen.getByText(/Create Expense Category/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Category Name/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Create Category/i })).toBeInTheDocument();
   });
 
-  describe('User Interactions', () => {
-    it('should handle form submission', async () => {
-      renderCreateCategory();
-      
-      // TODO: Implement form interaction tests
-      // Example:
-      // const submitButton = screen.getByRole('button', { name: /submit/i });
-      // fireEvent.click(submitButton);
-      // await waitFor(() => {
-      //   expect(mockNavigate).toHaveBeenCalled();
-      // });
+  it('submits the form and navigates to /categories', async () => {
+    renderCreateCategory();
+
+    const nameInput = screen.getByLabelText(/Category Name/i) as HTMLInputElement;
+    const submitButton = screen.getByRole('button', { name: /Create Category/i });
+
+    await userEvent.type(nameInput, 'Food');
+    await userEvent.click(submitButton);
+
+    await waitFor(() => {
+      expect(mockCreateCategory).toHaveBeenCalled();
     });
 
-    it('should handle navigation', () => {
-      renderCreateCategory();
-      
-      // TODO: Test navigation behavior
-    });
-  });
-
-  describe('Data Loading', () => {
-    it('should fetch and display data', async () => {
-      renderCreateCategory();
-      
-      // TODO: Test data loading
-      // await waitFor(() => {
-      //   expect(screen.getByText(/data/i)).toBeInTheDocument();
-      // });
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('should handle errors gracefully', async () => {
-      renderCreateCategory();
-      
-      // TODO: Test error scenarios
-    });
-  });
-
-  describe('Theme Support', () => {
-    it('should render with light theme', () => {
-      renderCreateCategory('light');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
-    });
-
-    it('should render with dark theme', () => {
-      renderCreateCategory('dark');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/categories');
     });
   });
 });

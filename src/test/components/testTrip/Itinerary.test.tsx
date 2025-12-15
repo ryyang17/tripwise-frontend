@@ -55,6 +55,11 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
+// Mock AuthContext so tests don't require AuthProvider wrapper
+vi.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { userId: 1 } })
+}));
+
 vi.mock('../../../hooks/useItinerary', () => ({
   useItinerary: () => ({
     activities: mockActivities,

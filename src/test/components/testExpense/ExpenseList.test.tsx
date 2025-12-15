@@ -72,7 +72,6 @@ const renderExpenseList = (theme: 'dark' | 'light' = 'light') => {
 describe('ExpenseList Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    // 设置 mock 函数返回 resolved promise，避免挂起
     mockFetchExpenses.mockResolvedValue(undefined);
     mockDeleteExpense.mockResolvedValue(undefined);
     mockFetchBudget.mockResolvedValue(undefined);

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import { screen } from '@testing-library/react';
+import { renderWithProviders } from '../utils';
 import Dashboard from '../../components/Dashboard';
 import '@testing-library/jest-dom';
 
@@ -20,10 +20,8 @@ vi.mock('../../components/maps/RoutePlanner', () => ({
 const mockToggleTheme = vi.fn();
 
 const renderDashboard = (theme: 'dark' | 'light' = 'light', trips: any[] = [], budgets: any = null) => {
-  return render(
-    <BrowserRouter>
-      <Dashboard theme={theme} trips={trips} budgets={budgets} toggleTheme={mockToggleTheme} userId={1} />
-    </BrowserRouter>
+  return renderWithProviders(
+    <Dashboard theme={theme} trips={trips} budgets={budgets} toggleTheme={mockToggleTheme} userId={1} />
   );
 };
 

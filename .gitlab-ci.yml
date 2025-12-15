@@ -9,9 +9,30 @@ build-job:
     - echo "Compiling the code..."
     - echo "Compile complete."
 
+docker-build-job:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker version
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin $CI_REGISTRY
+    - docker build -f Dockerfile.frontend -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA .
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+    - docker push $CI_REGISTRY_IMAGE:latest
+  only:
+    - branches
+  except:
+    - production
+
+
 unit-test-job:  # coverage requirements can be added later
   stage: test
-  image: node:20  # Use full Node image instead of Alpine for better compatibility
+  image: node:20 
   before_script:
     - echo "Setting up environment..."
     - node --version
@@ -29,12 +50,15 @@ unit-test-job:  # coverage requirements can be added later
     expire_in: 7 days
  
 
-deploy-job: # This job runs in the deploy stage.
-  stage: deploy # It only runs when *both* jobs in the test stage complete successfully.
+deploy-job:
+  stage: deploy
   environment: production
   rules:
     - if: '$CI_COMMIT_BRANCH == "production"'
-      when: always
+      when: manual 
   script:
-    - echo "Deploying application..."
-    - echo "Application successfully deployed."
+    - echo "=== Manual Deployment Instructions ==="
+    - echo "1. docker login $CI_REGISTRY"
+    - echo "2. docker pull $CI_REGISTRY_IMAGE:latest"
+    - echo "3. docker run -d -p 3000:80 $CI_REGISTRY_IMAGE:latest"
+    - echo "Image successfully built and pushed. Ready for manual deployment."

@@ -117,7 +117,7 @@ describe('CreateBudget Component - Fixed Tests', () => {
       await waitFor(() => {
         expect(fetchBudgetMock).toHaveBeenCalledWith(1);
       });
-      expect(mockNavigate).toHaveBeenCalledWith('/');
+      expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
     });
 
     it('should call updateBudget for existing budget', async () => {

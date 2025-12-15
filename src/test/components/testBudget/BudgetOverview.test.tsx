@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
-import { BrowserRouter } from 'react-router-dom';
+import { screen, waitFor } from '@testing-library/react';
+import { renderWithProviders } from '../../utils';
 import BudgetOverview from '../../../components/budget/BudgetOverview';
 import { mockBudget } from '../../mocks/factories';
 import * as apiExpense from '../../../services/apiExpense';
@@ -64,10 +64,8 @@ const mockBudgets = [
 ];
 
 const renderBudgetOverview = (theme: 'dark' | 'light' = 'light', trips = mockTrips, budgets = mockBudgets) => {
-  return render(
-    <BrowserRouter>
-      <BudgetOverview theme={theme} trips={trips} budgets={budgets} />
-    </BrowserRouter>
+  return renderWithProviders(
+    <BudgetOverview theme={theme} trips={trips} budgets={budgets} />
   );
 };
 

@@ -2,6 +2,7 @@ import { ReactElement, ReactNode } from 'react';
 import { render, RenderOptions } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider } from '../context/ThemeContext';
+import { AuthProvider } from '../context/AuthContext';
 
 /**
  * All providers wrapper for testing
@@ -13,9 +14,11 @@ interface AllProvidersProps {
 function AllProviders({ children }: AllProvidersProps) {
   return (
     <BrowserRouter>
-      <ThemeProvider>
-        {children}
-      </ThemeProvider>
+      <AuthProvider>
+        <ThemeProvider>
+          {children}
+        </ThemeProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen} from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
 import EditActivity from '../../../components/trips/EditActivity';
 import '@testing-library/jest-dom';
@@ -31,8 +32,8 @@ const mockActivities = [
   }
 ];
 
-const mockEditActivity = vi.fn();
-const mockRemoveActivity = vi.fn();
+const mockEditActivity = vi.fn().mockResolvedValue(undefined);
+const mockRemoveActivity = vi.fn().mockResolvedValue(undefined);
 
 vi.mock('../../../hooks/useItinerary', () => ({
   useItinerary: () => ({
@@ -58,6 +59,22 @@ vi.mock('../../../hooks/useTrip', () => ({
     error: null
   })
 }))
+
+// Mock AuthContext
+vi.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { userId: 1 } })
+}));
+
+// Mock budget hook
+vi.mock('../../../hooks/useBudget', () => ({
+  useBudget: () => ({ budget: { currency: 'USD', totalBudget: 1000 }, fetchBudget: vi.fn() })
+}));
+
+// Mock the map component to avoid heavy Leaflet rendering in tests
+vi.mock('../../../components/maps/LeafletMapComponent', () => ({
+  __esModule: true,
+  default: (props: any) => <div data-testid="leaflet-mock">MapMock</div>
+}));
 
 const renderEditActivity = (theme: 'dark' | 'light' = 'light') => {
   return render(
@@ -91,41 +108,42 @@ describe('EditActivity Component', () => {
   describe('User Interactions', () => {
     it('should handle form submission', async () => {
       renderEditActivity();
-      
-      // TODO: Implement form interaction tests
-      // Example:
-      // const submitButton = screen.getByRole('button', { name: /submit/i });
-      // fireEvent.click(submitButton);
-      // await waitFor(() => {
-      //   expect(mockNavigate).toHaveBeenCalled();
-      // });
-    });
 
-    it('should handle navigation', () => {
-      renderEditActivity();
+      const nameInput = screen.getByLabelText(/Activity Name/i) as HTMLInputElement;
+      const submitButton = screen.getByRole('button', { name: /Save Changes/i });
+
+      await userEvent.clear(nameInput);
+      await userEvent.type(nameInput, 'Updated Activity');
+
+      await userEvent.click(submitButton);
+
+      await waitFor(() => {
+        expect(mockEditActivity).toHaveBeenCalledWith(
+          1,
+          expect.objectContaining({
+            name: 'Updated Activity',
+            activityId: 1,
+            tripId: 1
+          })
+        );
+      });
       
-      // TODO: Test navigation behavior
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith('/itinerary/1');
+      });
     });
   });
 
   describe('Data Loading', () => {
     it('should fetch and display data', async () => {
       renderEditActivity();
-      
-      // TODO: Test data loading
-      // await waitFor(() => {
-      //   expect(screen.getByText(/data/i)).toBeInTheDocument();
-      // });
+
+      await waitFor(() => {
+        expect(screen.queryByText(/Loading activity.../i)).not.toBeInTheDocument();
+      });
     });
   });
 
-  describe('Error Handling', () => {
-    it('should handle errors gracefully', async () => {
-      renderEditActivity();
-      
-      // TODO: Test error scenarios
-    });
-  });
 
   describe('Theme Support', () => {
     it('should render with light theme', () => {

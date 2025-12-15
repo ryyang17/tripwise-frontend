@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen} from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
-import EditCategory from '../../../components/expenses/EditCategory.js';
+import EditCategory from '../../../components/expenses/EditCategory';
 import '@testing-library/jest-dom';
 
-// Mock hooks and dependencies
+// Mocks
 const mockNavigate = vi.fn();
-const mockParams = { tripId: '1' };
+const mockParams = { id: '1' };
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -17,7 +18,20 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// Add more mocks as needed based on component dependencies
+const mockUpdateCategory = vi.fn().mockResolvedValue(undefined);
+const mockFetchCategories = vi.fn();
+
+vi.mock('../../../hooks/useExpenseCategory', () => ({
+  useExpenseCategory: () => ({
+    categories: [{ categoryId: 1, categoryName: 'Food', categoryDescription: 'Meals', isActive: true, createdDate: new Date().toISOString() }],
+    fetchCategories: mockFetchCategories,
+    updateCategory: mockUpdateCategory
+  })
+}));
+
+vi.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { userId: 1 } })
+}));
 
 const renderEditCategory = (theme: 'dark' | 'light' = 'light') => {
   return render(
@@ -32,72 +46,38 @@ describe('EditCategory Component', () => {
     vi.clearAllMocks();
   });
 
-  describe('Rendering', () => {
-    it('should render without crashing', () => {
-      renderEditCategory();
-      
-      // Add specific assertions based on your component
-      expect(screen.getByRole('heading')).toBeInTheDocument();
-    });
+  it('renders heading and form fields', async () => {
+    renderEditCategory();
+    expect(screen.getByText(/Edit Expense Category/i)).toBeInTheDocument();
 
-    it('should render main UI elements', () => {
-      renderEditCategory();
-      
-      // TODO: Add assertions for key UI elements
-      // Example: expect(screen.getByText(/some text/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Category Name/i)).toBeInTheDocument();
     });
-  });
-
-  describe('User Interactions', () => {
-    it('should handle form submission', async () => {
-      renderEditCategory();
-      
-      // TODO: Implement form interaction tests
-      // Example:
-      // const submitButton = screen.getByRole('button', { name: /submit/i });
-      // fireEvent.click(submitButton);
-      // await waitFor(() => {
-      //   expect(mockNavigate).toHaveBeenCalled();
-      // });
+    await waitFor(() => {
+      expect(screen.getByLabelText(/Description/i)).toBeInTheDocument();
     });
-
-    it('should handle navigation', () => {
-      renderEditCategory();
-      
-      // TODO: Test navigation behavior
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Update Category/i })).toBeInTheDocument();
     });
   });
 
-  describe('Data Loading', () => {
-    it('should fetch and display data', async () => {
-      renderEditCategory();
-      
-      // TODO: Test data loading
-      // await waitFor(() => {
-      //   expect(screen.getByText(/data/i)).toBeInTheDocument();
-      // });
-    });
-  });
+  it('submits the form and navigates back', async () => {
+    renderEditCategory();
 
-  describe('Error Handling', () => {
-    it('should handle errors gracefully', async () => {
-      renderEditCategory();
-      
-      // TODO: Test error scenarios
-    });
-  });
+    const nameInput = screen.getByLabelText(/Category Name/i) as HTMLInputElement;
+    const submitButton = screen.getByRole('button', { name: /Update Category/i });
 
-  describe('Theme Support', () => {
-    it('should render with light theme', () => {
-      renderEditCategory('light');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+    await userEvent.clear(nameInput);
+    await userEvent.type(nameInput, 'Groceries');
+
+    await userEvent.click(submitButton);
+
+    await waitFor(() => {
+      expect(mockUpdateCategory).toHaveBeenCalled();
     });
 
-    it('should render with dark theme', () => {
-      renderEditCategory('dark');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/categories');
     });
   });
 });

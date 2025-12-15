@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
+import { renderWithProviders } from '../../utils';
 import Profile from '../../../components/user/Profile';
 import '@testing-library/jest-dom';
 import type { UserProfile } from '../../../types';

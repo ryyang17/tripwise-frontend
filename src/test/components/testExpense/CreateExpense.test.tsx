@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
-import CreateExpense from '../../../components/expenses/CreateExpense.js';
+import CreateExpense from '../../../components/expenses/CreateExpense';
 import '@testing-library/jest-dom';
 
-// Mock hooks and dependencies
+// Mocks
 const mockNavigate = vi.fn();
-const mockParams = { tripId: '1' };
+const mockParams = { id: '1' };
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -17,7 +18,55 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// Add more mocks as needed based on component dependencies
+const mockAddExpense = vi.fn().mockResolvedValue(undefined);
+const mockFetchExpenses = vi.fn();
+const mockFetchActiveCategories = vi.fn();
+const mockFetchBudget = vi.fn();
+
+vi.mock('../../../hooks/useExpense', () => ({
+  useExpense: (tripId: number) => ({
+    addExpense: mockAddExpense,
+    expenses: [],
+    fetchExpenses: mockFetchExpenses
+  })
+}));
+
+vi.mock('../../../hooks/useExpenseCategory', () => ({
+  useExpenseCategory: () => ({
+    categories: [{ categoryId: 1, categoryName: 'Food', isActive: true, createdDate: '' }],
+    fetchActiveCategories: mockFetchActiveCategories
+  })
+}));
+
+vi.mock('../../../hooks/useBudget', () => ({
+  useBudget: () => ({
+    budget: { totalBudget: 1000 },
+    fetchBudget: mockFetchBudget
+  })
+}));
+
+vi.mock('../../../hooks/useCurrency', () => ({
+  useCurrency: () => ({
+    preferredCurrency: 'USD',
+    convertAmount: vi.fn()
+  })
+}));
+
+// Simple CurrencySelector mock to avoid full component behavior
+vi.mock('../../../components/common/CurrencySelector', () => ({
+  __esModule: true,
+  default: ({ value, onChange }: any) => (
+    <select data-testid="currency-selector" value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="USD">USD</option>
+      <option value="EUR">EUR</option>
+    </select>
+  )
+}));
+
+// Mock Auth so component doesn't require provider
+vi.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { userId: 1 } })
+}));
 
 const renderCreateExpense = (theme: 'dark' | 'light' = 'light') => {
   return render(
@@ -32,72 +81,55 @@ describe('CreateExpense Component', () => {
     vi.clearAllMocks();
   });
 
-  describe('Rendering', () => {
-    it('should render without crashing', () => {
-      renderCreateExpense();
-      
-      // Add specific assertions based on your component
-      expect(screen.getByRole('heading')).toBeInTheDocument();
-    });
+  it('renders the header and main form elements', () => {
+    renderCreateExpense();
 
-    it('should render main UI elements', () => {
-      renderCreateExpense();
-      
-      // TODO: Add assertions for key UI elements
-      // Example: expect(screen.getByText(/some text/i)).toBeInTheDocument();
-    });
+    expect(screen.getByText(/Add New Expense/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Description/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Amount in/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Category/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Date/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Add Expense/i })).toBeInTheDocument();
   });
 
-  describe('User Interactions', () => {
-    it('should handle form submission', async () => {
-      renderCreateExpense();
-      
-      // TODO: Implement form interaction tests
-      // Example:
-      // const submitButton = screen.getByRole('button', { name: /submit/i });
-      // fireEvent.click(submitButton);
-      // await waitFor(() => {
-      //   expect(mockNavigate).toHaveBeenCalled();
-      // });
-    });
+  it('submits the form and navigates back to expenses list', async () => {
+    renderCreateExpense();
 
-    it('should handle navigation', () => {
-      renderCreateExpense();
-      
-      // TODO: Test navigation behavior
+    // Fill form
+    const descriptionInput = screen.getByLabelText(/Description/i) as HTMLInputElement;
+    const amountInput = screen.getByLabelText(/Amount in/i) as HTMLInputElement;
+    const categorySelect = screen.getByRole('combobox') as HTMLSelectElement;
+    const submitButton = screen.getByRole('button', { name: /Add Expense/i });
+
+    await userEvent.type(descriptionInput, 'Dinner at local restaurant');
+    await userEvent.clear(amountInput);
+    await userEvent.type(amountInput, '45.5');
+
+    // select category
+    await userEvent.selectOptions(categorySelect, '1');
+
+    await userEvent.click(submitButton);
+
+    await waitFor(() => {
+      expect(mockAddExpense).toHaveBeenCalled();
     });
+    expect(mockNavigate).toHaveBeenCalledWith('/expenses/1');
   });
 
-  describe('Data Loading', () => {
-    it('should fetch and display data', async () => {
-      renderCreateExpense();
-      
-      // TODO: Test data loading
-      // await waitFor(() => {
-      //   expect(screen.getByText(/data/i)).toBeInTheDocument();
-      // });
-    });
-  });
+  it('shows budget warning when the new expense exceeds budget', async () => {
+    // Override budget to a small value to trigger warning
+    vi.mocked(require('../../../hooks/useBudget').useBudget).mockReturnValueOnce({ budget: { totalBudget: 10 }, fetchBudget: mockFetchBudget });
 
-  describe('Error Handling', () => {
-    it('should handle errors gracefully', async () => {
-      renderCreateExpense();
-      
-      // TODO: Test error scenarios
-    });
-  });
+    renderCreateExpense();
 
-  describe('Theme Support', () => {
-    it('should render with light theme', () => {
-      renderCreateExpense('light');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
-    });
+    const amountInput = screen.getByLabelText(/Amount in/i) as HTMLInputElement;
 
-    it('should render with dark theme', () => {
-      renderCreateExpense('dark');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+    await userEvent.clear(amountInput);
+    await userEvent.type(amountInput, '100');
+
+    // Warning is rendered when amount > budget
+    await waitFor(() => {
+      expect(screen.getByText(/Warning: This will exceed your budget!/i)).toBeInTheDocument();
     });
   });
 });

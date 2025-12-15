@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen} from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
-import CategoryManager from '../../../components/expenses/CategoryManager.js';
+import CategoryManager from '../../../components/expenses/CategoryManager';
 import '@testing-library/jest-dom';
 
-// Mock hooks and dependencies
+// Mocks
 const mockNavigate = vi.fn();
-
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -16,7 +16,24 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// Add more mocks as needed based on component dependencies
+const mockFetchCategories = vi.fn();
+const mockDeactivateCategory = vi.fn().mockResolvedValue(undefined);
+
+vi.mock('../../../hooks/useExpenseCategory', () => ({
+  useExpenseCategory: () => ({
+    categories: [
+      { categoryId: 1, categoryName: 'Food', categoryDescription: 'Meals', isActive: true, createdDate: new Date().toISOString() },
+      { categoryId: 2, categoryName: 'Transport', categoryDescription: '', isActive: false, createdDate: new Date().toISOString() }
+    ],
+    fetchCategories: mockFetchCategories,
+    deactivateCategory: mockDeactivateCategory,
+    loading: false
+  })
+}));
+
+vi.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { userId: 1 } })
+}));
 
 const renderCategoryManager = (theme: 'dark' | 'light' = 'light') => {
   return render(
@@ -31,72 +48,41 @@ describe('CategoryManager Component', () => {
     vi.clearAllMocks();
   });
 
-  describe('Rendering', () => {
-    it('should render without crashing', () => {
-      renderCategoryManager();
-      
-      // Add specific assertions based on your component
-      expect(screen.getByRole('heading')).toBeInTheDocument();
-    });
+  it('renders heading and categories list', async () => {
+    renderCategoryManager();
 
-    it('should render main UI elements', () => {
-      renderCategoryManager();
-      
-      // TODO: Add assertions for key UI elements
-      // Example: expect(screen.getByText(/some text/i)).toBeInTheDocument();
+    expect(screen.getByText(/Expense Categories/i)).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByText(/Food/i)).toBeInTheDocument();
+    });
+    await waitFor(() => {
+      expect(screen.getByText(/Transport/i)).toBeInTheDocument();
     });
   });
 
-  describe('User Interactions', () => {
-    it('should handle form submission', async () => {
-      renderCategoryManager();
-      
-      // TODO: Implement form interaction tests
-      // Example:
-      // const submitButton = screen.getByRole('button', { name: /submit/i });
-      // fireEvent.click(submitButton);
-      // await waitFor(() => {
-      //   expect(mockNavigate).toHaveBeenCalled();
-      // });
+  it('filters categories and deactivates an active category', async () => {
+    renderCategoryManager();
+
+    // Click 'Active' filter to ensure active categories visible
+    const activeBtn = screen.getByRole('button', { name: /Active/i });
+    await userEvent.click(activeBtn);
+
+    // Deactivate the active category via trash button
+    const deactivateButtons = screen.getAllByTitle(/Deactivate category/i);
+    expect(deactivateButtons.length).toBeGreaterThan(0);
+    await userEvent.click(deactivateButtons[0]);
+
+    // Confirm modal appears and deactivate is called when confirming
+    await waitFor(() => {
+      expect(screen.getByText(/Deactivate Category/i)).toBeInTheDocument();
     });
 
-    it('should handle navigation', () => {
-      renderCategoryManager();
-      
-      // TODO: Test navigation behavior
-    });
-  });
+    const confirmBtn = screen.getByRole('button', { name: /Deactivate/i });
+    await userEvent.click(confirmBtn);
 
-  describe('Data Loading', () => {
-    it('should fetch and display data', async () => {
-      renderCategoryManager();
-      
-      // TODO: Test data loading
-      // await waitFor(() => {
-      //   expect(screen.getByText(/data/i)).toBeInTheDocument();
-      // });
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('should handle errors gracefully', async () => {
-      renderCategoryManager();
-      
-      // TODO: Test error scenarios
-    });
-  });
-
-  describe('Theme Support', () => {
-    it('should render with light theme', () => {
-      renderCategoryManager('light');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
-    });
-
-    it('should render with dark theme', () => {
-      renderCategoryManager('dark');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockDeactivateCategory).toHaveBeenCalled();
     });
   });
 });

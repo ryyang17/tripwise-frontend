@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen} from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
 import CreateActivity from '../../../components/trips/CreateActivity';
 import '@testing-library/jest-dom';
 
-// Mock hooks and dependencies
+// Mocks
 const mockNavigate = vi.fn();
-const mockParams = { tripId: '1' };
+const mockParams = { id: '1' };
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual('react-router-dom');
@@ -17,7 +18,39 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// Add more mocks as needed based on component dependencies
+const mockAddActivity = vi.fn().mockResolvedValue({ activityId: 99 });
+
+vi.mock('../../../hooks/useItinerary', () => ({
+  useItinerary: (tripId: number) => ({
+    addActivity: mockAddActivity,
+    activities: [],
+    removeActivity: vi.fn(),
+    loading: false,
+    error: null
+  })
+}));
+
+vi.mock('../../../hooks/useTrip', () => ({
+  useSingleTrip: (tripId: number) => ({
+    trip: { tripId: 1, tripName: 'Test Trip', startDate: '2024-01-01', endDate: '2024-01-10', destination: 'Test Destination' },
+    loading: false,
+    error: null
+  })
+}));
+
+vi.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { userId: 1 } })
+}));
+
+vi.mock('../../../hooks/useBudget', () => ({
+  useBudget: () => ({ budget: { currency: 'USD', totalBudget: 1000 }, fetchBudget: vi.fn() })
+}));
+
+// Mock map
+vi.mock('../../../components/maps/LeafletMapComponent', () => ({
+  __esModule: true,
+  default: (props: any) => <div data-testid="leaflet-mock">MapMock</div>
+}));
 
 const renderCreateActivity = (theme: 'dark' | 'light' = 'light') => {
   return render(
@@ -32,72 +65,29 @@ describe('CreateActivity Component', () => {
     vi.clearAllMocks();
   });
 
-  describe('Rendering', () => {
-    it('should render without crashing', () => {
-      renderCreateActivity();
-      
-      // Add specific assertions based on your component
-      expect(screen.getByRole('heading')).toBeInTheDocument();
-    });
+  it('renders header and form fields', () => {
+    renderCreateActivity();
 
-    it('should render main UI elements', () => {
-      renderCreateActivity();
-      
-      // TODO: Add assertions for key UI elements
-      // Example: expect(screen.getByText(/some text/i)).toBeInTheDocument();
-    });
+    expect(screen.getByText(/Add Activity/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Activity Name/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Add Activity/i })).toBeInTheDocument();
   });
 
-  describe('User Interactions', () => {
-    it('should handle form submission', async () => {
-      renderCreateActivity();
-      
-      // TODO: Implement form interaction tests
-      // Example:
-      // const submitButton = screen.getByRole('button', { name: /submit/i });
-      // fireEvent.click(submitButton);
-      // await waitFor(() => {
-      //   expect(mockNavigate).toHaveBeenCalled();
-      // });
+  it('submits the form and navigates to itinerary', async () => {
+    renderCreateActivity();
+
+    const nameInput = screen.getByLabelText(/Activity Name/i) as HTMLInputElement;
+    const submitButton = screen.getByRole('button', { name: /Add Activity/i });
+
+    await userEvent.type(nameInput, 'New Test Activity');
+    await userEvent.click(submitButton);
+
+    await waitFor(() => {
+      expect(mockAddActivity).toHaveBeenCalled();
     });
 
-    it('should handle navigation', () => {
-      renderCreateActivity();
-      
-      // TODO: Test navigation behavior
-    });
-  });
-
-  describe('Data Loading', () => {
-    it('should fetch and display data', async () => {
-      renderCreateActivity();
-      
-      // TODO: Test data loading
-      // await waitFor(() => {
-      //   expect(screen.getByText(/data/i)).toBeInTheDocument();
-      // });
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('should handle errors gracefully', async () => {
-      renderCreateActivity();
-      
-      // TODO: Test error scenarios
-    });
-  });
-
-  describe('Theme Support', () => {
-    it('should render with light theme', () => {
-      renderCreateActivity('light');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
-    });
-
-    it('should render with dark theme', () => {
-      renderCreateActivity('dark');
-      
-      expect(screen.getByRole('heading')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/itinerary/1', { replace: true });
     });
   });
 });

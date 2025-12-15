@@ -28,6 +28,11 @@ vi.mock('../../../hooks/useTrip', () => ({
   })
 }));
 
+// Mock AuthContext to provide a user for the component
+vi.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { userId: 1 } })
+}));
+
 const mockTrip: Trip = {
   tripId: 1,
   userId: 1,
