@@ -7,6 +7,7 @@ import { getActivities } from "../../services/apiItinerary";
 import { getExpenses } from "../../services/apiExpense";
 import { getBudget } from "../../services/apiBudget";
 import { useCurrency } from "../../hooks/useCurrency";
+import '../LoggedPages.css';
 
 interface TripsListProps {
   trips: Trip[];
@@ -21,6 +22,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
 
   const { preferredCurrency } = useCurrency();
   const [filter, setFilter] = React.useState<'all' | 'active' | 'inactive'>('all');
+  
   const transportationOptions = [
     { value: "plane", label: "Plane", icon: Plane },
     { value: "car", label: "Car", icon: Car },
@@ -68,214 +70,241 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
       }
     }
   };
-
-  const bgClass = theme === "dark" ? "bg-slate-900" : "bg-gray-50";
-  const textClass = theme === "dark" ? "text-white" : "text-gray-900";
-  const cardClass = theme === "dark" ? "bg-slate-800" : "bg-white";
-  const subtextClass = theme === "dark" ? "text-gray-300" : "text-gray-600";
-
-  // Filter trips based on active/inactive status
-  const filteredTrips = trips.filter(trip => {
+  // Filter trips based on the selected filter
+  const filteredTrips = trips.filter((trip) => {
     if (filter === 'active') return isTripActive(trip.endDate);
     if (filter === 'inactive') return !isTripActive(trip.endDate);
     return true; // 'all'
   });
 
   return (
-    <div className={`min-h-screen py-8 px-4 ${bgClass} ${textClass}`}>
-      <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => navigate(`/dashboard`)}
-              className={`px-4 py-2 rounded-lg ${
-                theme === "dark"
-                  ? "bg-slate-700 text-white hover:bg-slate-600"
-                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-              }`}
-            >
-              ← Back to Dashboard
-            </button>
-            <h2 className="text-2xl font-bold">Your Trips</h2>
-          </div>
+    <div className={`trips-page ${theme === 'dark' ? 'trips-page--dark' : ''}`}>
+      <div className="trips-header">
+        <div className="trips-header-gradient" />
+        <div className="trips-header-accent" />
+        
+        <div className="trips-container">
+          <h1 className="trips-title">Your Trips</h1>
+          <p className="trips-subtitle">Manage and organize all your adventures in one place</p>
           <button
-            onClick={() => navigate(`/trips/create`)}
-            className={`px-4 py-2 rounded-lg ${
-              theme === "dark"
-                ? "bg-blue-600 text-white hover:bg-blue-700"
-                : "bg-blue-500 text-white hover:bg-blue-600"
-            }`}
+            onClick={() => navigate("/trips/create")}
+            className="btn-primary btn-primary--filled"
+            style={{ marginTop: '16px' }}
           >
+            <Plane size={18} style={{ marginRight: '8px', display: 'inline-block' }} />
             Create New Trip
           </button>
         </div>
+      </div>
 
+      <div style={{ width: 'min(1200px, 95%)', margin: '0 auto', padding: '80px 24px' }}>
         {/* Filter Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="trips-filter">
           <button
             onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              filter === 'all'
-                ? theme === 'dark'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-blue-500 text-white'
-                : theme === 'dark'
-                ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
-                : 'bg-white text-gray-700 hover:bg-gray-100'
-            }`}
+            className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
           >
-            All ({trips.length})
+            All Trips ({trips.length})
           </button>
           <button
             onClick={() => setFilter('active')}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              filter === 'active'
-                ? theme === 'dark'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-blue-500 text-white'
-                : theme === 'dark'
-                ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
-                : 'bg-white text-gray-700 hover:bg-gray-100'
-            }`}
+            className={`filter-btn ${filter === 'active' ? 'active' : ''}`}
           >
             Active ({trips.filter(t => isTripActive(t.endDate)).length})
           </button>
           <button
             onClick={() => setFilter('inactive')}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              filter === 'inactive'
-                ? theme === 'dark'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-blue-500 text-white'
-                : theme === 'dark'
-                ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
-                : 'bg-white text-gray-700 hover:bg-gray-100'
-            }`}
+            className={`filter-btn ${filter === 'inactive' ? 'active' : ''}`}
           >
             Inactive ({trips.filter(t => !isTripActive(t.endDate)).length})
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredTrips.length === 0 ? (
-            <div className={`col-span-full text-center py-12 rounded-xl ${cardClass} shadow-lg`}>
-              <MapPin className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} size={48} />
-              <p className={`text-lg ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                {filter === 'active' 
-                  ? 'No active trips found' 
-                  : filter === 'inactive'
-                  ? 'No inactive trips found'
-                  : 'No trips found'}
-              </p>
-              <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                {filter === 'all' 
-                  ? 'Create your first trip to start planning your adventure'
-                  : `You have no ${filter} trips at the moment`}
-              </p>
-              {filter === 'all' && (
-                <button
-                  onClick={() => navigate(`/trips/create`)}
-                  className={`mt-4 px-6 py-3 rounded-lg font-medium transition-colors ${
-                    theme === 'dark'
-                      ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                      : 'bg-blue-500 hover:bg-blue-600 text-white'
-                  }`}
-                >
-                  Create Trip
-                </button>
-              )}
-            </div>
-          ) : (
-            filteredTrips.map((trip) => (
-            <div
-              key={trip.tripId}
-              data-trip-id={trip.tripId}
-              className={`${cardClass} rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow`}
-            >
-              <div className="p-6">
-                <div className="flex justify-between items-start mb-4">
-                  <h3 className="text-xl font-bold">{trip.tripName}</h3>
-                  <div className={`px-3 py-1 rounded-full text-sm ${
-                    isTripActive(trip.endDate)
-                      ? "bg-green-100 text-green-800"
-                      : "bg-gray-100 text-gray-800"
-                  }`}>
-                    {isTripActive(trip.endDate) ? "Active" : "Inactive"}
-                  </div>
+        {filteredTrips.length === 0 ? (
+          <div style={{
+            gridColumn: '1 / -1',
+            textAlign: 'center',
+            padding: '60px 20px',
+            borderRadius: '12px',
+            background: '#fff',
+            border: '1px solid rgba(250, 169, 53, 0.2)',
+            boxShadow: '0 10px 40px rgba(11, 39, 39, 0.08)'
+          }}>
+            <MapPin style={{ width: '48px', height: '48px', margin: '0 auto 16px', color: '#d0d0d0' }} />
+            <p style={{ fontSize: '16px', color: '#6e7074', marginBottom: '8px' }}>
+              {filter === 'active' 
+                ? 'No active trips found' 
+                : filter === 'inactive'
+                ? 'No inactive trips found'
+                : 'No trips found'}
+            </p>
+            <p style={{ fontSize: '14px', color: '#6e7074', marginBottom: '16px' }}>
+              {filter === 'all' 
+                ? 'Create your first trip to start planning your adventure'
+                : `You have no ${filter} trips at the moment`}
+            </p>
+            {filter === 'all' && (
+              <button
+                onClick={() => navigate("/trips/create")}
+                className="btn-primary btn-primary--filled"
+              >
+                Create Trip
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="trips-grid">
+            {filteredTrips.map((trip) => (
+              <div
+                key={trip.tripId}
+                data-trip-id={trip.tripId}
+                className="trip-card"
+              >
+                <div className="trip-card-header">
+                  {trip.destination.substring(0, 2).toUpperCase()}
                 </div>
-
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-5 h-5 text-gray-400" />
-                    <span className={subtextClass}>{trip.destination}</span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-5 h-5 text-gray-400" />
-                    <span className={subtextClass}>
-                      {new Date(trip.startDate).toLocaleDateString()} - {new Date(trip.endDate).toLocaleDateString()}
+                
+                <div className="trip-card-content">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                    <h3 className="trip-card-title">{trip.tripName}</h3>
+                    <span className={`badge ${
+                      isTripActive(trip.endDate) ? 'badge--active' : 'badge--inactive'
+                    }`}>
+                      {isTripActive(trip.endDate) ? "Active" : "Inactive"}
                     </span>
                   </div>
 
-                  {trip.transportation && (
-                    <div className="flex items-center gap-2">
-                      {(() => {
-                        const option = transportationOptions.find(opt => opt.value === trip.transportation);
-                        const Icon = option?.icon || Plane;
-                        return <Icon className="w-5 h-5 text-gray-400" />;
-                      })()}
-                      <span className={subtextClass}>
-                        {transportationOptions.find(opt => opt.value === trip.transportation)?.label || "Transportation"}
+                  <div className="trip-card-meta">
+                    <div className="trip-card-meta-item">
+                      <MapPin size={16} />
+                      <span>{trip.destination}</span>
+                    </div>
+
+                    <div className="trip-card-meta-item">
+                      <Calendar size={16} />
+                      <span>
+                        {new Date(trip.startDate).toLocaleDateString()} - {new Date(trip.endDate).toLocaleDateString()}
                       </span>
                     </div>
-                  )}
+
+                    {trip.transportation && (
+                      <div className="trip-card-meta-item">
+                        {(() => {
+                          const option = transportationOptions.find(opt => opt.value === trip.transportation);
+                          const Icon = option?.icon || Plane;
+                          return <Icon size={16} />;
+                        })()}
+                        <span>
+                          {transportationOptions.find(opt => opt.value === trip.transportation)?.label || "Transportation"}
+                        </span>
+                      </div>
+                    )}
+                  </div>
 
                   {trip.description && (
-                    <p className={`mt-3 ${subtextClass}`}>
+                    <p style={{ color: '#6e7074', fontSize: '14px', marginTop: '12px' }}>
                       {trip.description.length > 100
                         ? `${trip.description.substring(0, 100)}...`
                         : trip.description}
                     </p>
                   )}
-                </div>
 
-                <div className="mt-6 flex gap-2 flex-wrap">
-                  <button
-                    onClick={() => {
-                      setSelectedTrip(trip);
-                      navigate(`/trips/edit/${trip.tripId}`);
-                    }}
-                    className={`flex-1 px-4 py-2 rounded-lg ${theme === "dark" ? "bg-slate-700 text-white hover:bg-slate-600" : "bg-gray-100 text-gray-700 hover:bg-gray-200"}`}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => navigate(`/itinerary/${trip.tripId}`)}
-                    className={`flex-1 px-4 py-2 rounded-lg flex items-center justify-center gap-2 ${theme === "dark" ? "bg-yellow-600 text-white hover:bg-yellow-700" : "bg-yellow-500 text-white hover:bg-yellow-600"}`}
-                  >
-                    <span><svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3" /></svg></span>
-                    Activities
-                  </button>
-                  <button
-                    onClick={() => navigate(`/expenses/${trip.tripId}`)}
-                    className={`flex-1 px-4 py-2 rounded-lg flex items-center justify-center gap-2 ${theme === "dark" ? "bg-green-600 text-white hover:bg-green-700" : "bg-green-500 text-white hover:bg-green-600"}`}
-                  >
-                    <span><svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></span>
-                    Expenses
-                  </button>
-                  <button
-                    onClick={() => handleExportTripToPDF(trip)}
-                    className={`export-btn flex-1 px-4 py-2 rounded-lg flex items-center justify-center gap-2 ${theme === "dark" ? "bg-purple-600 text-white hover:bg-purple-700" : "bg-purple-500 text-white hover:bg-purple-600"}`}
-                  >
-                    <Download className="w-4 h-4" />
-                    Export PDF
-                  </button>
+                  <div className="trip-card-actions">
+                    <button
+                      onClick={() => {
+                        setSelectedTrip(trip);
+                        navigate(`/trips/edit/${trip.tripId}`);
+                      }}
+                      className="trip-card-btn trip-card-btn--edit"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => navigate(`/itinerary/${trip.tripId}`)}
+                      style={{
+                        flex: 1,
+                        padding: '10px 16px',
+                        border: 'none',
+                        borderRadius: '8px',
+                        fontWeight: '500',
+                        fontSize: '14px',
+                        cursor: 'pointer',
+                        background: 'rgba(76, 175, 80, 0.15)',
+                        color: '#0b2727',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = '#4caf50';
+                        e.currentTarget.style.color = '#fff';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'rgba(76, 175, 80, 0.15)';
+                        e.currentTarget.style.color = '#0b2727';
+                      }}
+                    >
+                      Activities
+                    </button>
+                  </div>
+
+                  <div className="trip-card-actions">
+                    <button
+                      onClick={() => navigate(`/expenses/${trip.tripId}`)}
+                      style={{
+                        flex: 1,
+                        padding: '10px 16px',
+                        border: 'none',
+                        borderRadius: '8px',
+                        fontWeight: '500',
+                        fontSize: '14px',
+                        cursor: 'pointer',
+                        background: 'rgba(244, 67, 54, 0.15)',
+                        color: '#0b2727',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = '#f44336';
+                        e.currentTarget.style.color = '#fff';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'rgba(244, 67, 54, 0.15)';
+                        e.currentTarget.style.color = '#0b2727';
+                      }}
+                    >
+                      Expenses
+                    </button>
+                    <button
+                      onClick={() => handleExportTripToPDF(trip)}
+                      className="export-btn trip-card-btn"
+                      style={{
+                        flex: 1,
+                        padding: '10px 16px',
+                        border: 'none',
+                        borderRadius: '8px',
+                        fontWeight: '500',
+                        fontSize: '14px',
+                        cursor: 'pointer',
+                        background: 'rgba(156, 39, 176, 0.15)',
+                        color: '#0b2727',
+                        transition: 'all 0.2s ease'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = '#9c27b0';
+                        e.currentTarget.style.color = '#fff';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'rgba(156, 39, 176, 0.15)';
+                        e.currentTarget.style.color = '#0b2727';
+                      }}
+                    >
+                      <Download size={14} style={{ display: 'inline', marginRight: '4px' }} />
+                      Export
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -82,7 +82,7 @@ const LoginPage: React.FC = () => {
               </button>
             </div>
             <button className="primary-btn" type="submit" disabled={loading}>
-              {loading ? 'Bezig met inloggen...' : 'Login'}
+              {loading ? 'Logging...' : 'Login'}
             </button>
           </form>
           {error && <div className="login-error">{error}</div>}

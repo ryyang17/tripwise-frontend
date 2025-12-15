@@ -7,6 +7,7 @@ import BookingIntegration from './bookings/BookingIntegration';
 import RoutePlanner from './maps/RoutePlanner';
 import Logo from '../Logo.png';
 import { getCurrentUser } from '../services/authService';
+import './LoggedPages.css';
 
 interface DashboardProps {
   theme: Theme;
@@ -17,9 +18,6 @@ interface DashboardProps {
 }
 
 const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleTheme, userId }) => {
-  const bgClass = theme === 'dark'
-    ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white'
-    : 'bg-gradient-to-br from-white via-gray-100 to-white text-black';
   const navigate = useNavigate();
   const { logout: authLogout } = useAuth();
   const currentUser = getCurrentUser();
@@ -56,129 +54,146 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
     });
   }, []);
   return (
-    <div className={`min-h-screen ${bgClass}`}>
+    <div className={`dashboard-page ${theme === 'dark' ? 'dashboard-page--dark' : ''}`}>
       {/* Hero Section */}
-      <div className={`relative overflow-hidden py-24 px-6 ${theme === 'dark' ? 'bg-gradient-to-r from-slate-800 to-slate-700' : 'bg-gradient-to-r from-gray-100 to-white'}`}>
-        <div className="relative max-w-6xl mx-auto">
-          <div className="flex items-center justify-center lg:justify-between gap-12">
-            {/* Logo */}
-            <div className="hidden lg:flex items-center justify-center">
-              <img
-                src={Logo}
-                alt="Tripwise Logo"
-                className={`w-32 h-32 rounded-2xl shadow-2xl object-cover border-4 transition-transform hover:scale-105 ${theme === 'dark' ? 'border-slate-600 bg-slate-800' : 'border-gray-300 bg-white'}`}
-                style={{ aspectRatio: '1/1' }}
-              />
-            </div>
-            
-            {/* Content */}
-            <div className="flex-1 text-center lg:text-left">
-              {/* Mobile Logo */}
-              <img
-                src={Logo}
-                alt="Tripwise Logo"
-                className={`lg:hidden mx-auto mb-8 w-24 h-24 rounded-2xl shadow-xl object-cover border-4 ${theme === 'dark' ? 'border-slate-600 bg-slate-800' : 'border-gray-300 bg-white'}`}
-                style={{ aspectRatio: '1/1' }}
-              />
-              
-              <h1
-                ref={titleRef}
-                className={`text-4xl md:text-5xl lg:text-6xl font-bold mb-6 tracking-tight ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
-                style={{ minHeight: '2em' }}
+      <div className="dashboard-hero">
+        <div className="dashboard-hero-gradient" />
+        <div className="dashboard-hero-accent" />
+        
+        <nav className="dashboard-nav">
+          <img src={Logo} alt="TripWise" className="dashboard-nav-logo" />
+          <div className="dashboard-nav-links">
+            <Link to="/profile" className="dashboard-nav-btn">Profile</Link>
+            <Link to="/budget/overview" className="dashboard-nav-btn">Budget</Link>
+            <Link to="/categories" className="dashboard-nav-btn">Categories</Link>
+            <button 
+              type="button" 
+              className="dashboard-nav-btn" 
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
+            </button>
+            {currentUser && (
+              <button 
+                type="button" 
+                className="dashboard-nav-btn dashboard-nav-btn--filled" 
+                onClick={handleLogout}
               >
-                Welcome to Your Trip Planner
-              </h1>
-              <p className={`text-lg md:text-xl mb-12 max-w-2xl mx-auto lg:mx-0 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                Manage your trips effortlessly and stay within budget.
-              </p>
-              {/* <HealthCheck /> removed for production */}
-              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
-                <Link to={`/trips`} className={`px-8 py-4 border-2 rounded-lg font-medium transition-all duration-300 ${theme === 'dark' ? 'bg-transparent border-gray-400 text-gray-300 hover:bg-gray-700 hover:border-gray-300' : 'bg-transparent border-gray-400 text-gray-700 hover:bg-gray-200 hover:border-gray-600'}`}>View My Trips</Link>
-                <Link to={`/trips/create`} className={`px-8 py-4 rounded-lg font-medium shadow-lg transition-all duration-300 ${theme === 'dark' ? 'bg-black text-white hover:bg-gray-900' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>Plan a Trip</Link>
-              </div>
-              <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
-                <Link to={`/profile`} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>My Profile</Link>
-                <Link to={`/budget/overview`} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Budget Overview</Link>
-                <Link to={`/categories`} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>Expense Categories</Link>
-                <button onClick={toggleTheme} className={`px-6 py-3 rounded-lg transition-all duration-300 ${theme === 'dark' ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}>
-                  {theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}
-                </button>
-                {currentUser && (
-                  <button onClick={handleLogout} className={`px-6 py-3 rounded-lg transition-all duration-300 flex items-center gap-2 ${theme === 'dark' ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-red-500 text-white hover:bg-red-600'}`}>
-                    <LogOut size={16} />
-                    Uitloggen
-                  </button>
-                )}
-              </div>
-            </div>
+                <LogOut size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                Logout
+              </button>
+            )}
+          </div>
+        </nav>
+
+        <div className="dashboard-content">
+          <h1 
+            ref={titleRef}
+            className="dashboard-title"
+            style={{ minHeight: '2em' }}
+          >
+            Welcome to Your Trip Planner
+          </h1>
+          <p className="dashboard-subtitle">
+            Manage your trips effortlessly and stay within budget.
+          </p>
+
+          <div className="dashboard-buttons">
+            <Link to="/trips" className="btn-primary btn-primary--outline">
+              View My Trips
+            </Link>
+            <Link to="/trips/create" className="btn-primary btn-primary--filled">
+              Plan a Trip
+            </Link>
           </div>
         </div>
       </div>
+
       {/* Recent Trips and Budgets Section */}
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div style={{ width: 'min(1200px, 95%)', margin: '0 auto', padding: '80px 24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '40px' }}>
           {/* Recent Trips */}
           <div>
-            <h2 className={`text-2xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px' }}>
               Recent Trips
             </h2>
-            <div className="space-y-4">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {trips.slice(0, 3).map((trip) => (
                 <div
                   key={trip.id}
-                  className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}
+                  style={{
+                    padding: '20px',
+                    borderRadius: '12px',
+                    background: '#fff',
+                    border: '1px solid rgba(250, 169, 53, 0.2)',
+                    boxShadow: '0 10px 40px rgba(11, 39, 39, 0.08)'
+                  }}
                 >
-                  <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  <h3 style={{ fontSize: '18px', fontWeight: '700', marginBottom: '8px' }}>
                     {trip.destination}
                     {trip.name && (
-                      <span className={`ml-2 text-base font-normal ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+                      <span style={{ marginLeft: '8px', fontSize: '14px', fontWeight: '500', color: '#6e7074' }}>
                         {trip.name}
                       </span>
                     )}
                   </h3>
-                  <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                  <p style={{ color: '#6e7074', fontSize: '14px', marginBottom: '12px' }}>
                     {new Date(trip.startDate).toLocaleDateString()} - {new Date(trip.endDate).toLocaleDateString()}
                   </p>
-                    <button
-                      className={`mt-3 px-4 py-2 rounded-lg font-medium transition-all duration-300 ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
-                      onClick={() => navigate(`/trips/edit/${trip.tripId || trip.id}`)}
-                    >
-                      Edit Trip
-                    </button>
+                  <button
+                    className="btn-primary btn-primary--filled"
+                    onClick={() => navigate(`/trips/edit/${trip.tripId || trip.id}`)}
+                    style={{ width: '100%', marginTop: '12px' }}
+                  >
+                    Edit Trip
+                  </button>
                 </div>
               ))}
             </div>
           </div>
+
           {/* Budget Overview */}
-            
           <div>
-            <h2 className={`text-2xl font-bold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '24px' }}>
               Budget Overview
             </h2>
-            <div className="space-y-4">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {trips.map((trip) => {
                 const budget = budgets?.find((b: any) => 
                   (b.trip?.tripId === trip.tripId) || (b.tripId === trip.tripId)
                 );
                 return (
-                  <div key={trip.tripId} className={`p-4 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4 ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
+                  <div 
+                    key={trip.tripId} 
+                    style={{
+                      padding: '20px',
+                      borderRadius: '12px',
+                      background: '#fff',
+                      border: '1px solid rgba(250, 169, 53, 0.2)',
+                      boxShadow: '0 10px 40px rgba(11, 39, 39, 0.08)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px'
+                    }}
+                  >
                     <div>
-                      <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{trip.tripName}</h3>
-                      <div className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                      <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '4px' }}>
+                        {trip.tripName}
+                      </h3>
+                      <div style={{ color: '#6e7074', fontSize: '14px' }}>
                         Budget: {budget ? `${budget.totalBudget} ${budget.currency}` : 'No budget'}
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <button
-                        className={`px-4 py-2 rounded-lg ${theme === 'dark' ? 'bg-blue-600 text-white hover:bg-blue-700' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
-                        onClick={() => budget
-                          ? navigate(`/budget/edit/${trip.tripId}/${budget.budgetId}`)
-                          : navigate(`/budget/create/${trip.tripId}`)
-                        }
-                      >
-                        {budget ? 'Edit Budget' : 'Create Budget'}
-                      </button>
-                    </div>
+                    <button
+                      className="btn-primary btn-primary--filled"
+                      onClick={() => budget
+                        ? navigate(`/budget/edit/${trip.tripId}/${budget.budgetId}`)
+                        : navigate(`/budget/create/${trip.tripId}`)
+                      }
+                      style={{ width: '100%' }}
+                    >
+                      {budget ? 'Edit Budget' : 'Create Budget'}
+                    </button>
                   </div>
                 );
               })}
@@ -188,81 +203,114 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
       </div>
 
       {/* Quick Booking Section */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className={`rounded-xl shadow-lg p-6 ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${theme === 'dark' ? 'bg-blue-600' : 'bg-blue-500'}`}>
-                <Plane className="w-6 h-6 text-white" />
+      <div style={{ width: 'min(1200px, 95%)', margin: '0 auto', padding: '0 24px 80px' }}>
+        <div style={{
+          borderRadius: '12px',
+          boxShadow: '0 20px 60px rgba(11, 39, 39, 0.08)',
+          padding: '32px',
+          background: '#fff'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div style={{
+                width: '50px',
+                height: '50px',
+                borderRadius: '12px',
+                background: '#faa935',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <Plane className="w-6 h-6" style={{ color: '#fff' }} />
               </div>
               <div>
-                <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h2 style={{ fontSize: '20px', fontWeight: '700', margin: '0 0 4px 0' }}>
                   Find Best Flight Deals
                 </h2>
-                <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p style={{ color: '#6e7074', margin: 0, fontSize: '14px' }}>
                   Compare prices and find the best flight options for your trips
                 </p>
               </div>
             </div>
-            <TrendingDown className={`w-8 h-8 ${theme === 'dark' ? 'text-green-400' : 'text-green-500'}`} />
+            <TrendingDown style={{ width: '24px', height: '24px', color: '#4caf50' }} />
           </div>
 
           {trips.length > 0 ? (
-            <div className="space-y-4">
-              <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <h3 style={{ fontSize: '16px', fontWeight: '700', margin: 0 }}>
                 Book flights for your trips:
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '16px' }}>
                 {trips.slice(0, 3).map((trip) => (
                   <div
                     key={trip.id}
-                    className={`p-4 rounded-lg border cursor-pointer transition-all duration-300 hover:shadow-md ${
-                      theme === 'dark' 
-                        ? 'bg-slate-700 border-slate-600 hover:bg-slate-600' 
-                        : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
-                    }`}
+                    style={{
+                      padding: '16px',
+                      borderRadius: '12px',
+                      border: '1px solid #e0e0e0',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease',
+                      background: '#f9f9f9'
+                    }}
                     onClick={() => {
                       setSelectedTripForBooking(trip);
                       setShowBookingSearch(true);
                     }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.boxShadow = '0 10px 30px rgba(250, 169, 53, 0.2)';
+                      e.currentTarget.style.borderColor = '#faa935';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.boxShadow = '';
+                      e.currentTarget.style.borderColor = '#e0e0e0';
+                    }}
                   >
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <MapPin className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-500'}`} />
-                        <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <MapPin style={{ width: '16px', height: '16px', color: '#faa935' }} />
+                        <h4 style={{ fontWeight: '700', margin: 0, fontSize: '14px' }}>
                           {trip.destination}
                         </h4>
                       </div>
-                      <Plane className={`w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
+                      <Plane style={{ width: '14px', height: '14px', color: '#6e7074' }} />
                     </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <Calendar className={`w-3 h-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
-                      <span className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#6e7074' }}>
+                      <Calendar style={{ width: '12px', height: '12px' }} />
+                      <span>
                         {new Date(trip.startDate).toLocaleDateString()} - {new Date(trip.endDate).toLocaleDateString()}
                       </span>
                     </div>
-                    <div className="mt-2">
-                      <span className={`text-xs px-2 py-1 rounded-full ${
-                        theme === 'dark' 
-                          ? 'bg-blue-600 text-blue-100' 
-                          : 'bg-blue-100 text-blue-700'
-                      }`}>
-                        Click to search flights
-                      </span>
-                    </div>
+                    <span style={{
+                      display: 'inline-block',
+                      fontSize: '11px',
+                      padding: '4px 12px',
+                      borderRadius: '999px',
+                      background: 'rgba(250, 169, 53, 0.15)',
+                      color: '#0b2727',
+                      marginTop: '8px'
+                    }}>
+                      Click to search flights
+                    </span>
                   </div>
                 ))}
               </div>
               
               {trips.length > 3 && (
-                <div className="text-center">
+                <div style={{ textAlign: 'center' }}>
                   <Link 
-                    to={`/trips`}
-                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                      theme === 'dark' 
-                        ? 'text-blue-400 hover:text-blue-300' 
-                        : 'text-blue-600 hover:text-blue-700'
-                    }`}
+                    to="/trips"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '10px 16px',
+                      color: '#faa935',
+                      textDecoration: 'none',
+                      fontWeight: '600',
+                      transition: 'color 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = '#f59520')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = '#faa935')}
                   >
                     View all {trips.length} trips
                   </Link>
@@ -270,23 +318,20 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
               )}
             </div>
           ) : (
-            <div className="text-center py-8">
-              <Building2 className={`w-16 h-16 mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} />
-              <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <div style={{ textAlign: 'center', padding: '40px 0' }}>
+              <Building2 style={{ width: '48px', height: '48px', margin: '0 auto 16px', color: '#d0d0d0' }} />
+              <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '8px' }}>
                 No trips yet
               </h3>
-              <p className={`mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p style={{ color: '#6e7074', marginBottom: '16px', fontSize: '14px' }}>
                 Create your first trip to start booking flights and hotels
               </p>
               <Link 
-                to={`/trips/create`}
-                className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
-                  theme === 'dark' 
-                    ? 'bg-blue-600 text-white hover:bg-blue-700' 
-                    : 'bg-blue-500 text-white hover:bg-blue-600'
-                }`}
+                to="/trips/create"
+                className="btn-primary btn-primary--filled"
+                style={{ display: 'inline-flex', gap: '8px' }}
               >
-                <Plane className="w-4 h-4" />
+                <Plane style={{ width: '16px', height: '16px' }} />
                 Plan Your First Trip
               </Link>
             </div>
@@ -295,12 +340,36 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
 
         {/* Booking Search Modal */}
         {showBookingSearch && selectedTripForBooking && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-            <div className={`max-w-4xl w-full max-h-[90vh] overflow-y-auto rounded-xl ${
-              theme === 'dark' ? 'bg-slate-800' : 'bg-white'
-            }`}>
-              <div className="sticky top-0 p-4 border-b flex items-center justify-between bg-inherit">
-                <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+            zIndex: 50
+          }}>
+            <div style={{
+              maxWidth: '80vw',
+              width: '100%',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              borderRadius: '12px',
+              background: '#fff'
+            }}>
+              <div style={{
+                position: 'sticky',
+                top: 0,
+                padding: '16px',
+                borderBottom: '1px solid #e0e0e0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: '#fff',
+                zIndex: 10
+              }}>
+                <h3 style={{ fontSize: '18px', fontWeight: '700', margin: 0 }}>
                   Book Flight for {selectedTripForBooking.destination}
                 </h3>
                 <button
@@ -308,16 +377,19 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
                     setShowBookingSearch(false);
                     setSelectedTripForBooking(null);
                   }}
-                  className={`p-2 rounded-lg transition-colors ${
-                    theme === 'dark' 
-                      ? 'hover:bg-slate-700' 
-                      : 'hover:bg-gray-100'
-                  }`}
+                  style={{
+                    padding: '8px',
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '24px',
+                    cursor: 'pointer',
+                    color: '#6e7074'
+                  }}
                 >
                   ✕
                 </button>
               </div>
-              <div className="p-4">
+              <div style={{ padding: '16px' }}>
                 <BookingIntegration
                   theme={theme}
                   tripId={selectedTripForBooking.tripId}
@@ -336,81 +408,114 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
       </div>
 
       {/* Route Planning Section */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className={`rounded-xl shadow-lg p-6 ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className={`p-2 rounded-lg ${theme === 'dark' ? 'bg-green-600' : 'bg-green-500'}`}>
-                <Map className="w-6 h-6 text-white" />
+      <div style={{ width: 'min(1200px, 95%)', margin: '0 auto', padding: '0 24px 80px' }}>
+        <div style={{
+          borderRadius: '12px',
+          boxShadow: '0 20px 60px rgba(11, 39, 39, 0.08)',
+          padding: '32px',
+          background: '#fff'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+              <div style={{
+                width: '50px',
+                height: '50px',
+                borderRadius: '12px',
+                background: '#faa935',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+                <Map className="w-6 h-6" style={{ color: '#fff' }} />
               </div>
               <div>
-                <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h2 style={{ fontSize: '20px', fontWeight: '700', margin: '0 0 4px 0' }}>
                   Plan Your Routes
                 </h2>
-                <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p style={{ color: '#6e7074', margin: 0, fontSize: '14px' }}>
                   Create optimal daily routes and find locations on the map
                 </p>
               </div>
             </div>
-            <Navigation className={`w-8 h-8 ${theme === 'dark' ? 'text-green-400' : 'text-green-500'}`} />
+            <Navigation style={{ width: '24px', height: '24px', color: '#4caf50' }} />
           </div>
 
           {trips.length > 0 ? (
-            <div className="space-y-4">
-              <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <h3 style={{ fontSize: '16px', fontWeight: '700', margin: 0 }}>
                 Plan routes for your trips:
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '16px' }}>
                 {trips.slice(0, 3).map((trip) => (
                   <div
                     key={trip.id}
-                    className={`p-4 rounded-lg border cursor-pointer transition-all duration-300 hover:shadow-md ${
-                      theme === 'dark' 
-                        ? 'bg-slate-700 border-slate-600 hover:bg-slate-600' 
-                        : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
-                    }`}
+                    style={{
+                      padding: '16px',
+                      borderRadius: '12px',
+                      border: '1px solid #e0e0e0',
+                      cursor: 'pointer',
+                      transition: 'all 0.3s ease',
+                      background: '#f9f9f9'
+                    }}
                     onClick={() => {
                       setSelectedTripForMaps(trip);
                       setShowMapsView(true);
                     }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.boxShadow = '0 10px 30px rgba(250, 169, 53, 0.2)';
+                      e.currentTarget.style.borderColor = '#faa935';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.boxShadow = '';
+                      e.currentTarget.style.borderColor = '#e0e0e0';
+                    }}
                   >
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <MapPin className={`w-4 h-4 ${theme === 'dark' ? 'text-green-400' : 'text-green-500'}`} />
-                        <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <MapPin style={{ width: '16px', height: '16px', color: '#faa935' }} />
+                        <h4 style={{ fontWeight: '700', margin: 0, fontSize: '14px' }}>
                           {trip.destination}
                         </h4>
                       </div>
-                      <Map className={`w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
+                      <Map style={{ width: '14px', height: '14px', color: '#6e7074' }} />
                     </div>
-                    <div className="flex items-center gap-2 text-sm">
-                      <Calendar className={`w-3 h-3 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
-                      <span className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#6e7074' }}>
+                      <Calendar style={{ width: '12px', height: '12px' }} />
+                      <span>
                         {new Date(trip.startDate).toLocaleDateString()} - {new Date(trip.endDate).toLocaleDateString()}
                       </span>
                     </div>
-                    <div className="mt-2">
-                      <span className={`text-xs px-2 py-1 rounded-full ${
-                        theme === 'dark' 
-                          ? 'bg-green-600 text-green-100' 
-                          : 'bg-green-100 text-green-700'
-                      }`}>
-                        Click to plan route
-                      </span>
-                    </div>
+                    <span style={{
+                      display: 'inline-block',
+                      fontSize: '11px',
+                      padding: '4px 12px',
+                      borderRadius: '999px',
+                      background: 'rgba(250, 169, 53, 0.15)',
+                      color: '#0b2727',
+                      marginTop: '8px'
+                    }}>
+                      Click to plan route
+                    </span>
                   </div>
                 ))}
               </div>
               
               {trips.length > 3 && (
-                <div className="text-center">
+                <div style={{ textAlign: 'center' }}>
                   <Link 
-                    to={`/trips`}
-                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                      theme === 'dark' 
-                        ? 'text-green-400 hover:text-green-300' 
-                        : 'text-green-600 hover:text-green-700'
-                    }`}
+                    to="/trips"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '10px 16px',
+                      color: '#faa935',
+                      textDecoration: 'none',
+                      fontWeight: '600',
+                      transition: 'color 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => (e.currentTarget.style.color = '#f59520')}
+                    onMouseLeave={(e) => (e.currentTarget.style.color = '#faa935')}
                   >
                     View all {trips.length} trips
                   </Link>
@@ -418,23 +523,20 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
               )}
             </div>
           ) : (
-            <div className="text-center py-8">
-              <Building2 className={`w-16 h-16 mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} />
-              <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            <div style={{ textAlign: 'center', padding: '40px 0' }}>
+              <Building2 style={{ width: '48px', height: '48px', margin: '0 auto 16px', color: '#d0d0d0' }} />
+              <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '8px' }}>
                 No trips yet
               </h3>
-              <p className={`mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p style={{ color: '#6e7074', marginBottom: '16px', fontSize: '14px' }}>
                 Create your first trip to start planning routes and exploring maps
               </p>
               <Link 
-                to={`/trips/create`}
-                className={`inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
-                  theme === 'dark' 
-                    ? 'bg-green-600 text-white hover:bg-green-700' 
-                    : 'bg-green-500 text-white hover:bg-green-600'
-                }`}
+                to="/trips/create"
+                className="btn-primary btn-primary--filled"
+                style={{ display: 'inline-flex', gap: '8px' }}
               >
-                <Map className="w-4 h-4" />
+                <Map style={{ width: '16px', height: '16px' }} />
                 Plan Your First Trip
               </Link>
             </div>
@@ -443,12 +545,36 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
 
         {/* Maps View Modal */}
         {showMapsView && selectedTripForMaps && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-            <div className={`max-w-7xl w-full max-h-[95vh] overflow-y-auto rounded-xl ${
-              theme === 'dark' ? 'bg-slate-800' : 'bg-white'
-            }`}>
-              <div className="sticky top-0 p-4 border-b flex items-center justify-between bg-inherit z-10">
-                <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0, 0, 0, 0.5)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+            zIndex: 50
+          }}>
+            <div style={{
+              maxWidth: '95vw',
+              width: '100%',
+              maxHeight: '95vh',
+              overflowY: 'auto',
+              borderRadius: '12px',
+              background: '#fff'
+            }}>
+              <div style={{
+                position: 'sticky',
+                top: 0,
+                padding: '16px',
+                borderBottom: '1px solid #e0e0e0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: '#fff',
+                zIndex: 10
+              }}>
+                <h3 style={{ fontSize: '18px', fontWeight: '700', margin: 0 }}>
                   Route Planning for {selectedTripForMaps.destination}
                 </h3>
                 <button
@@ -456,16 +582,19 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
                     setShowMapsView(false);
                     setSelectedTripForMaps(null);
                   }}
-                  className={`p-2 rounded-lg transition-colors ${
-                    theme === 'dark' 
-                      ? 'hover:bg-slate-700' 
-                      : 'hover:bg-gray-100'
-                  }`}
+                  style={{
+                    padding: '8px',
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '24px',
+                    cursor: 'pointer',
+                    color: '#6e7074'
+                  }}
                 >
                   ✕
                 </button>
               </div>
-              <div className="p-6">
+              <div style={{ padding: '24px' }}>
                 <RoutePlanner
                   theme={theme}
                   tripDestination={selectedTripForMaps.destination}

@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { User, LogOut, Edit3, Mail, MapPin, Calendar, Globe, X, Check, Loader } from 'lucide-react';
+import { LogOut, Edit3, Globe, X, Check, Loader } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useUser } from '../../hooks/useUser';
 import { useCurrency } from '../../hooks/useCurrency';
 import { UserProfile, Theme } from '../../types';
 import CurrencySelector from '../common/CurrencySelector';
+import '../LoggedPages.css';
 
 interface ProfileProps {
   userId: number;
@@ -38,278 +39,194 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
 
  
 
-  const bgClass = theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50';
-  const cardClass = theme === 'dark' ? 'bg-slate-800' : 'bg-white';
-  const textClass = theme === 'dark' ? 'text-white' : 'text-gray-900';
-  const subtextClass = theme === 'dark' ? 'text-gray-300' : 'text-gray-600';
-  const inputClass = theme === 'dark' 
-    ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' 
-    : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500';
+  // Calculate unique destinations
+  const uniqueDestinations = new Set(trips.map(trip => trip.destination));
+  const upcomingTrips = trips.filter(trip => new Date(trip.startDate) > new Date());
 
-  // Validation function
-  const validateForm = (): boolean => {
-    const newErrors: Partial<Record<keyof UserProfile, string>> = {};
-    
-    if (!editForm) {
-      console.error('Edit form is null during validation');
-      return false;
-    }
-
-    const email = editForm.email || '';
-    const bio = editForm.bio || '';
-    
-    if (!email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = 'Invalid email format';
-    }
-    
-    if (bio.length > 200) {
-      newErrors.bio = 'Bio must be less than 200 characters';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
+  // Handler for edit button
   const handleEditClick = () => {
-    if (profile) {
-      setEditForm(profile);
-      setErrors({});
-      setIsEditing(true);
-    }
-  };
-
-  const handleCancelEdit = () => {
-    setEditForm(profile);
+    setIsEditing(true);
+    setSaveSuccess(false);
     setErrors({});
-    setIsEditing(false);
   };
 
-  const handleSaveProfile = async () => {
-    if (validateForm() && editForm) {
-      try {
-        // Add name field to match API requirements, using username as name
-        await updateUserProfile(userId, { ...editForm, name: editForm.username });
-        // Update preferred currency in the currency hook
-        updatePreferredCurrency(editForm.currency);
-        setProfile(editForm);
-        setIsEditing(false);
-        setSaveSuccess(true);
-        setTimeout(() => setSaveSuccess(false), 3000);
-      } catch (err) {
-        console.error('Failed to update profile:', err);
-        alert('Failed to update profile. Please try again.');
-      }
-    }
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value, type } = e.target;
-    const checked = (e.target as HTMLInputElement).checked;
-    if (!editForm) return;
-    setEditForm({
-      ...editForm,
-      [name]: type === 'checkbox' ? checked : value
-    });
-    if (errors[name as keyof UserProfile]) {
-      setErrors({
-        ...errors,
-        [name]: undefined
-      });
-    }
-  };
-
+  // Handler for logout button
   const handleLogout = () => {
     authLogout();
     navigate('/login');
   };
 
-  // Calculate unique destinations
-  const uniqueDestinations = new Set(trips.map(trip => trip.destination));
-  const upcomingTrips = trips.filter(trip => new Date(trip.startDate) > new Date());
+  // Handler for input changes in the edit form
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, type, value } = e.target;
+    const checked = type === 'checkbox' ? (e.target as HTMLInputElement).checked : undefined;
+    setEditForm(prev => prev ? {
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    } : prev);
+  };
+
+  // Handler for cancel edit button
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditForm(profile);
+    setErrors({});
+    setSaveSuccess(false);
+  };
+
+  // Handler for saving profile changes
+  const handleSaveProfile = async () => {
+    if (!editForm) return;
+
+    // Simple validation
+    const newErrors: Partial<Record<keyof UserProfile, string>> = {};
+    if (!editForm.username || editForm.username.trim() === '') {
+      newErrors.username = 'Username is required';
+    }
+    if (!editForm.email || editForm.email.trim() === '') {
+      newErrors.email = 'Email is required';
+    }
+    if (editForm.bio && editForm.bio.length > 200) {
+      newErrors.bio = 'Bio must be 200 characters or less';
+    }
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    try {
+      await updateUserProfile(userId, editForm);
+      setProfile(editForm);
+      setIsEditing(false);
+      setSaveSuccess(true);
+      // Update preferred currency if changed
+      if (editForm.currency) {
+        updatePreferredCurrency(editForm.currency);
+      }
+    } catch (err: any) {
+      setErrors({ email: err.message || 'Failed to update profile' });
+    }
+  };
 
   return (
-    <div className={`min-h-screen py-8 px-4 ${bgClass} ${textClass}`}>
-      <div className="max-w-5xl mx-auto">
-        {/* Header Navigation */}
-        <div className="flex justify-between items-center mb-6">
-          <button
-            onClick={() => navigate(`/dashboard`)}
-            className={`px-4 py-2 rounded-lg ${
-              theme === 'dark'
-                ? 'bg-slate-700 text-white hover:bg-slate-600'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            }`}
-          >
-            ← Back to Dashboard
-          </button>
-          {/* Status Messages */}
-          <div className="flex gap-2">
-            {loading && (
-              <div className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
-                theme === 'dark' 
-                  ? 'bg-blue-900 text-blue-200' 
-                  : 'bg-blue-100 text-blue-800'
-              }`}>
-                <Loader className="w-4 h-4 animate-spin" />
-                Loading...
-              </div>
-            )}
-            {saveSuccess && (
-              <div className={`px-4 py-2 rounded-lg flex items-center gap-2 ${
-                theme === 'dark' 
-                  ? 'bg-green-900 text-green-200' 
-                  : 'bg-green-100 text-green-800'
-              }`}>
-                <Check className="w-4 h-4" />
-                Profile updated successfully!
-              </div>
-            )}
-            {error && (
-              <div className={`px-4 py-2 rounded-lg ${
-                theme === 'dark' 
-                  ? 'bg-red-900 text-red-200' 
-                  : 'bg-red-100 text-red-800'
-              }`}>
-                {error}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Profile Card */}
-        <div className={`rounded-2xl shadow-lg overflow-hidden ${cardClass}`}>
-          <div className="p-8">
-            {/* Profile Header */}
-            {profile && (
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-8 gap-6">
-                <div className="flex items-start gap-6">
-                  <div className={`w-24 h-24 rounded-full flex items-center justify-center ${
-                    theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'
-                  }`}>
-                    <User className={`w-12 h-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
-                  </div>
-                  <div>
-                    <h2 className={`text-3xl font-bold mb-2 ${textClass}`}>{profile.username}</h2>
-                    <p className={`mb-2 ${subtextClass}`}>{profile.bio}</p>
-                    <div className={`flex flex-wrap gap-4 text-sm ${subtextClass}`}>
-                      <div className="flex items-center gap-1">
-                        <Mail className="w-4 h-4" />
-                        <span>{profile.email}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <MapPin className="w-4 h-4" />
-                        <span>{profile.location}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Calendar className="w-4 h-4" />
-                        <span>Joined {profile.joinDate}</span>
-                      </div>
-                    </div>
-                  </div>
+    <div className={`profile-page ${theme === 'dark' ? 'profile-page--dark' : ''}`}>
+      <div className="profile-header">
+        <div className="profile-header-gradient" />
+        <div className="profile-header-accent" />
+        
+        <div className="profile-container">
+          {profile && (
+            <div className="profile-sidebar">
+              <div className="profile-card">
+                <div className="profile-avatar">
+                  {profile.username?.charAt(0).toUpperCase() || 'U'}
                 </div>
-                {!isEditing && (
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <button
-                      onClick={handleLogout}
-                      className={`px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${
-                        theme === 'dark'
-                          ? 'border-2 border-slate-600 text-gray-300 hover:bg-slate-700'
-                          : 'border-2 border-gray-300 text-gray-700 hover:bg-gray-50'
-                      }`}
-                    >
-                      <LogOut className="w-4 h-4" />
-                      Log Out
-                    </button>
-                    <button
-                      onClick={handleEditClick}
-                      className={`px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${
-                        theme === 'dark'
-                          ? 'bg-blue-600 text-white hover:bg-blue-700'
-                          : 'bg-blue-500 text-white hover:bg-blue-600'
-                      }`}
-                    >
-                      <Edit3 className="w-4 h-4" />
-                      Edit Profile
-                    </button>
-                  </div>
-                )}
+                <h2 className="profile-name">{profile.username}</h2>
+                <p className="profile-email">{profile.email}</p>
+                
+                <div className="profile-actions">
+                  {!isEditing && (
+                    <>
+                      <button
+                        onClick={handleEditClick}
+                        className="profile-btn profile-btn--edit"
+                      >
+                        <Edit3 size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                        Edit Profile
+                      </button>
+                      <button
+                        onClick={handleLogout}
+                        className="profile-btn profile-btn--logout"
+                      >
+                        <LogOut size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                        Log Out
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="profile-main">
+            {/* Status Messages */}
+            {(loading || saveSuccess || error) && (
+              <div className={`status-message ${saveSuccess ? 'status-message--success' : loading ? 'status-message--loading' : 'status-message--error'}`}>
+                {loading && <Loader size={18} className="animate-spin" />}
+                {saveSuccess && <Check size={18} />}
+                {error && <span>⚠️</span>}
+                <span>
+                  {loading && 'Loading...'}
+                  {saveSuccess && 'Profile updated successfully!'}
+                  {error && error}
+                </span>
               </div>
             )}
 
             {/* Edit Profile Form */}
-            {isEditing ? (
-              <div className={`p-6 rounded-xl mb-8 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <h3 className={`text-xl font-bold mb-6 ${textClass}`}>Edit Profile Information</h3>
+            {isEditing && (
+              <div className="profile-section">
+                <h3 className="profile-section-title">
+                  <Edit3 size={20} />
+                  Edit Profile Information
+                </h3>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Username */}
-                  <div>
-                    <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>
-                      Username <span className="text-red-500">*</span>
-                    </label>
+                <form className="profile-form">
+                  <div className="form-group">
+                    <label className="form-label">Username *</label>
                     <input
                       type="text"
                       name="username"
                       value={editForm?.username || ''}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
+                      className="form-input"
                       placeholder="Enter your username"
                     />
-                    {errors.username && <p className="text-red-500 text-sm mt-1">{errors.username}</p>}
+                    {errors.username && <p className="form-error">{errors.username}</p>}
                   </div>
 
-                  {/* Email */}
-                  <div className="md:col-span-2">
-                    <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>
-                      Email <span className="text-red-500">*</span>
-                    </label>
+                  <div className="form-group">
+                    <label className="form-label">Email *</label>
                     <input
                       type="email"
                       name="email"
                       value={editForm?.email || ''}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
+                      className="form-input"
                       placeholder="Enter your email"
                     />
-                    {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+                    {errors.email && <p className="form-error">{errors.email}</p>}
                   </div>
 
-                  {/* Location */}
-                  <div>
-                    <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>Location</label>
+                  <div className="form-group">
+                    <label className="form-label">Location</label>
                     <input
                       type="text"
                       name="location"
                       value={editForm?.location || ''}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
+                      className="form-input"
                       placeholder="Your location"
                     />
                   </div>
 
-                  {/* Favorite Destination */}
-                  <div>
-                    <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>Favorite Destination</label>
+                  <div className="form-group">
+                    <label className="form-label">Favorite Destination</label>
                     <input
                       type="text"
                       name="favoriteDestination"
                       value={editForm?.favoriteDestination || ''}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
+                      className="form-input"
                       placeholder="Your favorite destination"
                     />
                   </div>
 
-                  {/* Travel Style */}
-                  <div>
-                    <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>Travel Style</label>
+                  <div className="form-group">
+                    <label className="form-label">Travel Style</label>
                     <select
                       name="travelStyle"
                       value={editForm?.travelStyle || 'Adventure'}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
+                      className="form-input"
                     >
                       <option value="Adventure">Adventure</option>
                       <option value="Relaxation">Relaxation</option>
@@ -321,20 +238,18 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
                     </select>
                   </div>
 
-                  {/* Currency */}
-                  <div>
+                  <div className="form-group">
+                    <label className="form-label">Preferred Currency</label>
                     <CurrencySelector
                       value={editForm?.currency || 'EUR'}
                       onChange={(currency) => handleInputChange({ target: { name: 'currency', value: currency } } as any)}
                       theme={theme}
-                      label="Preferred Currency"
-                      className="w-full"
+                      label=""
                     />
                   </div>
 
-                  {/* Bio - Full Width */}
-                  <div className="md:col-span-2">
-                    <label className={`block text-sm font-medium mb-2 ${subtextClass}`}>
+                  <div className="form-group">
+                    <label className="form-label">
                       Bio ({(editForm?.bio || '').length}/200)
                     </label>
                     <textarea
@@ -343,85 +258,91 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
                       onChange={handleInputChange}
                       rows={3}
                       maxLength={200}
-                      className={`w-full px-4 py-3 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${inputClass}`}
+                      className="form-textarea"
                       placeholder="Tell us about yourself"
                     />
-                    {errors.bio && <p className="text-red-500 text-sm mt-1">{errors.bio}</p>}
+                    {errors.bio && <p className="form-error">{errors.bio}</p>}
                   </div>
 
-                  {/* Notifications Toggle */}
-                  <div className="md:col-span-2">
-                    <label className="flex items-center gap-3 cursor-pointer">
+                  <div className="form-group">
+                    <label className="form-checkbox-label">
                       <input
                         type="checkbox"
                         name="notifications"
                         checked={editForm?.notifications ?? false}
                         onChange={handleInputChange}
-                        className="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        className="form-checkbox"
                       />
-                      <span className={`text-sm ${subtextClass}`}>
+                      <span className="form-checkbox-text">
                         Enable email notifications for trip updates and reminders
                       </span>
                     </label>
                   </div>
-                </div>
+                </form>
 
                 {/* Action Buttons */}
-                <div className="flex gap-3 mt-6 justify-end">
+                <div className="form-actions">
                   <button
                     onClick={handleCancelEdit}
                     disabled={loading}
-                    className={`px-6 py-3 rounded-lg transition-colors flex items-center gap-2 ${
-                      theme === 'dark'
-                        ? 'bg-slate-600 text-white hover:bg-slate-500 disabled:opacity-50'
-                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300 disabled:opacity-50'
-                    }`}
+                    className="form-btn form-btn--cancel"
                   >
-                    <X className="w-4 h-4" />
+                    <X size={16} style={{ display: 'inline', marginRight: '6px' }} />
                     Cancel
                   </button>
                   <button
                     onClick={handleSaveProfile}
                     disabled={loading}
-                    className={`px-6 py-3 rounded-lg transition-colors flex items-center gap-2 ${
-                      theme === 'dark'
-                        ? 'bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50'
-                        : 'bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50'
-                    }`}
+                    className="form-btn form-btn--save"
                   >
                     {loading ? (
                       <>
-                        <Loader className="w-4 h-4 animate-spin" />
+                        <Loader size={16} className="animate-spin" style={{ display: 'inline', marginRight: '6px' }} />
                         Saving...
                       </>
                     ) : (
                       <>
-                        <Check className="w-4 h-4" />
+                        <Check size={16} style={{ display: 'inline', marginRight: '6px' }} />
                         Save Changes
                       </>
                     )}
                   </button>
                 </div>
               </div>
-            ) : (
-              /* Profile Details View */
-              <div className={`p-6 rounded-xl mb-8 ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-50'}`}>
-                <h3 className={`text-xl font-bold mb-4 ${textClass}`}>Profile Details</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <p className={`text-sm ${subtextClass}`}>Favorite Destination</p>
-                    <p className={`font-medium flex items-center gap-2 ${textClass}`}>
-                      <Globe className="w-4 h-4" />
-                      {profile?.favoriteDestination}
+            )}
+
+            {/* Profile Details View */}
+            {!isEditing && (
+              <div className="profile-section">
+                <h3 className="profile-section-title">
+                  <Globe size={20} />
+                  Profile Details
+                </h3>
+
+                <div className="profile-form">
+                  <div className="form-group">
+                    <p className="profile-detail-label">
+                      Favorite Destination
+                    </p>
+                    <p className="profile-detail-value">
+                      {profile?.favoriteDestination || 'Not specified'}
                     </p>
                   </div>
-                  <div>
-                    <p className={`text-sm ${subtextClass}`}>Travel Style</p>
-                    <p className={`font-medium ${textClass}`}>{profile?.travelStyle}</p>
+
+                  <div className="form-group">
+                    <p className="profile-detail-label">
+                      Travel Style
+                    </p>
+                    <p className="profile-detail-value">
+                      {profile?.travelStyle}
+                    </p>
                   </div>
-                  <div>
-                    <p className={`text-sm ${subtextClass}`}>Preferred Currency</p>
-                    <p className={`font-medium ${textClass}`}>
+
+                  <div className="form-group">
+                    <p className="profile-detail-label">
+                      Preferred Currency
+                    </p>
+                    <p className="profile-detail-value">
                       {profile?.currency ? (
                         <>
                           {getCurrencyInfo(profile.currency)?.symbol} {profile.currency} - {getCurrencyInfo(profile.currency)?.name}
@@ -431,9 +352,12 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
                       )}
                     </p>
                   </div>
-                  <div>
-                    <p className={`text-sm ${subtextClass}`}>Email Notifications</p>
-                    <p className={`font-medium ${textClass}`}>
+
+                  <div className="form-group">
+                    <p className="profile-detail-label">
+                      Email Notifications
+                    </p>
+                    <p className="profile-detail-value">
                       {profile?.notifications ? 'Enabled' : 'Disabled'}
                     </p>
                   </div>
@@ -442,28 +366,30 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
             )}
 
             {/* Statistics */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className={`p-6 rounded-xl ${theme === 'dark' ? 'bg-blue-900/30' : 'bg-blue-50'}`}>
-                <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-blue-300' : 'text-blue-900'}`}>
+            <div className="profile-stats">
+              <div className="profile-stat-card profile-stat-card--orange">
+                <h3 className="profile-stat-label">
                   Total Trips
                 </h3>
-                <p className={`text-3xl font-bold ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
+                <p className="profile-stat-value profile-stat-value--orange">
                   {trips.length}
                 </p>
               </div>
-              <div className={`p-6 rounded-xl ${theme === 'dark' ? 'bg-green-900/30' : 'bg-green-50'}`}>
-                <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-green-300' : 'text-green-900'}`}>
+
+              <div className="profile-stat-card profile-stat-card--green">
+                <h3 className="profile-stat-label">
                   Destinations Visited
                 </h3>
-                <p className={`text-3xl font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-700'}`}>
+                <p className="profile-stat-value profile-stat-value--green">
                   {uniqueDestinations.size}
                 </p>
               </div>
-              <div className={`p-6 rounded-xl ${theme === 'dark' ? 'bg-purple-900/30' : 'bg-purple-50'}`}>
-                <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-purple-300' : 'text-purple-900'}`}>
+
+              <div className="profile-stat-card profile-stat-card--purple">
+                <h3 className="profile-stat-label">
                   Upcoming Trips
                 </h3>
-                <p className={`text-3xl font-bold ${theme === 'dark' ? 'text-purple-400' : 'text-purple-700'}`}>
+                <p className="profile-stat-value profile-stat-value--purple">
                   {upcomingTrips.length}
                 </p>
               </div>

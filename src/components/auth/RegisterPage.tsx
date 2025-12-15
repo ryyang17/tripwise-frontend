@@ -73,7 +73,7 @@ const RegisterPage: React.FC = () => {
             />
 
             <button className="primary-btn" type="submit" disabled={loading}>
-              {loading ? 'Bezig met registreren...' : 'Register'}
+              {loading ? 'Sign up...' : 'Register'}
             </button>
           </form>
           {error && <div className="login-error">{error}</div>}
