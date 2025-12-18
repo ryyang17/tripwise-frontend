@@ -113,53 +113,64 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
         <div className="profile-header-accent" />
         
         <div className="profile-container">
-          {profile && (
-            <div className="profile-sidebar">
-              <div className="profile-card">
-                <div className="profile-avatar">
-                  {profile.username?.charAt(0).toUpperCase() || 'U'}
-                </div>
-                <h2 className="profile-name">{profile.username}</h2>
-                <p className="profile-email">{profile.email}</p>
-                
-                <div className="profile-actions">
-                  {!isEditing && (
-                    <>
-                      <button
-                        onClick={handleEditClick}
-                        className="profile-btn profile-btn--edit"
-                      >
-                        <Edit3 size={16} style={{ display: 'inline', marginRight: '6px' }} />
-                        Edit Profile
-                      </button>
-                      <button
-                        onClick={handleLogout}
-                        className="profile-btn profile-btn--logout"
-                      >
-                        <LogOut size={16} style={{ display: 'inline', marginRight: '6px' }} />
-                        Log Out
-                      </button>
-                    </>
-                  )}
-                </div>
+          <div className="profile-sidebar">
+            <div className="profile-card">
+              <div className="profile-avatar">
+                {(profile?.username?.charAt(0).toUpperCase()) || 'U'}
+              </div>
+              {profile ? (
+                <>
+                  <h2 className="profile-name">{profile.username}</h2>
+                  <p className="profile-email">{profile.email}</p>
+                </>
+              ) : (
+                <>
+                  <div className="skeleton skeleton-text skeleton-name" />
+                  <div className="skeleton skeleton-text skeleton-email" />
+                </>
+              )}
+
+              <div className="profile-actions">
+                {!isEditing && (
+                  <>
+                    <button
+                      onClick={handleEditClick}
+                      className="profile-btn profile-btn--edit"
+                      disabled={!profile}
+                    >
+                      <Edit3 size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                      Edit Profile
+                    </button>
+                    <button
+                      onClick={handleLogout}
+                      className="profile-btn profile-btn--logout"
+                      disabled={!profile}
+                    >
+                      <LogOut size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                      Log Out
+                    </button>
+                  </>
+                )}
               </div>
             </div>
-          )}
+          </div>
 
           <div className="profile-main">
             {/* Status Messages */}
-            {(loading || saveSuccess || error) && (
-              <div className={`status-message ${saveSuccess ? 'status-message--success' : loading ? 'status-message--loading' : 'status-message--error'}`}>
-                {loading && <Loader size={18} className="animate-spin" />}
-                {saveSuccess && <Check size={18} />}
-                {error && <span>⚠️</span>}
-                <span>
-                  {loading && 'Loading...'}
-                  {saveSuccess && 'Profile updated successfully!'}
-                  {error && error}
-                </span>
-              </div>
-            )}
+            <div className="status-message-slot">
+              {(loading || saveSuccess || error) && (
+                <div className={`status-message ${saveSuccess ? 'status-message--success' : loading ? 'status-message--loading' : 'status-message--error'}`}>
+                  {loading && <Loader size={18} className="animate-spin" />}
+                  {saveSuccess && <Check size={18} />}
+                  {error && <span>⚠️</span>}
+                  <span>
+                    {loading && 'Loading...'}
+                    {saveSuccess && 'Profile updated successfully!'}
+                    {error && error}
+                  </span>
+                </div>
+              )}
+            </div>
 
             {/* Edit Profile Form */}
             {isEditing && (

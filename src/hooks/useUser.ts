@@ -11,6 +11,32 @@ export const useUser = (userId?: number) => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Simple client-side cache TTL (in ms)
+  const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+  const getCacheKey = (id: number) => `user-cache:${id}`;
+  const readCachedUser = (id: number): User | null => {
+    try {
+      const raw = localStorage.getItem(getCacheKey(id));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { data: User; timestamp: number };
+      if (Date.now() - parsed.timestamp < CACHE_TTL) return parsed.data;
+      return null;
+    } catch {
+      return null;
+    }
+  };
+  const writeCachedUser = (id: number, data: User) => {
+    try {
+      localStorage.setItem(
+        getCacheKey(id),
+        JSON.stringify({ data, timestamp: Date.now() })
+      );
+    } catch {
+      // Ignore cache write errors
+    }
+  };
+
   /**
    * Fetch all users
    */
@@ -35,28 +61,44 @@ export const useUser = (userId?: number) => {
    * Fetch a specific user by ID
    */
   const fetchUser = useCallback(async (id: number) => {
-    setLoading(true);
     setError(null);
+    // Try cache first to avoid layout shifts on first render
+    const cached = readCachedUser(id);
+    if (cached) {
+      const formattedCached = {
+        ...cached,
+        joinDate: cached.createdDate
+          ? new Date(cached.createdDate).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })
+          : undefined,
+      } as User;
+      setUser(formattedCached);
+    }
+
+    setLoading(true);
     try {
       const data = await userService.getUserById(id);
-      // Format the date using the joinDate field
       const formattedData = {
         ...data,
-        joinDate: data.createdDate 
+        joinDate: data.createdDate
           ? new Date(data.createdDate).toLocaleDateString('en-US', {
               year: 'numeric',
               month: 'long',
-              day: 'numeric'
+              day: 'numeric',
             })
-          : undefined
+          : undefined,
       };
       setUser(formattedData);
+      writeCachedUser(id, formattedData as User);
       return formattedData;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch user';
       setError(errorMessage);
       console.error('Error in fetchUser:', err);
-      return null;
+      return cached || null;
     } finally {
       setLoading(false);
     }
@@ -122,6 +164,8 @@ export const useUser = (userId?: number) => {
           : undefined
       };
       setUser(formattedUser);
+      // Update cache with latest user
+      writeCachedUser(id, formattedUser as User);
       
       // Update in the users list if it exists
       setUsers(prevUsers => 
