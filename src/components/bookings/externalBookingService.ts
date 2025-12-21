@@ -8,6 +8,7 @@ import {
   FlightOffer,
   SavedBookingOption
 } from '../../types/booking';
+import apiBooking from '../../services/apiBooking';
 
 // API Usage Tracking Interface
 interface ApiUsageStats {
@@ -431,29 +432,65 @@ class ExternalBookingService {
     }
   }
 
-  // Saved Bookings Management (Local Storage)
+  // Saved Bookings Management (Backend Integration)
   public static async saveBookingOption(booking: Omit<SavedBookingOption, 'id' | 'savedAt'>): Promise<SavedBookingOption> {
     const savedBooking: SavedBookingOption = {
       ...booking,
-      id: `booking_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      id: `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       savedAt: new Date().toISOString()
     };
 
-    const existingBookings = await this.getSavedBookingOptions(booking.tripId);
-    const updatedBookings = [...existingBookings, savedBooking];
-    
-    localStorage.setItem(`trip_bookings_${booking.tripId}`, JSON.stringify(updatedBookings));
-    
-    return savedBooking;
-  }
-
-  public static getSavedBookingOptions(tripId: number): Promise<SavedBookingOption[]> {
-    const stored = localStorage.getItem(`trip_bookings_${tripId}`);
-    return Promise.resolve(stored ? JSON.parse(stored) : []);
-  }
-
-  public static removeSavedBookingOption(bookingId: string): Promise<boolean> {
     try {
+      // Save to backend
+      const backendResponse = await apiBooking.createBooking(savedBooking);
+      
+      // Update with backend ID
+      savedBooking.id = backendResponse.id.toString();
+      savedBooking.backendId = backendResponse.id;
+      
+      console.log('Booking saved to backend:', backendResponse);
+      return savedBooking;
+    } catch (error) {
+      console.error('Failed to save booking to backend:', error);
+      
+      // Fallback: save to localStorage only
+      console.warn('Falling back to localStorage storage');
+      const existingBookings = await this.getSavedBookingOptions(booking.tripId);
+      const updatedBookings = [...existingBookings, savedBooking];
+      localStorage.setItem(`trip_bookings_${booking.tripId}`, JSON.stringify(updatedBookings));
+      
+      return savedBooking;
+    }
+  }
+
+  public static async getSavedBookingOptions(tripId: number): Promise<SavedBookingOption[]> {
+    try {
+      // Fetch from backend
+      const bookings = await apiBooking.getBookingsByTrip(tripId);
+      console.log(`Loaded ${bookings.length} bookings from backend for trip ${tripId}`);
+      return bookings;
+    } catch (error) {
+      console.error('Failed to fetch bookings from backend:', error);
+      
+      // Fallback: read from localStorage
+      console.warn('Falling back to localStorage');
+      const stored = localStorage.getItem(`trip_bookings_${tripId}`);
+      return stored ? JSON.parse(stored) : [];
+    }
+  }
+
+  public static async removeSavedBookingOption(bookingId: string): Promise<boolean> {
+    try {
+      const numericId = parseInt(bookingId, 10);
+      
+      if (!isNaN(numericId)) {
+        // Try to delete from backend
+        await apiBooking.deleteBooking(numericId);
+        console.log('Booking deleted from backend:', numericId);
+        return true;
+      }
+      
+      // Fallback: delete from localStorage
       const allKeys = Object.keys(localStorage).filter(key => key.startsWith('trip_bookings_'));
       
       for (const key of allKeys) {
@@ -462,23 +499,32 @@ class ExternalBookingService {
         
         if (updatedBookings.length !== bookings.length) {
           localStorage.setItem(key, JSON.stringify(updatedBookings));
-          return Promise.resolve(true);
+          return true;
         }
       }
       
-      return Promise.resolve(false);
+      return false;
     } catch (error) {
       console.error('Error removing saved booking:', error);
-      return Promise.resolve(false);
+      return false;
     }
   }
 
-  public static updateBookingStatus(
+  public static async updateBookingStatus(
     bookingId: string, 
     isBooked: boolean, 
     notes?: string
   ): Promise<SavedBookingOption | null> {
     try {
+      const numericId = parseInt(bookingId, 10);
+      
+      if (!isNaN(numericId)) {
+        // Update via backend (if endpoint exists)
+        // For now, we'll just update locally since backend doesn't have status update endpoint
+        console.warn('Backend status update not implemented, updating localStorage only');
+      }
+      
+      // Fallback: update in localStorage
       const allKeys = Object.keys(localStorage).filter(key => key.startsWith('trip_bookings_'));
       
       for (const key of allKeys) {
@@ -494,14 +540,14 @@ class ExternalBookingService {
           };
           
           localStorage.setItem(key, JSON.stringify(bookings));
-          return Promise.resolve(bookings[bookingIndex]);
+          return bookings[bookingIndex];
         }
       }
       
-      return Promise.resolve(null);
+      return null;
     } catch (error) {
       console.error('Error updating booking status:', error);
-      return Promise.resolve(null);
+      return null;
     }
   }
 

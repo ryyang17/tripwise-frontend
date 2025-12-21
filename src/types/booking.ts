@@ -252,8 +252,9 @@ export interface City {
 }
 
 // Saved booking information (linked to trips)
+// This structure is used in frontend and synced with backend via apiBooking service
 export interface SavedBookingOption {
-  id: string;
+  id: string; 
   tripId: number;
   type: 'flight' | 'hotel';
   title: string;
@@ -271,12 +272,13 @@ export interface SavedBookingOption {
     to?: string;
     city?: string;
   };
-  externalData: FlightOffer | HotelOffer;
+  externalData: FlightOffer | HotelOffer; // Full Amadeus API response
   bookingUrl?: string;
   notes?: string;
   isBooked: boolean;
   savedAt: string;
   updatedAt?: string;
+  backendId?: number; // Backend booking ID (when synced)
 }
 
 // API response wrapper types

@@ -82,8 +82,10 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
     try {
       const bookings = await ExternalBookingService.getSavedBookingOptions(tripId);
       setSavedBookings(bookings);
+      console.log(`Loaded ${bookings.length} saved bookings for trip ${tripId}`);
     } catch (error) {
       console.error('Failed to load saved bookings:', error);
+      // Silently fail - user can still search and save new bookings
     }
   }, [tripId]);
 
@@ -264,6 +266,9 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
   };
 
   const saveBookingOption = async (type: 'flight' | 'hotel', data: FlightOffer | HotelOffer) => {
+    setSearchError(null);
+    setSearchSuccess(null);
+    
     try {
       let bookingOption: Omit<SavedBookingOption, 'id' | 'savedAt'>;
 
@@ -316,18 +321,31 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
 
       const savedBooking = await ExternalBookingService.saveBookingOption(bookingOption);
       setSavedBookings(prev => [...prev, savedBooking]);
+      setSearchSuccess(`${type === 'flight' ? 'Flight' : 'Hotel'} saved successfully!`);
+      setTimeout(() => setSearchSuccess(null), 3000);
       onBookingSaved?.(savedBooking);
     } catch (error) {
       console.error('Failed to save booking option:', error);
+      setSearchError('Failed to save booking. Please try again.');
     }
   };
 
   const removeSavedBooking = async (bookingId: string) => {
+    setSearchError(null);
+    setSearchSuccess(null);
+    
     try {
-      await ExternalBookingService.removeSavedBookingOption(bookingId);
-      setSavedBookings(prev => prev.filter(b => b.id !== bookingId));
+      const success = await ExternalBookingService.removeSavedBookingOption(bookingId);
+      if (success) {
+        setSavedBookings(prev => prev.filter(b => b.id !== bookingId));
+        setSearchSuccess('Booking removed successfully');
+        setTimeout(() => setSearchSuccess(null), 2000);
+      } else {
+        setSearchError('Failed to remove booking');
+      }
     } catch (error) {
       console.error('Failed to remove booking:', error);
+      setSearchError('Failed to remove booking. Please try again.');
     }
   };
 
@@ -356,19 +374,100 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
   };
 
   return (
-    <div className={`${themeClasses.container} rounded-lg border p-6`}>
-      <div className="mb-6">
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
-              <Plane className="w-6 h-6" />
-              External Booking Integration
-            </h2>
-            <p className="text-sm opacity-70">
-              Search and save flight and hotel options for your trip
-            </p>
+    <div className="space-y-6">
+      {/* Saved Bookings Section - Show First */}
+      {savedBookings.length > 0 && (
+        <div className={`${themeClasses.container} rounded-lg border p-6`}>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold flex items-center gap-2">
+              <BookmarkCheck className="w-5 h-5" />
+              Saved Bookings ({savedBookings.length})
+            </h3>
           </div>
-          <div className="ml-4">
+          
+          <div className="space-y-3">
+            {savedBookings.map((booking) => (
+              <div 
+                key={booking.id} 
+                className={`${themeClasses.card} border rounded-lg p-4 hover:shadow-md transition-shadow`}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex items-start gap-3 flex-1">
+                    <div className={`p-2 rounded-lg ${
+                      booking.type === 'flight'
+                        ? theme === 'dark' ? 'bg-blue-900/30 text-blue-400' : 'bg-blue-50 text-blue-600'
+                        : theme === 'dark' ? 'bg-purple-900/30 text-purple-400' : 'bg-purple-50 text-purple-600'
+                    }`}>
+                      {booking.type === 'flight' ? (
+                        <Plane className="w-5 h-5" />
+                      ) : (
+                        <Building2 className="w-5 h-5" />
+                      )}
+                    </div>
+                    
+                    <div className="flex-1">
+                      <div className="font-semibold text-base mb-1">{booking.title}</div>
+                      <div className="text-sm opacity-70 mb-2">{booking.description}</div>
+                      <div className="flex items-center gap-4 text-sm">
+                        <div className="flex items-center gap-1">
+                          <Calendar className="w-3 h-3 opacity-60" />
+                          <span>{booking.dates.from}</span>
+                          {booking.dates.to && (
+                            <>
+                              <span>→</span>
+                              <span>{booking.dates.to}</span>
+                            </>
+                          )}
+                        </div>
+                        {booking.location.from && booking.location.to && (
+                          <div className="flex items-center gap-1">
+                            <MapPin className="w-3 h-3 opacity-60" />
+                            <span>{booking.location.from} → {booking.location.to}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <div className="text-right">
+                      <div className="font-bold text-lg">{formatPrice(booking.price)}</div>
+                      <div className="text-xs opacity-60">
+                        {booking.backendId ? 'Saved' : 'Local only'}
+                      </div>
+                    </div>
+                    <button
+                      className={`p-2 rounded-md transition-colors ${
+                        theme === 'dark'
+                          ? 'hover:bg-red-900/30 text-red-400'
+                          : 'hover:bg-red-50 text-red-600'
+                      }`}
+                      onClick={() => removeSavedBooking(booking.id)}
+                      title="Remove booking"
+                    >
+                      <AlertCircle className="w-5 h-5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className={`${themeClasses.container} rounded-lg border p-6`}>
+        <div className="mb-6">
+          <div className="flex items-start justify-between mb-4">
+            <div>
+              <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
+                <Plane className="w-6 h-6" />
+                External Booking Integration
+              </h2>
+              <p className="text-sm opacity-70">
+                Search and save flight and hotel options for your trip
+              </p>
+            </div>
+            <div className="ml-4">
             <ApiUsageMonitor theme={theme} />
           </div>
         </div>
@@ -975,43 +1074,7 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
           )}
         </div>
       )}
-
-      {/* Saved Bookings */}
-      {savedBookings.length > 0 && (
-        <div className="mt-8 pt-6 border-t border-gray-300">
-          <h3 className="text-lg font-semibold mb-4">Saved Booking Options</h3>
-          <div className="space-y-3">
-            {savedBookings.map((booking) => (
-              <div key={booking.id} className={`${themeClasses.card} border rounded-lg p-3 flex items-center justify-between`}>
-                <div className="flex items-center gap-3">
-                  {booking.type === 'flight' ? (
-                    <Plane className="w-4 h-4 opacity-60" />
-                  ) : (
-                    <Building2 className="w-4 h-4 opacity-60" />
-                  )}
-                  <div>
-                    <div className="font-medium">{booking.title}</div>
-                    <div className="text-sm opacity-70">
-                      {formatPrice(booking.price)} • {booking.dates.from}
-                      {booking.dates.to && ` → ${booking.dates.to}`}
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    className="p-1.5 text-red-600 hover:bg-red-50 rounded"
-                    onClick={() => removeSavedBooking(booking.id)}
-                    title="Remove saved booking"
-                  >
-                    ×
-                  </button>
-                  <ExternalLink className="w-4 h-4 opacity-60" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 };

@@ -1,6 +1,6 @@
 # External API Flight Booking System
 
-This file explains how to configure external APIs for flight and hotel booking integration. The system uses **real Amadeus API data only** with comprehensive **flight price comparison** and **best price recommendations**.
+This file explains how to configure external APIs for flight and hotel booking integration. The system uses **real Amadeus API data only** with comprehensive **flight price comparison** and **best price recommendations**. All bookings are **persisted to the backend database** for reliable storage.
 
 ## ✨ Features
 
@@ -10,6 +10,14 @@ This file explains how to configure external APIs for flight and hotel booking i
 - **Price Ranking**: Shows how each flight compares to others (e.g., "#1 of 8 options")
 - **Savings Calculator**: Displays how much more expensive each option is vs the best price
 - **Direct vs Connecting**: Clear visual indicators for direct flights and stops
+
+### Backend Integration
+
+- **Persistent Storage**: All saved bookings are stored in the backend database
+- **Trip Association**: Bookings are linked to specific trips via `tripId`
+- **Automatic Sync**: Frontend automatically saves to backend when users bookmark flights/hotels
+- **Fallback Support**: LocalStorage fallback if backend is temporarily unavailable
+- **RESTful API**: Clean API endpoints for CRUD operations on bookings
 
 ### Enhanced User Experience
 
@@ -49,7 +57,6 @@ This file explains how to configure external APIs for flight and hotel booking i
    - Monitor usage in the built-in API usage monitor
    - See remaining calls: flights (20), hotels (15), locations (50)
    - Experience limit behavior when daily quotas are reached
-
 
 ## API Setup
 
@@ -142,3 +149,170 @@ The booking system now operates with **real Amadeus API data exclusively**:
 - **Passenger limits** enforce realistic booking scenarios
 - **Clear user feedback** for all error conditions
 
+## Backend Integration Architecture
+
+### Data Flow
+
+1. **User searches for flights/hotels** → Amadeus API (frontend)
+2. **User saves a booking option** → Backend API (POST `/api/bookings`)
+3. **Backend stores** → Database with full Amadeus response
+4. **User views saved bookings** → Backend API (GET `/api/bookings/trip/{tripId}`)
+
+### Backend API Endpoints Required
+
+Your backend should implement these endpoints:
+
+#### 1. Create Booking
+
+```
+POST /api/trips/{tripId}/bookings
+Content-Type: application/json
+Authorization: Bearer {token}
+
+Request Body:
+{
+  "tripId": 123,
+  "bookingType": "FLIGHT",  // or "HOTEL"
+  "provider": "Amadeus",
+  "bookingReference": "temp_1234567890_abc",
+  "price": 120.50,
+  "currency": "EUR",
+  "searchParams": "{\"dates\":{\"from\":\"2026-01-10\"},\"location\":{\"from\":\"LON\",\"to\":\"PAR\"}}",
+  "rawPayload": "{...full Amadeus API response...}"
+}
+
+Response:
+{
+  "id": 456,
+  "bookingType": "FLIGHT",
+  "provider": "Amadeus",
+  "price": 120.50,
+  "currency": "EUR",
+  "searchParams": "...",
+  "rawPayload": "...",
+  "createdDate": "2025-12-21T10:30:00Z"
+}
+```
+
+#### 2. Get Bookings by Trip
+
+```
+GET /api/trips/{tripId}/bookings
+Authorization: Bearer {token}
+
+Response:
+[
+  {
+    "id": 456,
+    "bookingType": "FLIGHT",
+    "provider": "Amadeus",
+    "price": 120.50,
+    "currency": "EUR",
+    "searchParams": "...",
+    "rawPayload": "...",
+    "createdDate": "2025-12-21T10:30:00Z"
+  }
+]
+
+Note: Should return empty array [] or 404 if no bookings exist. Frontend handles both gracefully.
+```
+
+    "searchParams": "...",
+    "rawPayload": "...",
+    "createdDate": "2025-12-21T10:30:00Z"
+
+}
+]
+
+```
+
+#### 3. Get Single Booking
+
+```
+
+GET /api/bookings/{bookingId}
+Authorization: Bearer {token}
+
+Response: Same as create booking response
+
+```
+
+#### 4. Delete Booking
+
+```
+
+DELETE /api/bookings/{bookingId}
+Authorization: Bearer {token}
+
+Response: 204 No Content
+
+````
+
+### Backend Data Model
+
+Your `Booking` entity should have these fields:
+
+```java
+@Entity
+public class Booking {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "trip_id")
+    private Trip trip;
+
+    @Enumerated(EnumType.STRING)
+    private BookingType bookingType; // FLIGHT, HOTEL, OTHER
+
+    private String provider; // "Amadeus"
+
+    private String bookingReference;
+
+    private BigDecimal price;
+
+    private String currency;
+
+    @Column(columnDefinition = "TEXT")
+    private String searchParams; // JSON string
+
+    @Column(columnDefinition = "TEXT")
+    private String rawPayload; // Full Amadeus response JSON
+
+    @CreatedDate
+    private LocalDateTime createdDate;
+}
+````
+
+### Frontend Implementation
+
+The frontend uses three key files for backend integration:
+
+1. **`src/services/apiBooking.ts`**:
+
+   - Handles all HTTP calls to backend `/api/bookings` endpoints
+   - Converts between frontend `SavedBookingOption` and backend `BookingResponse`
+   - Uses axios with authentication
+
+2. **`src/components/bookings/externalBookingService.ts`**:
+
+   - Manages Amadeus API calls (flights, hotels, locations)
+   - Uses `apiBooking` service to persist bookings to backend
+   - Implements fallback to localStorage if backend is unavailable
+
+3. **`src/types/booking.ts`**:
+   - Defines TypeScript interfaces for bookings
+   - Includes `backendId` field to track synced bookings
+
+### Fallback Strategy
+
+The system implements a **graceful degradation** pattern:
+
+```
+Primary:   Backend Database (persistent, reliable)
+            ↓ (if backend fails)
+Fallback:  LocalStorage (temporary, client-side only)
+```
+
+This ensures users can still save bookings even if the backend is temporarily down, though they'll only persist locally until the backend is available again.
