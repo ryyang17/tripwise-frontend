@@ -195,6 +195,7 @@ const Itinerary: React.FC<ItineraryProps> = ({
             {/* Route Planner */}
             <RoutePlanner
               theme={theme}
+              tripId={realTripId}
               tripDestination={tripDestination}
               tripDestinationCoords={tripDestinationCoords}
               activities={activitiesForRoute}

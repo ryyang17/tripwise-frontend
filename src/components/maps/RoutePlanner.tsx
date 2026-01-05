@@ -1,12 +1,16 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, X, MapPin, Route, Clock, Navigation } from 'lucide-react';
+import { Plus, X, MapPin, Route, Clock, Navigation, Save, FolderOpen } from 'lucide-react';
 import LeafletMapComponent from './LeafletMapComponent';
 import { Location } from '../../types/itinerary';
 import { Theme } from '../../types';
 import { RouteService } from '../../services/routeService';
+import { useMap } from '../../hooks/useMap';
+import { MapState } from '../../types/map';
+import { parseMapState } from '../../services/apiMap';
 
 interface RoutePlannerProps {
   theme: Theme;
+  tripId?: number; // Add tripId for saving maps
   tripDestination?: string;
   tripDestinationCoords?: { lat: number; lng: number };
   activities?: Array<{
@@ -36,6 +40,7 @@ interface RouteInfo {
 
 const RoutePlanner: React.FC<RoutePlannerProps> = ({
   theme,
+  tripId,
   tripDestination,
   tripDestinationCoords,
   activities = [],
@@ -46,6 +51,19 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
   const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
   const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
   const [isCalculatingRoute, setIsCalculatingRoute] = useState(false);
+  const [currentMapId, setCurrentMapId] = useState<number | null>(null);
+  const [showSaveSuccess, setShowSaveSuccess] = useState(false);
+  const [showLoadModal, setShowLoadModal] = useState(false);
+
+  // Use the map hook for backend integration
+  const {
+    maps,
+    loading: mapLoading,
+    error: mapError,
+    createMap,
+    updateMap,
+    loadMapsByTrip
+  } = useMap();
 
   // Initialize with trip destination if available
   useEffect(() => {
@@ -167,6 +185,84 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
     }
   };
 
+  // Load maps for this trip on mount
+  useEffect(() => {
+    if (tripId) {
+      loadMapsByTrip(tripId);
+    }
+  }, [tripId, loadMapsByTrip]);
+
+  // Save map to backend
+  const handleSaveMap = async () => {
+    if (!tripId) {
+      alert('Cannot save map: No trip ID provided');
+      return;
+    }
+
+    const mapState: MapState = {
+      waypoints: waypoints.map(wp => ({
+        id: wp.id,
+        name: wp.name,
+        lat: wp.location.latitude!,
+        lng: wp.location.longitude!,
+        order: wp.order
+      })),
+      routeInfo: routeInfo ? {
+        totalDistance: routeInfo.totalDistance,
+        totalDuration: routeInfo.totalDuration,
+        instructions: routeInfo.instructions
+      } : undefined,
+      provider: 'openrouteservice'
+    };
+
+    try {
+      if (currentMapId) {
+        // Update existing map
+        await updateMap(currentMapId, mapState);
+      } else {
+        // Create new map
+        const newMap = await createMap(tripId, mapState);
+        if (newMap) {
+          setCurrentMapId(newMap.id);
+        }
+      }
+      setShowSaveSuccess(true);
+      setTimeout(() => setShowSaveSuccess(false), 3000);
+    } catch (err) {
+      console.error('Failed to save map:', err);
+    }
+  };
+
+  // Load a saved map
+  const handleLoadMap = (mapId: number) => {
+    const selectedMap = maps.find(m => m.id === mapId);
+    if (selectedMap) {
+      const mapState = parseMapState(selectedMap);
+      if (mapState) {
+        // Restore waypoints
+        const restoredWaypoints: Waypoint[] = mapState.waypoints.map(wp => ({
+          id: wp.id,
+          name: wp.name,
+          location: {
+            address: wp.name,
+            latitude: wp.lat,
+            longitude: wp.lng
+          },
+          order: wp.order
+        }));
+        setWaypoints(restoredWaypoints);
+        
+        // Restore route info
+        if (mapState.routeInfo) {
+          setRouteInfo(mapState.routeInfo);
+        }
+        
+        setCurrentMapId(selectedMap.id);
+        setShowLoadModal(false);
+      }
+    }
+  };
+
   // Prepare markers for map
   const markers = waypoints.map((waypoint, index) => ({
     position: {
@@ -215,19 +311,120 @@ const RoutePlanner: React.FC<RoutePlannerProps> = ({
               {activities.filter(a => a.locationDetails?.latitude && a.locationDetails?.longitude).length} of {activities.length} activities have location data
             </p>
           )}
+          {showSaveSuccess && (
+            <p className="text-xs mt-1 text-green-500">✓ Map saved successfully!</p>
+          )}
+          {mapError && (
+            <p className="text-xs mt-1 text-red-500">Error: {mapError}</p>
+          )}
         </div>
-        <button
-          onClick={() => setIsAddingWaypoint(true)}
-          className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
-            theme === 'dark'
-              ? 'bg-blue-600 hover:bg-blue-700 text-white'
-              : 'bg-blue-500 hover:bg-blue-600 text-white'
-          } transition-colors`}
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Location</span>
-        </button>
+        <div className="flex space-x-2">
+          {tripId && (
+            <>
+              <button
+                onClick={() => setShowLoadModal(true)}
+                disabled={mapLoading}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
+                  theme === 'dark'
+                    ? 'bg-gray-600 hover:bg-gray-700 text-white disabled:bg-gray-800'
+                    : 'bg-gray-500 hover:bg-gray-600 text-white disabled:bg-gray-400'
+                } transition-colors`}
+                title="Load saved map"
+              >
+                <FolderOpen className="w-4 h-4" />
+                <span>Saved Routes</span>
+              </button>
+              <button
+                onClick={handleSaveMap}
+                disabled={mapLoading || waypoints.length === 0}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
+                  theme === 'dark'
+                    ? 'bg-green-600 hover:bg-green-700 text-white disabled:bg-gray-800'
+                    : 'bg-green-500 hover:bg-green-600 text-white disabled:bg-gray-400'
+                } transition-colors`}
+                title="Save map to backend"
+              >
+                <Save className="w-4 h-4" />
+                <span>{currentMapId ? 'Update' : 'Save'}</span>
+              </button>
+            </>
+          )}
+          <button
+            onClick={() => setIsAddingWaypoint(true)}
+            className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${
+              theme === 'dark'
+                ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                : 'bg-blue-500 hover:bg-blue-600 text-white'
+            } transition-colors`}
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Location</span>
+          </button>
+        </div>
       </div>
+
+      {/* Load Modal */}
+      {showLoadModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className={`rounded-lg p-6 max-w-md w-full mx-4 ${
+            theme === 'dark' ? 'bg-slate-800' : 'bg-white'
+          }`}>
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-lg font-bold">Load Saved Map</h3>
+              <button
+                onClick={() => setShowLoadModal(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {maps.length === 0 ? (
+              <p className={`text-center py-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                No saved maps found for this trip.
+              </p>
+            ) : (
+              <div className="space-y-2 max-h-96 overflow-y-auto">
+                {maps.map((map) => (
+                  <button
+                    key={map.id}
+                    onClick={() => handleLoadMap(map.id)}
+                    className={`w-full text-left p-3 rounded-lg border ${
+                      currentMapId === map.id
+                        ? theme === 'dark'
+                          ? 'bg-blue-900 border-blue-600'
+                          : 'bg-blue-100 border-blue-500'
+                        : theme === 'dark'
+                        ? 'bg-slate-700 border-slate-600 hover:bg-slate-600'
+                        : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                    } transition-colors`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-sm">
+                          {map.location || 'Untitled Map'}
+                        </p>
+                      </div>
+                      {currentMapId === map.id && (
+                        <span className="text-blue-500 text-xs"> Current</span>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+            <button
+              onClick={() => setShowLoadModal(false)}
+              className={`w-full mt-4 px-4 py-2 rounded-lg ${
+                theme === 'dark'
+                  ? 'bg-slate-600 hover:bg-slate-500 text-white'
+                  : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
+              } transition-colors`}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Waypoints List */}

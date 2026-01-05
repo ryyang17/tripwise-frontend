@@ -22,6 +22,14 @@ export type {
   LocationSearchResponse
 } from './booking';
 
+// Re-export Map types
+export type {
+  MapData,
+  CreateMapRequest,
+  MapResponse,
+  MapState
+} from './map';
+
 // Helper function to safely convert string to Transportation type
 export const toTransportation = (value: string | Transportation): Transportation => {
   const validTransportations: Transportation[] = ['plane', 'car', 'bus', 'train'];

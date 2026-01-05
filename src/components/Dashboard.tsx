@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Theme } from '../types';
-import { Plane, Building2, MapPin, Calendar, TrendingDown, Map, Navigation, LogOut } from 'lucide-react';
+import { Plane, User, Wallet, MapPin, Calendar, Map, Navigation, LogOut, Tag } from 'lucide-react';
 import BookingIntegration from './bookings/BookingIntegration';
 import RoutePlanner from './maps/RoutePlanner';
 import Logo from '../Logo.png';
@@ -63,13 +63,26 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
         <nav className="dashboard-nav">
           <img src={Logo} alt="TripWise" className="dashboard-nav-logo" />
           <div className="dashboard-nav-links">
-            <Link to="/profile" className="dashboard-nav-btn">Profile</Link>
-            <Link to="/budget/overview" className="dashboard-nav-btn">Budget</Link>
-            <Link to="/bookings" className="dashboard-nav-btn">
-              <Plane size={16} style={{ display: 'inline', marginRight: '6px' }} />
-              Bookings
+            <Link to="/profile" className="dashboard-nav-btn">
+              <User size={16} style={{ display: 'inline', marginRight: '6px' }} />
+              Profile
             </Link>
-            <Link to="/categories" className="dashboard-nav-btn">Categories</Link>
+            <Link to="/budget/overview" className="dashboard-nav-btn">
+              <Wallet size={16} style={{ display: 'inline', marginRight: '6px' }} />
+              Budget
+            </Link>
+              <Link to="/bookings" className="dashboard-nav-btn">
+                <Plane size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                Booking
+              </Link>
+              <Link to="/maps" className="dashboard-nav-btn">
+                <Map size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                Map
+              </Link>
+              <Link to="/categories" className="dashboard-nav-btn">
+                <Tag size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                Expense Category
+              </Link>
             <button 
               type="button" 
               className="dashboard-nav-btn" 
@@ -236,7 +249,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
                 </p>
               </div>
             </div>
-            <TrendingDown style={{ width: '24px', height: '24px', color: '#4caf50' }} />
+            <Wallet style={{ width: '24px', height: '24px', color: '#4caf50' }} />
           </div>
 
           {trips.length > 0 ? (
@@ -323,7 +336,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
             </div>
           ) : (
             <div style={{ textAlign: 'center', padding: '40px 0' }}>
-              <Building2 style={{ width: '48px', height: '48px', margin: '0 auto 16px', color: '#d0d0d0' }} />
+              <User style={{ width: '48px', height: '48px', margin: '0 auto 16px', color: '#d0d0d0' }} />
               <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '8px' }}>
                 No trips yet
               </h3>
@@ -528,7 +541,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
             </div>
           ) : (
             <div style={{ textAlign: 'center', padding: '40px 0' }}>
-              <Building2 style={{ width: '48px', height: '48px', margin: '0 auto 16px', color: '#d0d0d0' }} />
+              <User style={{ width: '48px', height: '48px', margin: '0 auto 16px', color: '#d0d0d0' }} />
               <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '8px' }}>
                 No trips yet
               </h3>
@@ -601,6 +614,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
               <div style={{ padding: '24px' }}>
                 <RoutePlanner
                   theme={theme}
+                  tripId={selectedTripForMaps.tripId}
                   tripDestination={selectedTripForMaps.destination}
                   tripDestinationCoords={selectedTripForMaps.coordinates}
                 />
