@@ -64,6 +64,7 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
   });
   const [flightResults, setFlightResults] = useState<FlightOffer[]>([]);
   const [flightSearchMeta, setFlightSearchMeta] = useState<any>(null);
+  const [isRealApiData, setIsRealApiData] = useState(true); // Track if data is from real API
 
   // Hotel search state
   const [hotelParams, setHotelParams] = useState<HotelSearchParams>({
@@ -159,13 +160,24 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
         travelClass: flightParams.travelClass || 'ECONOMY'
       });
       
+      // Check if we have API credentials
+      const apiStatus = ExternalBookingService.getApiStatus();
+      setIsRealApiData(apiStatus.hasCredentials && apiStatus.canMakeRealCalls);
+      
       const response = await ExternalBookingService.searchFlights({
         ...flightParams,
         travelClass: flightParams.travelClass || 'ECONOMY'
       });
       
       console.log('Flight search response:', response);
-      setFlightResults(response.data || []);
+      
+      // Filter flights to show only those matching the destination airport
+      const filteredFlights = (response.data || []).filter(flight => {
+        const lastSegment = flight.itineraries[0]?.segments[flight.itineraries[0].segments.length - 1];
+        return lastSegment?.arrival.iataCode === flightParams.destination;
+      });
+      
+      setFlightResults(filteredFlights);
       setFlightSearchMeta(response.meta || null);
       
       if (response.data?.length === 0) {
@@ -323,6 +335,10 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
       setSavedBookings(prev => [...prev, savedBooking]);
       setSearchSuccess(`${type === 'flight' ? 'Flight' : 'Hotel'} saved successfully!`);
       setTimeout(() => setSearchSuccess(null), 3000);
+      
+      // Reload bookings from backend to ensure UI is up to date
+      await loadSavedBookings();
+      
       onBookingSaved?.(savedBooking);
     } catch (error) {
       console.error('Failed to save booking option:', error);
@@ -544,70 +560,93 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <div>
-                <label className="block text-sm font-medium mb-1">From</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <MapPin className="w-4 h-4" />
+                  Departure Airport *
+                </label>
                 <div className="relative">
                   <input
                     type="text"
                     className={`w-full px-3 py-2 pr-10 border rounded-md ${themeClasses.input}`}
-                    placeholder="e.g., New York, JFK, LAX"
+                    placeholder="JFK, LAX, AMS (3-letter code)"
                     value={flightParams.origin}
                     onChange={(e) => {
                       setFlightParams(prev => ({ ...prev, origin: e.target.value }));
                       searchLocations(e.target.value);
                     }}
                     onFocus={() => searchLocations(flightParams.origin)}
+                    required
                   />
                   <MapPin className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
-                <div className="text-xs opacity-60 mt-1">Airport code or city name</div>
+                <div className="text-xs opacity-60 mt-1">✈️ Enter airport code (e.g., JFK for New York)</div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">To</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <MapPin className="w-4 h-4" />
+                  Arrival Airport *
+                </label>
                 <div className="relative">
                   <input
                     type="text"
                     className={`w-full px-3 py-2 pr-10 border rounded-md ${themeClasses.input}`}
-                    placeholder="e.g., London, Paris, CDG"
+                    placeholder="LHR, CDG, BCN (3-letter code)"
                     value={flightParams.destination}
                     onChange={(e) => {
                       setFlightParams(prev => ({ ...prev, destination: e.target.value }));
                       searchLocations(e.target.value);
                     }}
+                    required
                   />
                   <MapPin className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
-                <div className="text-xs opacity-60 mt-1">Airport code or city name</div>
+                <div className="text-xs opacity-60 mt-1">🌍 Enter destination airport (e.g., LHR for London)</div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Departure</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  Departure Date *
+                </label>
                 <div className="relative">
                   <input
                     type="date"
                     className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
                     value={flightParams.departureDate}
                     onChange={(e) => setFlightParams(prev => ({ ...prev, departureDate: e.target.value }))}
+                    min={new Date().toISOString().split('T')[0]}
+                    required
                   />
                   <Calendar className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">📅 When do you want to depart?</div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Return (optional)</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  Return Date
+                  <span className="text-xs font-normal opacity-60">(Optional)</span>
+                </label>
                 <div className="relative">
                   <input
                     type="date"
                     className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
                     value={flightParams.returnDate || ''}
                     onChange={(e) => setFlightParams(prev => ({ ...prev, returnDate: e.target.value }))}
+                    min={flightParams.departureDate || new Date().toISOString().split('T')[0]}
                   />
                   <Calendar className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">🔄 Leave empty for one-way trip</div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Adults</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <Users className="w-4 h-4" />
+                  Number of Adults *
+                </label>
                 <div className="relative">
                   <input
                     type="number"
@@ -616,9 +655,11 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                     className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
                     value={flightParams.adults}
                     onChange={(e) => setFlightParams(prev => ({ ...prev, adults: parseInt(e.target.value) || 1 }))}
+                    required
                   />
                   <Users className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">👥 Age 18+ (Max 9 passengers)</div>
               </div>
 
               <div>
@@ -678,6 +719,41 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
           {/* Flight Results */}
           {flightResults.length > 0 && (
             <div className="space-y-4">
+              {/* Data Source Indicator */}
+              <div className={`p-3 rounded-lg border ${
+                isRealApiData 
+                  ? (theme === 'dark' ? 'bg-green-900/20 border-green-800' : 'bg-green-50 border-green-200')
+                  : (theme === 'dark' ? 'bg-orange-900/20 border-orange-800' : 'bg-orange-50 border-orange-200')
+              }`}>
+                <div className="flex items-center gap-2">
+                  {isRealApiData ? (
+                    <>
+                      <CheckCircle className={`w-5 h-5 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`} />
+                      <div>
+                        <div className={`font-semibold ${theme === 'dark' ? 'text-green-300' : 'text-green-700'}`}>
+                          ✅ Live Data from Amadeus API
+                        </div>
+                        <div className={`text-sm ${theme === 'dark' ? 'text-green-200' : 'text-green-600'}`}>
+                          Real-time flight prices and availability from external API
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className={`w-5 h-5 ${theme === 'dark' ? 'text-orange-400' : 'text-orange-600'}`} />
+                      <div>
+                        <div className={`font-semibold ${theme === 'dark' ? 'text-orange-300' : 'text-orange-700'}`}>
+                          ⚠️ Demo/Mock Data
+                        </div>
+                        <div className={`text-sm ${theme === 'dark' ? 'text-orange-200' : 'text-orange-600'}`}>
+                          API credentials not configured - showing sample data for demonstration
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold">Flight Options ({flightResults.length})</h3>
                 {flightSearchMeta?.bestPriceAnalysis && (
@@ -694,7 +770,9 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
               </div>
               
               {flightResults.map((flight) => {
-                const segment = flight.itineraries[0]?.segments[0];
+                const firstSegment = flight.itineraries[0]?.segments[0];
+                const lastSegment = flight.itineraries[0]?.segments[flight.itineraries[0].segments.length - 1];
+                const totalStops = flight.itineraries[0]?.segments.length - 1;
                 const isSaved = savedBookings.some(b => b.type === 'flight' && (b.externalData as FlightOffer).id === flight.id);
                 const price = parseFloat(flight.price.total);
                 
@@ -721,8 +799,9 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                       <div className="flex-1 pr-4">
                         <div className="flex items-center gap-4 mb-3">
                           <div className="text-lg font-semibold flex items-center gap-2">
-                            {segment?.departure.iataCode} → {segment?.arrival.iataCode}
-                            {segment?.numberOfStops === 0 ? (
+                            {firstSegment?.departure.iataCode} → {lastSegment?.arrival.iataCode}
+                            {firstSegment?.departure.iataCode} → {lastSegment?.arrival.iataCode}
+                            {totalStops === 0 ? (
                               <span className={`text-xs px-2 py-1 rounded-full ${
                                 theme === 'dark' ? 'bg-green-800 text-green-200' : 'bg-green-100 text-green-700'
                               }`}>
@@ -732,7 +811,7 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                               <span className={`text-xs px-2 py-1 rounded-full ${
                                 theme === 'dark' ? 'bg-orange-800 text-orange-200' : 'bg-orange-100 text-orange-700'
                               }`}>
-                                {segment?.numberOfStops} stop{(segment?.numberOfStops || 0) > 1 ? 's' : ''}
+                                {totalStops} stop{totalStops > 1 ? 's' : ''}
                               </span>
                             )}
                           </div>
@@ -743,9 +822,9 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                         </div>
                         
                         <div className="text-sm opacity-70 mb-2 flex items-center gap-2">
-                          <span>Flight {segment?.carrierCode}{segment?.number}</span>
+                          <span>Flight {firstSegment?.carrierCode}{firstSegment?.number}</span>
                           <span>•</span>
-                          <span>{segment?.aircraft.code}</span>
+                          <span>{firstSegment?.aircraft.code}</span>
                           <span>•</span>
                           <span className={`flex items-center gap-1 ${
                             flight.numberOfBookableSeats <= 3 
@@ -760,13 +839,13 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                         <div className="grid grid-cols-2 gap-4 text-sm">
                           <div>
                             <div className="font-medium opacity-80">Departure</div>
-                            <div>{new Date(segment?.departure.at || '').toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
-                            <div className="text-xs opacity-60">{new Date(segment?.departure.at || '').toLocaleDateString()}</div>
+                            <div>{new Date(firstSegment?.departure.at || '').toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            <div className="text-xs opacity-60">{new Date(firstSegment?.departure.at || '').toLocaleDateString()}</div>
                           </div>
                           <div>
                             <div className="font-medium opacity-80">Arrival</div>
-                            <div>{new Date(segment?.arrival.at || '').toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
-                            <div className="text-xs opacity-60">{new Date(segment?.arrival.at || '').toLocaleDateString()}</div>
+                            <div>{new Date(lastSegment?.arrival.at || '').toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            <div className="text-xs opacity-60">{new Date(lastSegment?.arrival.at || '').toLocaleDateString()}</div>
                           </div>
                         </div>
                         
@@ -782,6 +861,17 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                           }`}>
                             Fare: {flight.travelerPricings[0]?.fareDetailsBySegment[0]?.fareBasis}
                           </span>
+                        </div>
+
+                        {/* Route Segments */}
+                        <div className="flex items-center gap-2 text-xs mt-1 opacity-80">
+                          {flight.itineraries[0]?.segments.map((seg, idx, arr) => (
+                            <React.Fragment key={idx}>
+                              <span>{seg.departure.iataCode}</span>
+                              <span>→</span>
+                              {idx === arr.length - 1 ? <span>{seg.arrival.iataCode}</span> : null}
+                            </React.Fragment>
+                          ))}
                         </div>
                       </div>
                       
@@ -889,22 +979,29 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
               <div>
-                <label className="block text-sm font-medium mb-1">City/Location</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <MapPin className="w-4 h-4" />
+                  City/Location *
+                </label>
                 <div className="relative">
                   <input
                     type="text"
                     className={`w-full px-3 py-2 pr-10 border rounded-md ${themeClasses.input}`}
-                    placeholder="e.g., London, Paris, NYC"
+                    placeholder="NYC, LON, PAR (3-letter code)"
                     value={hotelParams.cityCode}
                     onChange={(e) => setHotelParams(prev => ({ ...prev, cityCode: e.target.value }))}
+                    required
                   />
                   <MapPin className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
-                <div className="text-xs opacity-60 mt-1">City code or city name</div>
+                <div className="text-xs opacity-60 mt-1">🏛️ Enter city code (e.g., LON for London)</div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Check-in</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  Check-in Date *
+                </label>
                 <div className="relative">
                   <input
                     type="date"
@@ -912,13 +1009,18 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                     value={hotelParams.checkInDate}
                     onChange={(e) => setHotelParams(prev => ({ ...prev, checkInDate: e.target.value }))}
                     min={new Date().toISOString().split('T')[0]}
+                    required
                   />
                   <Calendar className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">📍 When do you arrive?</div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Check-out</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  Check-out Date *
+                </label>
                 <div className="relative">
                   <input
                     type="date"
@@ -926,13 +1028,18 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                     value={hotelParams.checkOutDate}
                     onChange={(e) => setHotelParams(prev => ({ ...prev, checkOutDate: e.target.value }))}
                     min={hotelParams.checkInDate || new Date().toISOString().split('T')[0]}
+                    required
                   />
                   <Calendar className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">🚪 When do you leave?</div>
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1">Rooms</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <Building2 className="w-4 h-4" />
+                  Number of Rooms *
+                </label>
                 <div className="relative">
                   <input
                     type="number"
@@ -941,16 +1048,21 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                     className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
                     value={hotelParams.roomQuantity}
                     onChange={(e) => setHotelParams(prev => ({ ...prev, roomQuantity: parseInt(e.target.value) || 1 }))}
+                    required
                   />
                   <Building2 className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
+                <div className="text-xs opacity-60 mt-1">🚪 How many rooms? (Max 5)</div>
               </div>
             </div>
 
             {/* Guests Section */}
             <div className="grid grid-cols-1 gap-4 mb-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Adults (18+ years)</label>
+                <label className="text-sm font-medium mb-1 flex items-center gap-2">
+                  <Users className="w-4 h-4" />
+                  Number of Guests *
+                </label>
                 <div className="relative">
                   <input
                     type="number"
@@ -959,10 +1071,11 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                     className={`w-full px-3 py-2 border rounded-md ${themeClasses.input}`}
                     value={hotelParams.adults}
                     onChange={(e) => setHotelParams(prev => ({ ...prev, adults: parseInt(e.target.value) || 1 }))}
+                    required
                   />
                   <Users className="absolute right-3 top-2.5 w-4 h-4 opacity-50" />
                 </div>
-                <div className="text-xs opacity-60 mt-1">Number of adult guests per room</div>
+                <div className="text-xs opacity-60 mt-1">👥 Adults age 18+ per room (Max 8)</div>
               </div>
             </div>
 

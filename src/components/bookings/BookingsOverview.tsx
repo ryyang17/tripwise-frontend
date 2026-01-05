@@ -5,7 +5,6 @@ import {
   Building2, 
   Calendar, 
   MapPin, 
-  DollarSign, 
   Trash2, 
   Plus,
   BookmarkCheck,
@@ -17,6 +16,7 @@ import { useTrips } from '../../hooks/useTrip';
 import apiBooking from '../../services/apiBooking';
 import { SavedBookingOption } from '../../types/booking';
 import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
+import BookingIntegration from './BookingIntegration';
 
 interface BookingsOverviewProps {
   theme: 'dark' | 'light';
@@ -45,6 +45,25 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
     bookingTitle?: string;
     tripId?: number;
   }>({ isOpen: false });
+  const [showBookingIntegration, setShowBookingIntegration] = useState<null | number>(null);
+
+  const handleBookingSaved = async (booking: SavedBookingOption) => {
+    // Refresh bookings for the specific trip
+    try {
+      const bookings = await apiBooking.getBookingsByTrip(booking.tripId);
+      setTripsWithBookings(prev =>
+        prev.map(trip =>
+          trip.tripId === booking.tripId
+            ? { ...trip, bookings }
+            : trip
+        )
+      );
+      // Close the booking integration panel
+      setShowBookingIntegration(null);
+    } catch (error) {
+      console.error('Failed to refresh bookings:', error);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -58,11 +77,13 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
       try {
         // Fetch trips first
         await fetchTrips();
+        // Don't set loading to false here - let the bookings effect handle it
       } catch (err) {
         if (mounted) {
           console.error('Error fetching trips:', err);
-          setError('Failed to load trips');
+          setError('Failed to load trips. Please check if you have any trips created.');
           setLoading(false);
+          setTripsWithBookings([]);
         }
       }
     };
@@ -72,15 +93,25 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
     return () => {
       mounted = false;
     };
-  }, [fetchTrips]); // Run on mount and when fetchTrips changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run only on mount
 
   
   useEffect(() => {
     let mounted = true;
 
     const loadBookings = async () => {
-      if (!mounted || !trips || trips.length === 0) {
-        if (mounted && trips && trips.length === 0) {
+      if (!mounted) return;
+      
+      // If trips is null/undefined, still loading trips
+      if (trips === null || trips === undefined) {
+        return;
+      }
+      
+      // If no trips exist, stop loading
+      if (trips.length === 0) {
+        if (mounted) {
+          setTripsWithBookings([]);
           setLoading(false);
         }
         return;
@@ -118,8 +149,8 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
         }
       } catch (err) {
         if (mounted) {
-          setError('Failed to load bookings');
           console.error('Error loading bookings:', err);
+          setError('Failed to load bookings. Some trips may not be accessible.');
           setLoading(false);
         }
       }
@@ -273,11 +304,20 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
               Create a trip first to start adding bookings
             </p>
             <button
-              onClick={() => navigate('/trips/create')}
+              onClick={() => setShowBookingIntegration(0)}
               className={`${themeClasses.button} text-white px-6 py-2 rounded-md font-medium`}
             >
               Create Your First Trip
             </button>
+            {showBookingIntegration === 0 && (
+              <div className="mt-8">
+                <BookingIntegration 
+                  theme={theme} 
+                  tripId={0}
+                  onBookingSaved={handleBookingSaved}
+                />
+              </div>
+            )}
           </div>
         ) : (
           <div className="space-y-6">
@@ -306,7 +346,6 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
                       </div>
                       {trip.bookings.length > 0 && (
                         <div className="flex items-center gap-1">
-                          <DollarSign className="w-4 h-4" />
                           <span className="font-semibold">
                             {formatPrice(getTotalBookingPrice(trip.bookings))}
                           </span>
@@ -317,7 +356,7 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
 
                   <div className="flex gap-2">
                     <button
-                      onClick={() => navigate(`/trips/edit/${trip.tripId}`)}
+                      onClick={() => setShowBookingIntegration(trip.tripId)}
                       className={`px-4 py-2 rounded-md font-medium transition-colors ${
                         theme === 'dark'
                           ? 'bg-slate-700 hover:bg-slate-600 text-white'
@@ -340,11 +379,23 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
                       No bookings yet for this trip
                     </p>
                     <button
-                      onClick={() => navigate(`/trips/edit/${trip.tripId}`)}
+                      onClick={() => setShowBookingIntegration(trip.tripId)}
                       className={`${themeClasses.button} text-white px-4 py-2 rounded-md text-sm font-medium`}
                     >
                       Add First Booking
                     </button>
+                    {showBookingIntegration === trip.tripId && (
+                      <div className="mt-8">
+                        <BookingIntegration
+                          theme={theme}
+                          tripId={trip.tripId}
+                          tripDestination={trip.destination}
+                          tripStartDate={trip.startDate}
+                          tripEndDate={trip.endDate}
+                          onBookingSaved={handleBookingSaved}
+                        />
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -422,6 +473,18 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
                         </div>
                       </div>
                     ))}
+                  </div>
+                )}
+                {showBookingIntegration === trip.tripId && (
+                  <div className="mt-8">
+                    <BookingIntegration
+                      theme={theme}
+                      tripId={trip.tripId}
+                      tripDestination={trip.destination}
+                      tripStartDate={trip.startDate}
+                      tripEndDate={trip.endDate}
+                      onBookingSaved={handleBookingSaved}
+                    />
                   </div>
                 )}
               </div>
