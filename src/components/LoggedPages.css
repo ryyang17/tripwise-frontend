@@ -27,6 +27,34 @@
   background: radial-gradient(circle at 80% 20%, rgba(250, 169, 53, 0.2), transparent 60%);
 }
 
+.dashboard-page--dark .dashboard-nav-btn {
+  color: var(--dark-text);
+}
+
+.dashboard-page--dark .dashboard-nav-btn:hover {
+  background: rgba(250, 169, 53, 0.2);
+  color: #faa935;
+}
+
+.dashboard-page--dark .btn-primary--outline {
+  color: var(--dark-text);
+  border-color: rgba(250, 169, 53, 0.3);
+}
+
+.dashboard-page--dark .btn-primary--outline:hover {
+  background: rgba(250, 169, 53, 0.15);
+  border-color: #faa935;
+}
+
+.dashboard-card {
+  transition: all 0.3s ease;
+}
+
+.dashboard-card--dark {
+  background: #2a3142 !important;
+  color: var(--dark-text);
+}
+
 .dashboard-hero {
   position: relative;
   width: 100%;
@@ -192,6 +220,29 @@
   background: #ffffff;
   color: var(--heading-color);
   font-family: 'Montserrat', 'Poppins', 'Jost', sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.trips-page--dark {
+  background: var(--dark-bg);
+  color: var(--dark-text);
+}
+
+.trips-page--dark .trips-header {
+  background: var(--dark-bg);
+}
+
+.trips-page--dark .trips-header-gradient {
+  background: linear-gradient(135deg, #1a1f2a 0%, #252d3a 50%, #1f2837 100%);
+}
+
+.trips-page--dark .trips-header-accent {
+  background: radial-gradient(circle at 80% 20%, rgba(250, 169, 53, 0.2), transparent 60%);
+}
+
+.trips-page--dark .trips-title,
+.trips-page--dark .trips-subtitle {
+  color: var(--dark-text);
 }
 
 .trips-header {
@@ -199,6 +250,7 @@
   width: 100%;
   overflow: hidden;
   padding: 60px 0 80px;
+  transition: background 0.3s ease;
 }
 
 .trips-header-gradient {
