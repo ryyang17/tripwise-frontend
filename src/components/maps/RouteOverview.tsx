@@ -51,12 +51,12 @@ const RouteOverview: React.FC<RouteOverviewProps> = ({ theme, userId }) => {
   const navigate = useNavigate();
   useAuth();
   const { trips, fetchTrips } = useTrips(userId);
-  const { maps, loading: mapLoading, deleteMap, loadMapsByTrip } = useMap();
+  const { maps, deleteMap, loadMapsByTrip } = useMap();
   const [tripsWithRoutes, setTripsWithRoutes] = useState<TripRoute[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showRoutePlanner, setShowRoutePlanner] = useState<number | null>(null);
-  const [selectedMapId, setSelectedMapId] = useState<number | null>(null);
+  // Removed unused selectedMapId state
   const [deleteModal, setDeleteModal] = useState<{
     isOpen: boolean;
     mapId?: number;
@@ -206,19 +206,9 @@ const RouteOverview: React.FC<RouteOverviewProps> = ({ theme, userId }) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trips]); // Only depend on trips, not maps or loadMapsByTrip
 
-  const handleRouteSaved = async (tripId: number) => {
-    // Reload maps for this trip
-    try {
-      await loadMapsByTrip(tripId);
-      setShowRoutePlanner(null);
-      setSelectedMapId(null);
-    } catch (error) {
-      console.error('Failed to reload maps:', error);
-    }
-  };
 
   const handleViewMap = (tripId: number, mapId: number) => {
-    setSelectedMapId(mapId);
+    // setSelectedMapId(mapId); // Removed as selectedMapId is unused
     setShowRoutePlanner(tripId);
   };
 
@@ -370,7 +360,6 @@ const RouteOverview: React.FC<RouteOverviewProps> = ({ theme, userId }) => {
 
                   <button
                     onClick={() => {
-                      setSelectedMapId(null);
                       setShowRoutePlanner(trip.tripId);
                     }}
                     className={`${themeClasses.button} text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors`}
@@ -542,7 +531,7 @@ const RouteOverview: React.FC<RouteOverviewProps> = ({ theme, userId }) => {
                 <button
                   onClick={() => {
                     setShowRoutePlanner(null);
-                    setSelectedMapId(null);
+                    // setSelectedMapId(null); // Removed as selectedMapId is unused
                   }}
                   style={{
                     padding: '8px',

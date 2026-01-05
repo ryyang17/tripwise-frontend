@@ -22,8 +22,7 @@ interface BudgetWithExpenses extends Budget {
 
 const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }) => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { preferredCurrency } = useCurrency();
   const [budgetData, setBudgetData] = useState<BudgetWithExpenses[]>([]);
   const [loading, setLoading] = useState(true);
