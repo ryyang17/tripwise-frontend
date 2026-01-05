@@ -1,11 +1,3 @@
-:root {
-  --heading-color: #0b2727;
-  --text-color: #6e7074;
-  --secondary-color: #faa935;
-  --surface-color: #ffffff;
-  --border-color: rgba(14, 48, 48, 0.12);
-}
-
 .about-page {
   min-height: 100vh;
   background: var(--surface-color);

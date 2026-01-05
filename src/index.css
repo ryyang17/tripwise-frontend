@@ -1,3 +1,40 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ====================================
+   GLOBAL THEME VARIABLES
+   Consistente kleuren voor alle pagina's
+   ==================================== */
+:root {
+  /* Primary Colors - Oranje thema zoals Dashboard & HomePage */
+  --heading-color: #0b2727;
+  --text-color: #6e7074;
+  --secondary-color: #faa935;
+  --surface-color: #ffffff;
+  --border-color: rgba(14, 48, 48, 0.12);
+  
+  /* Orange Accents */
+  --orange-light: rgba(250, 169, 53, 0.15);
+  --orange-accent: rgba(250, 169, 53, 0.35);
+  
+  /* Gradients - Consistente achtergrond voor alle pagina's */
+  --page-gradient: linear-gradient(135deg, #fefefe 0%, #f5fbff 50%, #f9f0ff 100%);
+  
+  /* Dark Mode Colors */
+  --dark-bg: #0f1419;
+  --dark-bg-secondary: #1a1f2a;
+  --dark-bg-tertiary: #252d3a;
+  --dark-text: #e0e0e0;
+  --dark-text-secondary: #a0a0a0;
+  --dark-border: #3a4450;
+  
+  /* Layout */
+  --card-width: 544px;
+}
+
+/* Global font family voor consistentie */
+body {
+  font-family: 'Montserrat', 'Poppins', 'Jost', sans-serif;
+  color: var(--heading-color);
+}

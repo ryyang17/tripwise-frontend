@@ -49,13 +49,6 @@
   color: #fff;
   outline: none;
 }
-:root {
-  --heading-color: #0b2727;
-  --text-color: #6e7074;
-  --secondary-color: #faa935;
-  --card-width: 544px;
-  --page-gradient: linear-gradient(135deg, #fefefe 0%, #f5fbff 50%, #f9f0ff 100%);
-}
 
 .login-page {
   min-height: 100vh;

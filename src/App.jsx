@@ -29,6 +29,7 @@ import CreateCategory from './components/expenses/CreateCategory';
 import EditCategory from './components/expenses/EditCategory';
 import BudgetOverview from './components/budget/BudgetOverview';
 import BookingsOverview from './components/bookings/BookingsOverview';
+import RouteOverview from './components/maps/RouteOverview';
 import { useTrips } from './hooks/useTrip';
 import { useAuth } from './context/AuthContext';
 import { getBudget } from './services/apiBudget';
@@ -108,6 +109,7 @@ function AppContent() {
             <Route path="/budget/edit/:tripId/:budgetId" element={<EditBudget theme={theme} userId={userId} />} />
             <Route path="/budget/overview" element={<BudgetOverview {...appProps} userId={userId} />} />
             <Route path="/bookings" element={<BookingsOverview theme={theme} userId={userId} />} />
+            <Route path="/routes" element={<RouteOverview theme={theme} userId={userId} />} />
             <Route path="/expenses/:id" element={<ExpenseList theme={theme} userId={userId} />} />
             <Route path="/expenses/:id/create" element={<CreateExpense theme={theme} userId={userId} />} />
             <Route path="/expenses/:id/create-shared" element={<CreateSharedExpense theme={theme} userId={userId} />} />

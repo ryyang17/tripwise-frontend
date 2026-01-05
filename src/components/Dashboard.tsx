@@ -75,7 +75,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
                 <Plane size={16} style={{ display: 'inline', marginRight: '6px' }} />
                 Booking
               </Link>
-              <Link to="/maps" className="dashboard-nav-btn">
+              <Link to="/routes" className="dashboard-nav-btn">
                 <Map size={16} style={{ display: 'inline', marginRight: '6px' }} />
                 Map
               </Link>
