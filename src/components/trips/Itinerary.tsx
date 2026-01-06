@@ -29,8 +29,7 @@ const Itinerary: React.FC<ItineraryProps> = ({
   // Prioritize URL parameter over prop to ensure correct tripId
   const realTripId = params.id ? Number(params.id) : tripId;
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { activities, removeActivity } = useItinerary(realTripId);
   const { budget, fetchBudget } = useBudget();
   const [viewMode, setViewMode] = useState<'list' | 'map' | 'bookings'>('list');

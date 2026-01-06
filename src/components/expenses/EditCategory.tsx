@@ -12,8 +12,7 @@ const EditCategory: React.FC<EditCategoryProps> = ({ theme }) => {
   const { id } = useParams();
   const categoryId = Number(id);
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { categories, fetchCategories, updateCategory } = useExpenseCategory();
 
   const [form, setForm] = useState({

@@ -10,8 +10,7 @@ interface CreateCategoryProps {
 
 const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { createCategory } = useExpenseCategory();
 
   const [form, setForm] = useState({

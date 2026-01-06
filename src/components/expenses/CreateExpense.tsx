@@ -17,8 +17,7 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
   const { id } = useParams();
   const tripId = Number(id);
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { addExpense, expenses, fetchExpenses } = useExpense(tripId);
   const { categories, fetchActiveCategories } = useExpenseCategory();
   const { budget, fetchBudget } = useBudget();

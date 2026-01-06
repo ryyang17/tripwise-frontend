@@ -11,8 +11,7 @@ interface CategoryManagerProps {
 
 const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { categories, fetchCategories, deactivateCategory, loading } = useExpenseCategory();
   const [filter, setFilter] = useState<'all' | 'active' | 'inactive'>('active');
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; categoryId?: number; categoryName?: string }>({ isOpen: false });

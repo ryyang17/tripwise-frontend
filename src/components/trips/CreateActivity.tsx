@@ -12,8 +12,7 @@ import LeafletMapComponent from '../maps/LeafletMapComponent';
 const CreateActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
   const { id } = useParams();
   const tripId = Number(id);
-  const { user } = useAuth();
-  const userId = user?.userId;
+  useAuth();
   const { addActivity } = useItinerary(tripId);
   const { trip } = useSingleTrip(tripId);
   const { budget, fetchBudget } = useBudget();

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import { useState, useEffect, useCallback } from 'react';
 import { User, CreateUserRequest, UpdateUserRequest } from '../types/User';
 import * as userService from '../services/apiUser';
@@ -14,8 +15,8 @@ export const useUser = (userId?: number) => {
   // Simple client-side cache TTL (in ms)
   const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-  const getCacheKey = (id: number) => `user-cache:${id}`;
-  const readCachedUser = (id: number): User | null => {
+  const getCacheKey = useCallback((id: number) => `user-cache:${id}`, []);
+  const readCachedUser = useCallback((id: number): User | null => {
     try {
       const raw = localStorage.getItem(getCacheKey(id));
       if (!raw) return null;
@@ -25,8 +26,8 @@ export const useUser = (userId?: number) => {
     } catch {
       return null;
     }
-  };
-  const writeCachedUser = (id: number, data: User) => {
+  }, [getCacheKey, CACHE_TTL]);
+  const writeCachedUser = useCallback((id: number, data: User) => {
     try {
       localStorage.setItem(
         getCacheKey(id),
@@ -35,7 +36,7 @@ export const useUser = (userId?: number) => {
     } catch {
       // Ignore cache write errors
     }
-  };
+  }, [getCacheKey]);
 
   /**
    * Fetch all users
@@ -102,7 +103,7 @@ export const useUser = (userId?: number) => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [readCachedUser, writeCachedUser]);
 
   /**
    * Create a new user
