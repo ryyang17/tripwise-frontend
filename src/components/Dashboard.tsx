@@ -32,13 +32,18 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
   const [selectedTripForMaps, setSelectedTripForMaps] = useState<any>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    // Dynamically import gsap/all for TextPlugin
-    import('gsap/all').then(gsapAll => {
-      const gsap = gsapAll.gsap || gsapAll.default;
-      const TextPlugin = gsapAll.TextPlugin;
+    // Dynamically import gsap and TextPlugin
+    Promise.all([
+      import('gsap'),
+      import('gsap/TextPlugin')
+    ]).then(([gsapModule, TextPluginModule]) => {
+      const gsap = gsapModule.default || gsapModule.gsap;
+      const TextPlugin = TextPluginModule.default || TextPluginModule.TextPlugin;
+      
       if (TextPlugin) {
         gsap.registerPlugin(TextPlugin);
       }
+      
       if (titleRef.current) {
         const text = 'Welcome to Your Trip Planner';
         titleRef.current.textContent = '';
