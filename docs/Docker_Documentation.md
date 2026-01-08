@@ -10,21 +10,17 @@
 
 ## Initial Setup
 
-### 1. Get GitLab Access Token
+### Get GitLab Access Token
 
-**Option A: Personal Access Token**
+### 1. Personal Access Token**
 
 - Go to GitLab → User Settings → Access Tokens
 - Create new token with `read_registry` scope
 - Save the token (you won't see it again)
 
-**Option B: Deploy Token (recommended for servers)**
-
-- Go to Project → Settings → Repository → Deploy Tokens
-- Create token with `read_registry` scope
-- Copy both username and token
-
 ### 2. Login to GitLab Container Registry
+
+Note: You must have access to the GitLab project. If you do not, please contact the project owner to be added.
 
 ```bash
 docker login registry.gitlab.com -u <username>
