@@ -5,10 +5,39 @@ const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 // Create axios instance
 const api = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true, // Important for HttpOnly cookies
+  withCredentials: true, // Important for HttpOnly cookies and CSRF token
 });
 
 export const TOKEN_KEY = 'accessToken';
+
+// Get CSRF token from cookie
+function getCsrfToken(): string | null {
+  const cookies = document.cookie.split(';');
+  const csrfCookie = cookies.find(c => c.trim().startsWith('XSRF-TOKEN='));
+  if (csrfCookie) {
+    const token = csrfCookie.split('=')[1];
+    // Decode the token (Spring Security encodes it)
+    return decodeURIComponent(token);
+  }
+  return null;
+}
+
+// Request interceptor to add CSRF token to requests
+api.interceptors.request.use(
+  (config) => {
+    const token = getCsrfToken();
+    if (token) {
+      if (!config.headers) {
+        config.headers = {};
+      }
+      config.headers['X-XSRF-TOKEN'] = token;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 // Helper functions for token management
 export function saveAccessToken(token: string) {
