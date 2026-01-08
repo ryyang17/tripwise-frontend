@@ -1,70 +1,101 @@
-# Getting Started with Create React App
+# TripWise Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+TripWise is a modern travel planning web application that helps users organize trips, build collaborative itineraries, manage budgets, and track expenses—all in a beautiful, intuitive interface.
 
-## Available Scripts
+## ✨ Features
 
-In the project directory, you can run:
+- **Trip Planning:** Create and manage trips with destinations, dates, and participants.
+- **Itinerary Builder:** Plan daily activities and keep your travel schedule organized.
+- **Smart Budget Tracking:** Set budgets per trip, monitor spending by category, and visualize trends.
+- **Expense Management:** Add, edit, and categorize expenses, including shared costs.
+- **Collaborative Tools:** Manage participants, and share plans.
+- **Booking & Maps Integration:** View bookings and routes with interactive maps.
+- **Authentication:** Secure login, registration, and user profile management.
+- **Responsive UI:** Works seamlessly on desktop and mobile.
 
-### `npm start`
+## 🚀 Getting Started
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Prerequisites
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- Node.js (v18+ recommended)
+- npm (v9+ recommended)
 
-### `npm test`
+### Installation
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+1. Clone the repository:
+   ```sh
+   git clone <your-repo-url>
+   cd s3-tripwise
+   ```
+2. Install dependencies:
+   ```sh
+   npm install
+   ```
 
-### `npm run build`
+### Running the App
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Start the development server:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```sh
+npm start
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### `npm run eject`
+### Building for Production
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```sh
+npm run build
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The optimized build will be in the `build/` folder.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## 🗺️ Main Pages
 
-## Learn More
+- **Home:** App introduction, feature highlights, and quick navigation.
+- **About:** Learn about TripWise’s mission, values, and team.
+- **Dashboard:** Manage trips, budgets, bookings, and more after login.
+- **Trips:** Create, edit, and view trip details.
+- **Itinerary:** Build and manage daily travel plans.
+- **Budget & Expenses:** Track spending and manage categories.
+- **Bookings & Maps:** Integrate bookings and visualize routes.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## 🛠️ Tech Stack
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- React 19, React Router
+- Tailwind CSS, custom CSS modules
+- Axios for API requests
+- Playwright & Vitest for testing
+- Leaflet for maps
+- Amadeus for bookings
 
-### Code Splitting
+## 📁 Project Structure
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+- `src/components/` — UI components (Home, About, Dashboard, Trips, etc.)
+- `src/context/` — React context for Auth and Theme
+- `src/services/` — API and utility services
+- `src/hooks/` — Custom React hooks
+- `src/types/` — TypeScript types
+- `public/` — Static assets and HTML template
 
-### Analyzing the Bundle Size
+## ⚙️ Testing
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+- **Unit & Integration Tests:**
+  ```sh
+  npm test
+  ```
+- **UI Test Runner:**
+  ```sh
+  npm run test:ui
+  ```
+- **End-to-End (E2E) Tests:**
+  ```sh
+  npm run test:e2e
+  ```
 
-### Making a Progressive Web App
+## 🤝 Contributing
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+Pull requests are welcome! For major changes, please open an issue first to discuss what you would like to change.
 
-### Advanced Configuration
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
