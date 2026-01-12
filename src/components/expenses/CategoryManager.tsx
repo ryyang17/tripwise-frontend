@@ -47,7 +47,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
   });
 
   return (
-    <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
+    <div className={`min-h-screen flex items-center justify-center ${theme === 'dark' ? 'bg-[var(--dark-bg)]' : 'bg-[var(--page-gradient)]'} py-12`}>
       <DeleteConfirmationModal
         isOpen={deleteModal.isOpen}
         title="Deactivate Category"
@@ -59,25 +59,22 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
         onConfirm={confirmDelete}
         onCancel={() => setDeleteModal({ isOpen: false })}
       />
-      <div className={`max-w-5xl mx-auto`}>
+      <div className="w-full max-w-5xl mx-auto p-8 rounded-2xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-secondary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}`, marginTop: 32, marginBottom: 32 }}>
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
-          <div>
-            <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              <Tag className="inline-block mr-2 mb-1" size={32} />
-              Expense Categories
-            </h2>
-            <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-              Manage categories for organizing your expenses
-            </p>
+          <div className="flex items-center gap-3">
+            <div style={{ background: 'linear-gradient(135deg, #faa935 0%, #f59520 100%)', borderRadius: '12px', padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(250, 169, 53, 0.18)' }}>
+              <Tag size={32} color="#fff" />
+            </div>
+            <div>
+              <h2 className="text-3xl font-bold mb-1" style={{ color: theme === 'dark' ? '#fff' : 'var(--heading-color)' }}>Expense Categories</h2>
+              <p className="text-base" style={{ color: theme === 'dark' ? 'var(--dark-text-secondary)' : 'var(--text-color)' }}>Manage categories for organizing your expenses</p>
+            </div>
           </div>
           <button
             onClick={() => navigate(`/categories/create`)}
-            className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
-              theme === 'dark'
-                ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                : 'bg-blue-500 hover:bg-blue-600 text-white'
-            }`}
+            className="flex items-center gap-2 btn-primary btn-primary--filled"
+            style={{ minWidth: 140 }}
           >
             <Plus size={20} />
             Add Category
@@ -88,43 +85,19 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
         <div className="flex gap-2 mb-6">
           <button
             onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              filter === 'all'
-                ? theme === 'dark'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-blue-500 text-white'
-                : theme === 'dark'
-                ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
-                : 'bg-white text-gray-700 hover:bg-gray-100'
-            }`}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors border ${filter === 'all' ? (theme === 'dark' ? 'bg-[var(--secondary-color)] text-white border-[var(--secondary-color)]' : 'bg-[var(--secondary-color)] text-white border-[var(--secondary-color)]') : (theme === 'dark' ? 'bg-[var(--dark-bg-tertiary)] text-[var(--secondary-color)] border-[var(--dark-border)] hover:bg-[var(--dark-bg-secondary)]' : 'bg-white text-[var(--heading-color)] border-[var(--secondary-color)] hover:bg-[var(--orange-light)]')}`}
           >
             All ({categories.length})
           </button>
           <button
             onClick={() => setFilter('active')}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              filter === 'active'
-                ? theme === 'dark'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-blue-500 text-white'
-                : theme === 'dark'
-                ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
-                : 'bg-white text-gray-700 hover:bg-gray-100'
-            }`}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors border ${filter === 'active' ? (theme === 'dark' ? 'bg-[var(--secondary-color)] text-white border-[var(--secondary-color)]' : 'bg-[var(--secondary-color)] text-white border-[var(--secondary-color)]') : (theme === 'dark' ? 'bg-[var(--dark-bg-tertiary)] text-[var(--secondary-color)] border-[var(--dark-border)] hover:bg-[var(--dark-bg-secondary)]' : 'bg-white text-[var(--heading-color)] border-[var(--secondary-color)] hover:bg-[var(--orange-light)]')}`}
           >
             Active ({categories.filter(c => c.isActive).length})
           </button>
           <button
             onClick={() => setFilter('inactive')}
-            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-              filter === 'inactive'
-                ? theme === 'dark'
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-blue-500 text-white'
-                : theme === 'dark'
-                ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
-                : 'bg-white text-gray-700 hover:bg-gray-100'
-            }`}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors border ${filter === 'inactive' ? (theme === 'dark' ? 'bg-[var(--secondary-color)] text-white border-[var(--secondary-color)]' : 'bg-[var(--secondary-color)] text-white border-[var(--secondary-color)]') : (theme === 'dark' ? 'bg-[var(--dark-bg-tertiary)] text-[var(--secondary-color)] border-[var(--dark-border)] hover:bg-[var(--dark-bg-secondary)]' : 'bg-white text-[var(--heading-color)] border-[var(--secondary-color)] hover:bg-[var(--orange-light)]')}`}
           >
             Inactive ({categories.filter(c => !c.isActive).length})
           </button>
@@ -136,7 +109,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
             Loading categories...
           </div>
         ) : filteredCategories.length === 0 ? (
-          <div className={`text-center py-12 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
+          <div className={`text-center py-12 rounded-xl shadow-lg`} style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--orange-light)' }}>
             <Tag className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} size={48} />
             <p className={`text-lg ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
               {filter === 'active' 
@@ -150,11 +123,8 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
             </p>
             <button
               onClick={() => navigate(`/categories/create`)}
-              className={`mt-4 px-6 py-3 rounded-lg font-medium transition-colors ${
-                theme === 'dark'
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                  : 'bg-blue-500 hover:bg-blue-600 text-white'
-              }`}
+              className="mt-4 btn-primary btn-primary--filled"
+              style={{ minWidth: 140 }}
             >
               Create Category
             </button>
@@ -164,11 +134,8 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
             {filteredCategories.map((category) => (
               <div
                 key={category.categoryId}
-                className={`p-6 rounded-xl shadow-lg ${
-                  theme === 'dark' ? 'bg-slate-800' : 'bg-white'
-                } hover:shadow-xl transition-shadow ${
-                  !category.isActive ? 'opacity-60' : ''
-                }`}
+                className={`p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow ${!category.isActive ? 'opacity-60' : ''}`}
+                style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}
               >
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
@@ -202,11 +169,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
                   <div className="flex gap-2 ml-4">
                     <button
                       onClick={() => navigate(`/categories/edit/${category.categoryId}`)}
-                      className={`p-2 rounded-lg transition-colors ${
-                        theme === 'dark'
-                          ? 'hover:bg-slate-700 text-blue-400'
-                          : 'hover:bg-gray-100 text-blue-600'
-                      }`}
+                      className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-[var(--dark-bg-secondary)] text-[var(--secondary-color)]' : 'hover:bg-[var(--orange-light)] text-[var(--secondary-color)]'}`}
                       title="Edit category"
                     >
                       <Edit2 size={20} />
@@ -214,11 +177,7 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
                     {category.isActive && (
                       <button
                         onClick={() => handleDelete(category.categoryId, category.categoryName)}
-                        className={`p-2 rounded-lg transition-colors ${
-                          theme === 'dark'
-                            ? 'hover:bg-slate-700 text-red-400'
-                            : 'hover:bg-gray-100 text-red-600'
-                        }`}
+                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-[var(--dark-bg-secondary)] text-red-400' : 'hover:bg-[var(--orange-light)] text-red-600'}`}
                         title="Deactivate category"
                       >
                         <Trash2 size={20} />
@@ -232,10 +191,9 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
         )}
 
         {/* Info Box */}
-        <div className={`mt-8 p-4 rounded-lg ${theme === 'dark' ? 'bg-blue-900 bg-opacity-20' : 'bg-blue-50'}`}>
-          <p className={`text-sm ${theme === 'dark' ? 'text-blue-300' : 'text-blue-800'}`}>
-            <strong>💡 Tip:</strong> Create categories like "Food", "Transportation", "Accommodation", "Activities", 
-            "Shopping", etc. to organize your trip expenses effectively.
+        <div className="mt-8 p-4 rounded-lg" style={{ background: theme === 'dark' ? 'var(--orange-accent)' : 'var(--orange-light)' }}>
+          <p className="text-sm" style={{ color: theme === 'dark' ? '#fff' : 'var(--heading-color)' }}>
+            <strong>💡 Tip:</strong> Create categories like "Food", "Transportation", "Accommodation", "Activities", "Shopping", etc. to organize your trip expenses effectively.
           </p>
         </div>
 
@@ -243,11 +201,8 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
         <div className="mt-8">
           <button
             onClick={() => navigate(`/dashboard`)}
-            className={`px-6 py-3 rounded-lg font-medium transition-colors ${
-              theme === 'dark'
-                ? 'border border-slate-600 text-gray-300 hover:bg-slate-700'
-                : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
-            }`}
+            className="btn-primary btn-primary--outline"
+            style={{ minWidth: 160 }}
           >
             Back to Dashboard
           </button>

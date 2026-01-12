@@ -44,16 +44,16 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
   };
 
   return (
-    <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
-      <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
-        <div className="mb-8">
-          <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            <Tag className="inline-block mr-2 mb-1" size={32} />
-            Create Expense Category
-          </h2>
-          <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-            Add a new category to organize your expenses
-          </p>
+    <div className={`min-h-screen flex items-center justify-center ${theme === 'dark' ? 'bg-[var(--dark-bg)]' : 'bg-[var(--page-gradient)]'}`}>
+      <div className="w-full max-w-xl p-8 rounded-2xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-secondary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}>
+        <div className="mb-8 flex items-center gap-3">
+          <div style={{ background: 'linear-gradient(135deg, #faa935 0%, #f59520 100%)', borderRadius: '12px', padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(250, 169, 53, 0.18)' }}>
+            <Tag size={32} color="#fff" />
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold mb-1" style={{ color: theme === 'dark' ? '#fff' : 'var(--heading-color)' }}>Create Expense Category</h2>
+            <p className="text-base" style={{ color: theme === 'dark' ? 'var(--dark-text-secondary)' : 'var(--text-color)' }}>Add a new category to organize your expenses</p>
+          </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -69,11 +69,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
               onChange={handleChange}
               placeholder="e.g., Food, Transportation, Accommodation"
               maxLength={50}
-              className={`w-full px-4 py-3 rounded-lg border ${
-                theme === 'dark'
-                  ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
-                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-              } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              className={`w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[var(--secondary-color)] ${theme === 'dark' ? 'bg-[var(--dark-bg-tertiary)] border-[var(--dark-border)] text-white placeholder-gray-400' : 'bg-white border-[var(--border-color)] text-gray-900 placeholder-gray-500'}`}
               required
             />
             <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -93,11 +89,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
               placeholder="Brief description of what expenses belong to this category"
               maxLength={200}
               rows={3}
-              className={`w-full px-4 py-3 rounded-lg border ${
-                theme === 'dark'
-                  ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
-                  : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
-              } focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              className={`w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-[var(--secondary-color)] ${theme === 'dark' ? 'bg-[var(--dark-bg-tertiary)] border-[var(--dark-border)] text-white placeholder-gray-400' : 'bg-white border-[var(--border-color)] text-gray-900 placeholder-gray-500'}`}
             />
             <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
               {form.categoryDescription.length}/200 characters
@@ -105,7 +97,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
           </div>
 
           {/* Suggested Categories */}
-          <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-100'}`}>
+          <div className={`p-4 rounded-lg`} style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--orange-light)' }}>
             <p className={`text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
               💡 Suggested Categories:
             </p>
@@ -116,11 +108,7 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
                     key={suggestion}
                     type="button"
                     onClick={() => setForm({ ...form, categoryName: suggestion })}
-                    className={`px-3 py-1 rounded-full text-sm transition-colors ${
-                      theme === 'dark'
-                        ? 'bg-slate-600 text-gray-300 hover:bg-slate-500'
-                        : 'bg-white text-gray-700 hover:bg-gray-200'
-                    }`}
+                    className={`px-3 py-1 rounded-full text-sm font-medium transition-colors border ${theme === 'dark' ? 'bg-[var(--dark-bg-secondary)] border-[var(--dark-border)] text-[var(--secondary-color)] hover:bg-[var(--dark-bg-tertiary)]' : 'bg-white border-[var(--secondary-color)] text-[var(--heading-color)] hover:bg-[var(--orange-light)]'}`}
                   >
                     {suggestion}
                   </button>
@@ -134,22 +122,16 @@ const CreateCategory: React.FC<CreateCategoryProps> = ({ theme }) => {
             <button
               type="button"
               onClick={() => navigate(`/categories`)}
-              className={`flex-1 px-6 py-3 rounded-lg border ${
-                theme === 'dark'
-                  ? 'border-slate-600 text-gray-300 hover:bg-slate-700'
-                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-              } font-medium transition-colors`}
+              className="flex-1 btn-primary btn-primary--outline"
+              style={{ minWidth: 120 }}
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitLoading || !form.categoryName.trim()}
-              className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors ${
-                theme === 'dark'
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                  : 'bg-blue-500 hover:bg-blue-600 text-white'
-              } disabled:opacity-50 disabled:cursor-not-allowed`}
+              className="flex-1 btn-primary btn-primary--filled"
+              style={{ minWidth: 120, opacity: submitLoading || !form.categoryName.trim() ? 0.6 : 1, cursor: submitLoading || !form.categoryName.trim() ? 'not-allowed' : 'pointer' }}
             >
               {submitLoading ? 'Creating...' : 'Create Category'}
             </button>

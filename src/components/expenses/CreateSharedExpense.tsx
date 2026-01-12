@@ -183,7 +183,7 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
 
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
-      <div className={`max-w-4xl mx-auto ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} rounded-xl shadow-lg p-8`}>
+      <div className={`max-w-4xl mx-auto ${theme === 'dark' ? 'bg-yellow-950 bg-opacity-80' : 'bg-white'} rounded-xl shadow-lg p-8`}>
         {/* Header */}
         <div className="mb-8">
           <h1 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -197,8 +197,7 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
 
         {error && (
           <div className={`mb-6 p-4 rounded-lg border-l-4 border-red-500 ${
-            theme === 'dark' ? 'bg-red-900 bg-opacity-20' : 'bg-red-50'
-          }`}>
+            theme === 'dark' ? 'bg-yellow-900 bg-opacity-20' : 'bg-yellow-100'} border-yellow-400`}>
             <div className="flex items-center gap-2">
               <AlertCircle className="text-red-500" size={20} />
               <p className={`text-sm ${theme === 'dark' ? 'text-red-300' : 'text-red-700'}`}>
@@ -556,8 +555,8 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
               onClick={() => navigate(`/expenses/${tripId}`)}
               className={`flex-1 px-6 py-3 rounded-lg border ${
                 theme === 'dark'
-                  ? 'border-slate-600 text-gray-300 hover:bg-slate-700'
-                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                  ? 'border-yellow-700 text-yellow-200 hover:bg-yellow-900 hover:text-yellow-100'
+                  : 'border-yellow-400 text-yellow-700 hover:bg-yellow-100'
               } font-medium transition-colors`}
             >
               Cancel
@@ -565,14 +564,14 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors ${
+              className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors btn-primary--filled ${
                 isLoading
                   ? theme === 'dark'
-                    ? 'bg-slate-600 text-gray-400 cursor-not-allowed'
-                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    ? 'bg-yellow-700 text-yellow-200 cursor-not-allowed'
+                    : 'bg-yellow-300 text-yellow-700 cursor-not-allowed'
                   : theme === 'dark'
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                  : 'bg-blue-500 hover:bg-blue-600 text-white'
+                  ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900'
+                  : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
               }`}
             >
               {isLoading ? 'Creating...' : 'Create Shared Expense'}

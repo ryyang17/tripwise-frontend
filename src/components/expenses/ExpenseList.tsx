@@ -92,9 +92,10 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
   }, []);
 
   const formatCurrency = useCallback((amount: number, currencyCode?: string) => {
-    const currency = currencyCode || preferredCurrency;
+    // Use budget currency if available, otherwise use provided currency or preferred currency
+    const currency = budget?.currency || currencyCode || preferredCurrency;
     return formatCurrencyAmount(amount, currency);
-  }, [preferredCurrency, formatCurrencyAmount]);
+  }, [budget, preferredCurrency, formatCurrencyAmount]);
 
   const getCategoryColor = useCallback((index: number) => {
     return CATEGORY_COLORS[index % CATEGORY_COLORS.length];
@@ -113,7 +114,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
   }, [categoryTotals, totalExpenses, getCategoryColor]);
 
   return (
-    <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
+    <div className={`min-h-screen flex items-center justify-center ${theme === 'dark' ? 'bg-[var(--dark-bg)]' : 'bg-[var(--page-gradient)]'} py-12`}>
       <DeleteConfirmationModal
         isOpen={deleteModal.isOpen}
         title="Delete Expense"
@@ -125,33 +126,27 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
         onConfirm={confirmDelete}
         onCancel={() => setDeleteModal({ isOpen: false })}
       />
-      <main className={`max-w-6xl mx-auto`} role="main" aria-label="Expense Management">
+      <main className="w-full max-w-6xl mx-auto p-8 rounded-2xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-secondary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }} role="main" aria-label="Expense Management">
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
-            <h1 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              <Receipt className="inline-block mr-2 mb-1" size={32} aria-hidden="true" />
-              Expenses Overview
-            </h1>
-            <p className={`${theme === 'dark' ? 'text-gray-200' : 'text-gray-800'}`}>
+            <div className="flex items-center gap-3 mb-2">
+              <div style={{ background: 'linear-gradient(135deg, #faa935 0%, #f59520 100%)', borderRadius: '12px', padding: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(250, 169, 53, 0.18)' }}>
+                <Receipt size={32} color="#fff" aria-hidden="true" />
+              </div>
+              <h1 className="text-3xl font-bold" style={{ color: theme === 'dark' ? '#fff' : 'var(--heading-color)' }}>Expenses Overview</h1>
+            </div>
+            <p className="text-base" style={{ color: theme === 'dark' ? 'var(--dark-text-secondary)' : 'var(--text-color)' }}>
               Track and analyze your trip expenses
             </p>
           </div>
           <div className="flex gap-3">
-            <div className={`flex rounded-lg overflow-hidden border ${theme === 'dark' ? 'border-slate-600' : 'border-gray-300'}`} role="group" aria-label="View mode selection">
+            <div className={`flex rounded-lg overflow-hidden border ${theme === 'dark' ? 'border-[var(--dark-border)]' : 'border-[var(--secondary-color)]'}`} role="group" aria-label="View mode selection">
               <button
                 onClick={() => setViewMode('list')}
                 aria-label="Switch to list view"
                 aria-pressed={viewMode === 'list'}
-                className={`px-4 py-2 text-sm font-medium transition-colors ${
-                  viewMode === 'list'
-                    ? theme === 'dark'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-blue-500 text-white'
-                    : theme === 'dark'
-                    ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
-                    : 'bg-white text-gray-700 hover:bg-gray-100'
-                }`}
+                className={`px-4 py-2 text-sm font-medium transition-colors border-r ${viewMode === 'list' ? (theme === 'dark' ? 'bg-[var(--secondary-color)] text-white' : 'bg-[var(--secondary-color)] text-white') : (theme === 'dark' ? 'bg-[var(--dark-bg-tertiary)] text-[var(--secondary-color)]' : 'bg-white text-[var(--heading-color)]')} ${theme === 'dark' ? 'border-[var(--dark-border)]' : 'border-[var(--secondary-color)]'}`}
               >
                 List View
               </button>
@@ -159,15 +154,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                 onClick={() => setViewMode('charts')}
                 aria-label="Switch to charts view"
                 aria-pressed={viewMode === 'charts'}
-                className={`px-4 py-2 text-sm font-medium transition-colors ${
-                  viewMode === 'charts'
-                    ? theme === 'dark'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-blue-500 text-white'
-                    : theme === 'dark'
-                    ? 'bg-slate-800 text-gray-300 hover:bg-slate-700'
-                    : 'bg-white text-gray-700 hover:bg-gray-100'
-                }`}
+                className={`px-4 py-2 text-sm font-medium transition-colors ${viewMode === 'charts' ? (theme === 'dark' ? 'bg-[var(--secondary-color)] text-white' : 'bg-[var(--secondary-color)] text-white') : (theme === 'dark' ? 'bg-[var(--dark-bg-tertiary)] text-[var(--secondary-color)]' : 'bg-white text-[var(--heading-color)]')}`}
               >
                 <PieChart className="inline-block mr-1 mb-0.5" size={16} />
                 Charts
@@ -176,11 +163,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
             <button
               onClick={() => navigate(`/trips/${tripId}/participants`)}
               aria-label="Manage trip participants"
-              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
-                theme === 'dark'
-                  ? 'bg-slate-700 hover:bg-slate-600 text-white'
-                  : 'bg-slate-600 hover:bg-slate-700 text-white'
-              }`}
+              className="flex items-center gap-2 btn-primary btn-primary--outline"
+              style={{ minWidth: 140 }}
             >
               <Users size={20} />
               Manage Participants
@@ -188,11 +172,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
             <button
               onClick={handleExportBudgetToPDF}
               aria-label="Export budget to PDF"
-              className={`flex items-center gap-2 px-4 py-3 rounded-lg font-medium transition-colors ${
-                theme === 'dark'
-                  ? 'bg-orange-600 hover:bg-orange-700 text-white'
-                  : 'bg-orange-500 hover:bg-orange-600 text-white'
-              }`}
+              className="flex items-center gap-2 btn-primary btn-primary--filled"
+              style={{ minWidth: 140, background: 'linear-gradient(90deg, #faa935 60%, #f59520 100%)', border: 'none' }}
             >
               <Download size={16} />
               Export PDF
@@ -200,11 +181,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
             <button
               onClick={() => navigate(`/expenses/${tripId}/create`)}
               aria-label="Add personal expense"
-              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
-                theme === 'dark'
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                  : 'bg-blue-500 hover:bg-blue-600 text-white'
-              }`}
+              className="flex items-center gap-2 btn-primary btn-primary--filled"
+              style={{ minWidth: 140 }}
             >
               <Plus size={20} />
               Personal Expense
@@ -212,11 +190,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
             <button
               onClick={() => navigate(`/expenses/${tripId}/create-shared`)}
               aria-label="Add shared expense"
-              className={`flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors ${
-                theme === 'dark'
-                  ? 'bg-green-600 hover:bg-green-700 text-white'
-                  : 'bg-green-500 hover:bg-green-600 text-white'
-              }`}
+              className="flex items-center gap-2 btn-primary btn-primary--filled"
+              style={{ minWidth: 140, background: 'linear-gradient(90deg, #faa935 60%, #f59520 100%)', border: 'none' }}
             >
               <Users size={20} />
               Shared Expense
@@ -284,24 +259,24 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
         {/* Summary Cards */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" aria-label="Expense summary">
           {/* Total Expenses Card */}
-          <div className={`p-6 rounded-xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+          <div className="p-6 rounded-xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+              <h3 className="text-lg font-semibold" style={{ color: theme === 'dark' ? '#fff' : 'var(--heading-color)' }}>
                 Total Expenses
               </h3>
-              <DollarSign className={theme === 'dark' ? 'text-green-400' : 'text-green-600'} size={24} />
+              <DollarSign size={24} color={theme === 'dark' ? '#4ade80' : '#16a34a'} />
             </div>
-            <p className={`text-3xl font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
+            <p className="text-3xl font-bold" style={{ color: theme === 'dark' ? '#4ade80' : '#16a34a' }}>
               {formatCurrency(totalExpenses)}
             </p>
-            <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+            <p className="text-sm mt-2" style={{ color: theme === 'dark' ? 'var(--dark-text-secondary)' : 'var(--text-color)' }}>
               {expenses.length} {expenses.length === 1 ? 'expense' : 'expenses'}
             </p>
           </div>
 
           {/* Budget Comparison Card */}
           {budget && (
-            <div className={`p-6 rounded-xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+            <div className="p-6 rounded-xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}>
               <div className="flex items-center justify-between mb-4">
                 <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   Budget Status
@@ -366,7 +341,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
           )}
 
           {/* Category Breakdown Card */}
-          <div className={`p-6 rounded-xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+          <div className="p-6 rounded-xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}>
             <div className="flex items-center justify-between mb-4">
               <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 By Category
@@ -395,7 +370,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
 
         {/* Enhanced Category Visualization with Bar Charts */}
         {viewMode === 'charts' && categoryPercentages.length > 0 && (
-          <section className={`p-6 rounded-xl shadow-lg mb-8 ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`} aria-label="Spending breakdown charts">
+          <section className="p-6 rounded-xl shadow-lg mb-8" style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }} aria-label="Spending breakdown charts">
             <h2 className={`text-xl font-semibold mb-6 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <BarChart3 className="inline-block mr-2 mb-1" size={24} />
               Spending Breakdown by Category
@@ -467,7 +442,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
             Loading expenses...
           </div>
         ) : expenses.length === 0 ? (
-          <div className={`text-center py-12 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
+          <div className="text-center py-12 rounded-xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--orange-light)' }}>
             <Receipt className={`mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} size={48} />
             <p className={`text-lg ${theme === 'dark' ? 'text-gray-200' : 'text-gray-700'}`}>
               No expenses recorded yet
@@ -481,9 +456,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
             {expenses.map((expense) => (
               <article
                 key={expense.expenseId}
-                className={`p-6 rounded-xl shadow-lg ${
-                  theme === 'dark' ? 'bg-slate-800' : 'bg-white'
-                } hover:shadow-xl transition-shadow`}
+                className="p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
+                style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}
                 aria-label={`Expense: ${expense.description}`}
               >
                 <div className="flex justify-between items-start">
@@ -568,29 +542,16 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
                           const editRoute = isShared 
                             ? `/expenses/${tripId}/edit-shared/${expense.expenseId}`
                             : `/expenses/${tripId}/edit/${expense.expenseId}`;
-                          
                           navigate(editRoute);
                         }}
-                        className={`p-2 rounded-lg transition-colors ${
-                          theme === 'dark'
-                            ? 'hover:bg-slate-700 text-blue-400'
-                            : 'hover:bg-gray-100 text-blue-600'
-                        }`}
-                        title={
-                          expense.isSharedExpense === true
-                            ? "Edit shared expense" 
-                            : "Edit expense"
-                        }
+                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-[var(--dark-bg-secondary)] text-[var(--secondary-color)]' : 'hover:bg-[var(--orange-light)] text-[var(--secondary-color)]'}`}
+                        title={expense.isSharedExpense === true ? "Edit shared expense" : "Edit expense"}
                       >
                         <Edit2 size={20} />
                       </button>
                       <button
                         onClick={() => handleDelete(expense.expenseId)}
-                        className={`p-2 rounded-lg transition-colors ${
-                          theme === 'dark'
-                            ? 'hover:bg-slate-700 text-red-400'
-                            : 'hover:bg-gray-100 text-red-600'
-                        }`}
+                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-[var(--dark-bg-secondary)] text-red-400' : 'hover:bg-[var(--orange-light)] text-red-600'}`}
                         title="Delete expense"
                       >
                         <Trash2 size={20} />
@@ -609,11 +570,8 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
           <button
             onClick={() => navigate(`/dashboard`)}
             aria-label="Return to dashboard"
-            className={`px-6 py-3 rounded-lg font-medium transition-colors ${
-              theme === 'dark'
-                ? 'border-2 border-slate-500 text-gray-100 hover:bg-slate-700 hover:border-slate-400'
-                : 'border-2 border-gray-600 text-gray-900 hover:bg-gray-100'
-            }`}
+            className="btn-primary btn-primary--outline"
+            style={{ minWidth: 160 }}
           >
             Back to Dashboard
           </button>

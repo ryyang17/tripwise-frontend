@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Receipt, DollarSign, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -23,7 +23,8 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
   const { budget, fetchBudget } = useBudget();
   const { 
     preferredCurrency, 
-    convertAmount 
+    convertAmount, 
+    formatCurrency: formatCurrencyAmount
   } = useCurrency();
 
   const [form, setForm] = useState<Omit<Expense, 'expenseId' | 'createdDate'>>({
@@ -137,12 +138,11 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
     }
   };
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount);
-  };
+  const formatCurrency = useCallback((amount: number, currencyCode?: string) => {
+    // Use budget currency if available, otherwise use provided currency or preferred currency
+    const currency = budget?.currency || currencyCode || preferredCurrency;
+    return formatCurrencyAmount(amount, currency);
+  }, [budget, preferredCurrency, formatCurrencyAmount]);
 
   const newTotal = totalExpenses + form.amount;
   const willExceedBudget = budget && newTotal > budget.totalBudget;
@@ -162,7 +162,7 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
 
         {/* Budget Info Banner */}
         {budget && (
-          <div className={`mb-6 p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-100'}`}>
+          <div className={`mb-6 p-4 rounded-lg ${theme === 'dark' ? 'bg-yellow-900 bg-opacity-20 border-yellow-700'  : 'bg-yellow-50 border-yellow-200'} border`}>
             <div className="flex justify-between items-center mb-2">
               <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                 Budget Overview
@@ -409,8 +409,8 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
               onClick={() => navigate(-1)}
               className={`flex-1 px-6 py-3 rounded-lg border ${
                 theme === 'dark'
-                  ? 'border-slate-600 text-gray-300 hover:bg-slate-700'
-                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                  ? 'border-yellow-700 text-yellow-200 hover:bg-yellow-900 hover:text-yellow-100'
+                  : 'border-yellow-400 text-yellow-700 hover:bg-yellow-100'
               } font-medium transition-colors`}
             >
               Cancel
@@ -418,10 +418,10 @@ const CreateExpense: React.FC<CreateExpenseProps> = ({ theme }) => {
             <button
               type="submit"
               disabled={submitLoading}
-              className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors ${
+              className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors btn-primary--filled ${
                 theme === 'dark'
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                  : 'bg-blue-500 hover:bg-blue-600 text-white'
+                  ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900'
+                  : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
               } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {submitLoading ? 'Adding...' : 'Add Expense'}

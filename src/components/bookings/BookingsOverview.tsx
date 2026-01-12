@@ -258,9 +258,12 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
         <div className="mb-8">
           <button
             onClick={() => navigate('/dashboard')}
-            className={`flex items-center gap-2 mb-4 ${
-              theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'
+            className={`flex items-center gap-2 mb-4 px-4 py-2 rounded-md font-medium border btn-primary--outline transition-colors ${
+              theme === 'dark'
+                ? 'border-yellow-500 hover:bg-yellow-800 focus:ring-2 focus:ring-yellow-700'
+                : 'border-yellow-400 hover:bg-yellow-100 focus:ring-2 focus:ring-yellow-300'
             }`}
+            style={{ color: '#fff' }}
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
@@ -380,7 +383,7 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
                     </p>
                     <button
                       onClick={() => setShowBookingIntegration(trip.tripId)}
-                      className={`${themeClasses.button} text-white px-4 py-2 rounded-md text-sm font-medium`}
+                      className={`btn-primary--filled ${themeClasses.button} px-4 py-2 rounded-md text-sm font-medium`}
                     >
                       Add First Booking
                     </button>

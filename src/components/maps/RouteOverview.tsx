@@ -278,9 +278,16 @@ const RouteOverview: React.FC<RouteOverviewProps> = ({ theme, userId }) => {
         <div className="mb-8">
           <button
             onClick={() => navigate('/dashboard')}
-            className={`flex items-center gap-2 mb-4 ${
-              theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'
-            }`}
+            className={`flex items-center gap-2 mb-4 border-2 rounded-lg px-4 py-2 font-medium transition-colors btn-primary--outline`}
+            style={{
+              borderColor: 'var(--secondary-color, #fbbf24)',
+              color: '#fff',
+              background: 'transparent',
+              ...(theme === 'dark' && {
+                borderColor: 'var(--secondary-color, #fbbf24)',
+                color: '#fff',
+              })
+            }}
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
@@ -362,7 +369,14 @@ const RouteOverview: React.FC<RouteOverviewProps> = ({ theme, userId }) => {
                     onClick={() => {
                       setShowRoutePlanner(trip.tripId);
                     }}
-                    className={`${themeClasses.button} text-white px-4 py-2 rounded-lg flex items-center gap-2 transition-colors`}
+                    className={
+                      'flex items-center gap-2 px-4 py-2 rounded-lg font-medium border-2 btn-primary--filled transition-colors'
+                    }
+                    style={{
+                      background: 'var(--secondary-color, #fbbf24)',
+                      color: '#fff',
+                      borderColor: 'var(--secondary-color, #fbbf24)',
+                    }}
                   >
                     <Plus className="w-4 h-4" />
                     Plan Route

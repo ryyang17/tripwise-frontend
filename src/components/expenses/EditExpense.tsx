@@ -138,7 +138,7 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
 
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
-      <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
+      <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-yellow-950 bg-opacity-80': 'bg-white'}`} style={{ border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }  }>
         <div className="mb-8">
           <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
             <Receipt className="inline-block mr-2 mb-1" size={32} />
@@ -300,8 +300,8 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
               onClick={() => navigate(-1)}
               className={`flex-1 px-6 py-3 rounded-lg border ${
                 theme === 'dark'
-                  ? 'border-slate-600 text-gray-300 hover:bg-slate-700'
-                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                  ? 'border-yellow-700 text-yellow-200 hover:bg-yellow-900 hover:text-yellow-100'
+                  : 'border-yellow-400 text-yellow-700 hover:bg-yellow-100'
               } font-medium transition-colors`}
             >
               Cancel
@@ -309,10 +309,10 @@ const EditExpense: React.FC<EditExpenseProps> = ({ theme }) => {
             <button
               type="submit"
               disabled={submitLoading}
-              className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors ${
+              className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors btn-primary--filled ${
                 theme === 'dark'
-                  ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                  : 'bg-blue-500 hover:bg-blue-600 text-white'
+                  ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900'
+                  : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
               } disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {submitLoading ? 'Updating...' : 'Update Expense'}

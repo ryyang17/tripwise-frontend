@@ -147,10 +147,10 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
         </div>
         <button
           onClick={() => setShowAddForm(!showAddForm)}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors btn-primary--filled ${
             theme === 'dark'
-              ? 'bg-blue-600 hover:bg-blue-700 text-white'
-              : 'bg-blue-500 hover:bg-blue-600 text-white'
+              ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900'
+              : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
           }`}
         >
           <Plus size={16} />
@@ -166,7 +166,7 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
 
       {/* Add Participant Form */}
       {showAddForm && (
-        <div className={`mb-6 p-4 border rounded-lg ${theme === 'dark' ? 'border-gray-600 bg-gray-700' : 'border-gray-300 bg-gray-50'}`}>
+        <div className={`mb-6 p-4 border rounded-lg ${theme === 'dark' ? 'border-yellow-600 bg-yellow-900 bg-opacity-10' : 'border-yellow-300 bg-white'}`}>
           <h3 className="text-lg font-semibold mb-4">Add New Participant</h3>
           <form onSubmit={handleAddParticipant} className="space-y-4">
             <div>
@@ -253,7 +253,7 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
             <div className="flex space-x-4">
               <button
                 type="submit"
-                className="bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 font-medium"
+                className={`btn-primary--filled py-2 px-4 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900' : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'}`}
               >
                 Add Participant
               </button>
@@ -262,7 +262,7 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
                 onClick={() => setShowAddForm(false)}
                 className={`py-2 px-4 rounded-lg font-medium ${
                   theme === 'dark' 
-                    ? 'bg-gray-600 text-white hover:bg-gray-700' 
+                    ? 'bg-gray-700 text-white hover:bg-gray-800' 
                     : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
                 }`}
               >
@@ -298,7 +298,7 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
               <div
                 key={pid || Math.random()}
                 className={`flex items-center justify-between p-4 border rounded-lg ${
-                  theme === 'dark' ? 'border-gray-600 bg-gray-700' : 'border-gray-300 bg-gray-50'
+                  theme === 'dark' ? 'border-yellow-600 bg-yellow-900 bg-opacity-10' : 'border-yellow-300 bg-yellow-50'
                 }`}
               >
               <div className="flex-1">

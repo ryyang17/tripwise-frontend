@@ -28,8 +28,8 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
   const [loading, setLoading] = useState(true);
 
   const bgClass = theme === 'dark'
-    ? 'bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white'
-    : 'bg-gradient-to-br from-white via-gray-100 to-white text-black';
+    ? 'bg-[var(--dark-bg)] text-white'
+    : 'bg-[var(--page-gradient)] text-[var(--heading-color)]';
 
   useEffect(() => {
     const fetchBudgetData = async () => {
@@ -116,7 +116,7 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
   return (
     <div className={`min-h-screen ${bgClass}`}>
       {/* Header */}
-      <div className={`${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'} border-b sticky top-0 z-10`}>
+      <div className="border-b sticky top-0 z-10" style={{ background: theme === 'dark' ? 'var(--dark-bg-secondary)' : 'var(--surface-color)', borderColor: theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)' }}>
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -127,10 +127,10 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
                 <ArrowLeft className="w-5 h-5" />
               </button>
               <div>
-                <h1 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h1 className="text-2xl font-bold" style={{ color: theme === 'dark' ? '#fff' : 'var(--heading-color)' }}>
                   Budget Overview
                 </h1>
-                <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+                <p className="text-base" style={{ color: theme === 'dark' ? 'var(--dark-text-secondary)' : 'var(--text-color)' }}>
                   Monitor your spending across all trips
                 </p>
               </div>
@@ -142,53 +142,39 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Overall Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className={`p-6 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
+          <div className="p-6 rounded-xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}>
             <div className="flex items-center justify-between">
               <div>
-                <p className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                  Total Budget
-                </p>
-                <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {totalBudgetSum.toFixed(2)} {preferredCurrency}
-                </p>
+                <p className="text-sm font-medium" style={{ color: theme === 'dark' ? 'var(--dark-text-secondary)' : 'var(--text-color)' }}>Total Budget</p>
+                <p className="text-2xl font-bold" style={{ color: theme === 'dark' ? '#fff' : 'var(--heading-color)' }}>{totalBudgetSum.toFixed(2)} {preferredCurrency}</p>
               </div>
-              <div className={`p-3 rounded-full ${theme === 'dark' ? 'bg-blue-900' : 'bg-blue-100'}`}>
-                <DollarSign className={`w-6 h-6 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
+              <div className="p-3 rounded-full" style={{ background: 'linear-gradient(135deg, #faa935 0%, #f59520 100%)' }}>
+                <DollarSign className="w-6 h-6" color="#fff" />
               </div>
             </div>
           </div>
-
-          <div className={`p-6 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
+          <div className="p-6 rounded-xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}>
             <div className="flex items-center justify-between">
               <div>
-                <p className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                  Total Spent
-                </p>
-                <p className={`text-2xl font-bold ${getStatusColor(overallPercentage)}`}>
-                  {totalExpensesSum.toFixed(2)} {preferredCurrency}
-                </p>
+                <p className="text-sm font-medium" style={{ color: theme === 'dark' ? 'var(--dark-text-secondary)' : 'var(--text-color)' }}>Total Spent</p>
+                <p className="text-2xl font-bold" style={{ color: overallPercentage >= 90 ? '#ef4444' : overallPercentage >= 70 ? '#eab308' : theme === 'dark' ? '#4ade80' : '#16a34a' }}>{totalExpensesSum.toFixed(2)} {preferredCurrency}</p>
               </div>
-              <div className={`p-3 rounded-full ${overallPercentage >= 70 ? 'bg-red-100' : 'bg-green-100'}`}>
-                <TrendingUp className={`w-6 h-6 ${overallPercentage >= 70 ? 'text-red-600' : 'text-green-600'}`} />
+              <div className="p-3 rounded-full" style={{ background: overallPercentage >= 90 ? '#fee2e2' : overallPercentage >= 70 ? '#fef9c3' : '#dcfce7' }}>
+                <TrendingUp className="w-6 h-6" color={overallPercentage >= 90 ? '#ef4444' : overallPercentage >= 70 ? '#eab308' : '#16a34a'} />
               </div>
             </div>
           </div>
-
-          <div className={`p-6 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg`}>
+          <div className="p-6 rounded-xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}>
             <div className="flex items-center justify-between">
               <div>
-                <p className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                  Remaining
-                </p>
-                <p className={`text-2xl font-bold ${totalRemainingSum >= 0 ? (theme === 'dark' ? 'text-green-400' : 'text-green-600') : (theme === 'dark' ? 'text-red-400' : 'text-red-600')}`}>
-                  {totalRemainingSum.toFixed(2)} {preferredCurrency}
-                </p>
+                <p className="text-sm font-medium" style={{ color: theme === 'dark' ? 'var(--dark-text-secondary)' : 'var(--text-color)' }}>Remaining</p>
+                <p className="text-2xl font-bold" style={{ color: totalRemainingSum >= 0 ? (theme === 'dark' ? '#4ade80' : '#16a34a') : (theme === 'dark' ? '#ef4444' : '#dc2626') }}>{totalRemainingSum.toFixed(2)} {preferredCurrency}</p>
               </div>
-              <div className={`p-3 rounded-full ${totalRemainingSum >= 0 ? 'bg-green-100' : 'bg-red-100'}`}>
+              <div className="p-3 rounded-full" style={{ background: totalRemainingSum >= 0 ? '#dcfce7' : '#fee2e2' }}>
                 {totalRemainingSum >= 0 ? (
-                  <TrendingDown className="w-6 h-6 text-green-600" />
+                  <TrendingDown className="w-6 h-6" color="#16a34a" />
                 ) : (
-                  <AlertTriangle className="w-6 h-6 text-red-600" />
+                  <AlertTriangle className="w-6 h-6" color="#ef4444" />
                 )}
               </div>
             </div>
@@ -208,7 +194,8 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
               {budgetData.map((budget, index) => (
                 <div
                   key={budget.budgetId || index}
-                  className={`p-6 rounded-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} shadow-lg border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}
+                  className="p-6 rounded-xl shadow-lg"
+                  style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}
                 >
                   <div className="flex items-start justify-between mb-4">
                     <div>
@@ -229,14 +216,14 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
                     <div className="flex space-x-2">
                       <button
                         onClick={() => budget.trip && navigate(`/expenses/${budget.trip.tripId}`)}
-                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700 text-gray-400 hover:text-white' : 'hover:bg-gray-100 text-gray-600 hover:text-gray-900'}`}
+                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-[var(--dark-bg-secondary)] text-[var(--secondary-color)]' : 'hover:bg-[var(--orange-light)] text-[var(--secondary-color)]'}`}
                         title="View Expenses"
                       >
                         <Eye className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => budget.trip && budget.budgetId && navigate(`/budget/edit/${budget.trip.tripId}/${budget.budgetId}`)}
-                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700 text-gray-400 hover:text-white' : 'hover:bg-gray-100 text-gray-600 hover:text-gray-900'}`}
+                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-[var(--dark-bg-secondary)] text-[var(--secondary-color)]' : 'hover:bg-[var(--orange-light)] text-[var(--secondary-color)]'}`}
                         title="Edit Budget"
                       >
                         <Edit className="w-4 h-4" />
@@ -306,12 +293,12 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
               ))}
             </div>
           ) : (
-            <div className={`text-center py-12 ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} rounded-xl shadow-lg`}>
-              <DollarSign className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} />
-              <h3 className={`text-lg font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+            <div className="text-center py-12 rounded-xl shadow-lg" style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--orange-light)' }}>
+              <DollarSign className="w-12 h-12 mx-auto mb-4" color={theme === 'dark' ? '#faa935' : '#faa935'} />
+              <h3 className="text-lg font-medium mb-2" style={{ color: theme === 'dark' ? '#fff' : 'var(--heading-color)' }}>
                 No budgets found
               </h3>
-              <p className={`${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
+              <p className="text-base" style={{ color: theme === 'dark' ? 'var(--dark-text-secondary)' : 'var(--text-color)' }}>
                 Create budgets for your trips to track spending
               </p>
             </div>
@@ -330,7 +317,8 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
                 .map((trip) => (
                   <div
                     key={trip.tripId}
-                    className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-800 border border-slate-700' : 'bg-white border border-gray-200'} shadow`}
+                    className="p-4 rounded-lg shadow"
+                    style={{ background: theme === 'dark' ? 'var(--dark-bg-tertiary)' : 'var(--surface-color)', border: `1.5px solid ${theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)'}` }}
                   >
                     <div className="flex items-center justify-between">
                       <div>
@@ -345,7 +333,7 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
                       </div>
                       <button
                         onClick={() => navigate(`/budget/create/${trip.tripId}`)}
-                        className={`flex items-center space-x-2 px-4 py-2 rounded-lg ${theme === 'dark' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-blue-500 hover:bg-blue-600'} text-white transition-colors`}
+                        className="flex items-center space-x-2 btn-primary btn-primary--filled"
                       >
                         <Plus className="w-4 h-4" />
                         <span>Create Budget</span>
