@@ -1,5 +1,9 @@
 # Docker Setup & Update Guide
 
+Test account
+username: test
+paswoord: Test123@
+
 ## Prerequisites
 
 - Docker Desktop installed and running
@@ -12,7 +16,7 @@
 
 ### Get GitLab Access Token
 
-### 1. Personal Access Token**
+### 1. Personal Access Token\*\*
 
 - Go to GitLab → User Settings → Access Tokens
 - Create new token with `read_registry` scope
@@ -100,4 +104,3 @@ docker run -d --name tripwise-frontend -p 3001:3000 \
 | -------- | -------------- | --------- | --------------------- |
 | Frontend | 3000           | 3001      | http://localhost:3001 |
 | Backend  | 8081           | 8081      | http://localhost:8081 |
-
