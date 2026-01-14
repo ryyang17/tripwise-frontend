@@ -31,8 +31,13 @@ export async function getExchangeRate(from: string, to: string): Promise<Exchang
       return await getFallbackExchangeRate(from, to);
     }
     return await response.json();
-  } catch (error) {
-    console.error('Failed to fetch exchange rate:', error);
+  } catch (error: any) {
+    // Silently fallback to external API if backend is unavailable
+    if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
+      console.info('Using fallback exchange rate API (backend unavailable)');
+    } else {
+      console.error('Failed to fetch exchange rate:', error);
+    }
     return await getFallbackExchangeRate(from, to);
   }
 }

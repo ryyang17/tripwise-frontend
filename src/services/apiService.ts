@@ -33,6 +33,15 @@ export async function apiFetch(input: RequestInfo, init: RequestInit = {}): Prom
         headers: new Headers(error.response.headers as any),
       });
     }
+    
+    // Handle network errors
+    if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
+      return new Response(JSON.stringify({ error: 'Backend server unavailable' }), {
+        status: 503,
+        statusText: 'Service Unavailable',
+      });
+    }
+    
     throw error;
   }
 }

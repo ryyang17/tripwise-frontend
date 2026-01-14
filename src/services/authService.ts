@@ -1,11 +1,14 @@
-import api, { saveAccessToken, getAccessToken, removeAccessToken, initializeAuth } from './axiosConfig';
+import api, { saveAccessToken, getAccessToken, removeAccessToken, initializeAuth as initAuth } from './axiosConfig';
 
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
 
 export const TOKEN_KEY = 'accessToken';
 
 // Export token management functions
-export { saveAccessToken as saveToken, getAccessToken as getToken, removeAccessToken as removeToken, initializeAuth };
+export { saveAccessToken as saveToken, getAccessToken as getToken, removeAccessToken as removeToken };
+
+// Re-export initializeAuth
+export const initializeAuth = initAuth;
 
 // Remove refresh token functions since we now use HttpOnly cookies
 export function isAuthenticated(): boolean {
