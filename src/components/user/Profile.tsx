@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useUser } from '../../hooks/useUser';
 import { useCurrency } from '../../hooks/useCurrency';
+import { changePassword } from '../../services/authService';
 import { UserProfile, Theme } from '../../types';
 import CurrencySelector from '../common/CurrencySelector';
 import '../LoggedPages.css';
@@ -24,6 +25,14 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [editForm, setEditForm] = useState<UserProfile | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof UserProfile, string>>>({});
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: ''
+  });
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
 
   // Load user data from API when available
   useEffect(() => {
@@ -72,6 +81,65 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
     setEditForm(profile);
     setErrors({});
     setSaveSuccess(false);
+  };
+
+  // Handler for password input changes
+  const handlePasswordInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setPasswordForm(prev => ({ ...prev, [name]: value }));
+    setPasswordError('');
+    setPasswordSuccess(false);
+  };
+
+  // Handler for password change submit
+  const handlePasswordChange = async () => {
+    setPasswordError('');
+    setPasswordSuccess(false);
+
+    // Validate all fields are filled
+    if (!passwordForm.currentPassword || !passwordForm.newPassword || !passwordForm.confirmPassword) {
+      setPasswordError('All fields are required');
+      return;
+    }
+
+    // Validate new password matches confirmation
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordError('New password and confirmation do not match');
+      return;
+    }
+
+    // Validate new password is at least 6 characters
+    if (passwordForm.newPassword.length < 6) {
+      setPasswordError('New password must be at least 6 characters');
+      return;
+    }
+
+    // Validate new password is different from current password
+    if (passwordForm.newPassword === passwordForm.currentPassword) {
+      setPasswordError('New password must be different from current password');
+      return;
+    }
+
+    setPasswordLoading(true);
+
+    try {
+      await changePassword(
+        passwordForm.currentPassword,
+        passwordForm.newPassword,
+        passwordForm.confirmPassword
+      );
+      
+      setPasswordSuccess(true);
+      setPasswordForm({
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: ''
+      });
+    } catch (error: any) {
+      setPasswordError(error.message || 'Failed to change password');
+    } finally {
+      setPasswordLoading(false);
+    }
   };
 
   // Handler for saving profile changes
@@ -374,6 +442,73 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
                       {profile?.notifications ? 'Enabled' : 'Disabled'}
                     </p>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* Password Change Section (now inside edit profile form) */}
+            {isEditing && (
+              <div className="profile-section">
+                <h3 className="profile-section-title" style={{display:'flex',alignItems:'center',gap:8}}>
+                  <span>Change Password</span>
+                </h3>
+                <div className="profile-form" style={{maxWidth:400}}>
+                  <div className="form-group">
+                    <label className="form-label">Current Password</label>
+                    <input
+                      type="password"
+                      name="currentPassword"
+                      value={passwordForm.currentPassword}
+                      onChange={handlePasswordInputChange}
+                      className="form-input"
+                      autoComplete="current-password"
+                      disabled={passwordLoading}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">New Password</label>
+                    <input
+                      type="password"
+                      name="newPassword"
+                      value={passwordForm.newPassword}
+                      onChange={handlePasswordInputChange}
+                      className="form-input"
+                      autoComplete="new-password"
+                      disabled={passwordLoading}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Confirm New Password</label>
+                    <input
+                      type="password"
+                      name="confirmPassword"
+                      value={passwordForm.confirmPassword}
+                      onChange={handlePasswordInputChange}
+                      className="form-input"
+                      autoComplete="new-password"
+                      disabled={passwordLoading}
+                    />
+                  </div>
+                  {passwordError && <p className="form-error">{passwordError}</p>}
+                  {passwordSuccess && <p className="form-success" style={{color:'green',marginBottom:'10px'}}>Password successfully changed!</p>}
+                  <button
+                    onClick={handlePasswordChange}
+                    disabled={passwordLoading}
+                    className="form-btn form-btn--save"
+                    style={{marginTop:'10px'}}
+                  >
+                    {passwordLoading ? (
+                      <>
+                        <Loader size={16} className="animate-spin" style={{ display: 'inline', marginRight: '6px' }} />
+                        Changing Password...
+                      </>
+                    ) : (
+                      <>
+                        <Check size={16} style={{ display: 'inline', marginRight: '6px' }} />
+                        Change Password
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             )}

@@ -87,6 +87,13 @@ api.interceptors.response.use(
           if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
             window.location.href = '/login';
           }
+          // Geef een duidelijke foutmelding terug als refresh token niet gevonden is
+          if (
+            error.response?.data?.message?.toLowerCase().includes('refresh token not found') ||
+            error.message?.toLowerCase().includes('refresh token not found')
+          ) {
+            error.message = 'Je sessie is verlopen of je inloggegevens zijn onjuist. Log opnieuw in.';
+          }
           return Promise.reject(error);
         }
       } catch (refreshError) {

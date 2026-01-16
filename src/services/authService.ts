@@ -167,3 +167,73 @@ export async function refreshToken(): Promise<boolean> {
   }
 }
 
+/**
+ * Change password for the current user
+ */
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+  confirmPassword: string
+): Promise<void> {
+  try {
+    await api.patch('/api/users/me/change-password', {
+      currentPassword,
+      newPassword,
+      confirmPassword
+    });
+  } catch (error: any) {
+    throw new Error(error.response?.data?.error || error.message || 'Failed to change password');
+  }
+}
+
+/**
+ * Request a password reset token
+ */
+export async function forgotPassword(username: string, email: string): Promise<string> {
+  try {
+    const response = await api.post('/api/auth/forgot-password', {
+      username,
+      email
+    });
+    
+    const data = response.data as any;
+    return data.token || '';
+  } catch (error: any) {
+    throw new Error(error.response?.data?.error || error.message || 'Failed to request password reset');
+  }
+}
+
+/**
+ * Reset password using a token
+ */
+export async function resetPassword(
+  token: string,
+  newPassword: string,
+  confirmPassword: string
+): Promise<void> {
+  try {
+    await api.post('/api/auth/reset-password', {
+      token,
+      newPassword,
+      confirmPassword
+    });
+  } catch (error: any) {
+    throw new Error(error.response?.data?.error || error.message || 'Failed to reset password');
+  }
+}
+
+/**
+ * Validate a password reset token
+ */
+export async function validateResetToken(token: string): Promise<boolean> {
+  try {
+    const response = await api.get('/api/auth/validate-reset-token', {
+      params: { token }
+    });
+    const data = response.data as { valid?: boolean };
+    return data.valid === true;
+  } catch (error) {
+    return false;
+  }
+}
+

@@ -31,7 +31,17 @@ const LoginPage: React.FC = () => {
       // Navigate to dashboard after successful login
       navigate('/dashboard', { replace: true });
     } catch (err: any) {
-      setError(err.message || 'Login failed');
+      // Toon een duidelijke foutmelding als de sessie verlopen is of refresh token ontbreekt
+      const msg = err.message ? err.message.toLowerCase() : '';
+      if (
+        msg.includes('sessie is verlopen') ||
+        msg.includes('inloggegevens zijn onjuist') ||
+        msg.includes('refresh token not found')
+      ) {
+        setError('Your username or password is incorrect. Please try again.');
+      } else {
+        setError(err.message || 'Login mislukt');
+      }
     } finally {
       setLoading(false);
     }
@@ -76,7 +86,7 @@ const LoginPage: React.FC = () => {
               <button
                 type="button"
                 className="text-link"
-                onClick={() => alert('Password reset flow coming soon')}
+                onClick={() => navigate('/forgot-password')}
               >
                 Forgot your password?
               </button>

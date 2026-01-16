@@ -5,6 +5,8 @@ import { AuthProvider } from './context/AuthContext';
 import { initializeAuth } from './services/authService';
 import RegisterPage from './components/auth/RegisterPage';
 import LoginPage from './components/auth/LoginPage';
+import ForgotPassword from './components/auth/ForgotPassword';
+import ResetPassword from './components/auth/ResetPassword';
 import HomePage from './components/HomePage';
 import AboutPage from './components/AboutPage';
 import ProtectedRoute from './components/auth/ProtectedRoute';
@@ -88,6 +90,8 @@ function AppContent() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/login" element={<LoginPage {...appProps} toggleTheme={toggleTheme}/>} />
           <Route path="/register" element={<RegisterPage {...appProps} toggleTheme={toggleTheme}/>} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<Dashboard {...appProps} userId={userId} toggleTheme={toggleTheme} />} />
