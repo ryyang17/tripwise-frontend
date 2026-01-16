@@ -114,20 +114,13 @@ const HomePage: React.FC = () => {
               Plan immersive trips with curated tours, collaborative itineraries, smart budgets, and reviews from
               travelers worldwide. TripWise keeps every detail serene and stylish.
             </p>
-            <div className="search-bar">
-              <div className="search-item">
-                <span className="label">Location</span>
-                <input placeholder="Where are you going?" />
-              </div>
-              <div className="search-item">
-                <span className="label">Distance</span>
-                <input placeholder="Distance km" />
-              </div>
-              <div className="search-item">
-                <span className="label">Max People</span>
-                <input placeholder="0" type="number" min="0" />
-              </div>
-              <button type="button" className="search-cta">Search</button>
+            <div className="try-features-text">
+              <span role="img" aria-label="rocket" className="try-features-emoji"></span>
+              <strong className="try-features-title">Jump in and explore TripWise!</strong>
+              <span className="try-features-desc">
+                Create a free account and experience all features instantly.<br />
+                <button className="try-features-btn" onClick={() => navigate('/register')}>Register Now</button>
+              </span>
             </div>
           </div>
           <div className="hero-media">
