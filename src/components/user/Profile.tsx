@@ -183,27 +183,29 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
                 <form className="profile-form">
                   <div className="form-group">
                     <label className="form-label">Username *</label>
-                    <input
-                      type="text"
-                      name="username"
-                      value={editForm?.username || ''}
-                      onChange={handleInputChange}
-                      className="form-input"
-                      placeholder="Enter your username"
-                    />
+                      <input
+                        type="text"
+                        name="username"
+                        value={editForm?.username || ''}
+                        className="form-input"
+                        placeholder="Enter your username"
+                        readOnly
+                        disabled
+                      />
                     {errors.username && <p className="form-error">{errors.username}</p>}
                   </div>
 
                   <div className="form-group">
                     <label className="form-label">Email *</label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={editForm?.email || ''}
-                      onChange={handleInputChange}
-                      className="form-input"
-                      placeholder="Enter your email"
-                    />
+                      <input
+                        type="email"
+                        name="email"
+                        value={editForm?.email || ''}
+                        className="form-input"
+                        placeholder="Enter your email"
+                        readOnly
+                        disabled
+                      />
                     {errors.email && <p className="form-error">{errors.email}</p>}
                   </div>
 
