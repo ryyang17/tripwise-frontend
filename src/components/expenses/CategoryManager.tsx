@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Tag, Plus, Edit2, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Tag, Plus, Edit2, Trash2, ToggleLeft, ToggleRight, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useExpenseCategory } from '../../hooks/useExpenseCategory';
 import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
@@ -202,8 +202,25 @@ const CategoryManager: React.FC<CategoryManagerProps> = ({ theme }) => {
           <button
             onClick={() => navigate(`/dashboard`)}
             className="btn-primary btn-primary--outline"
-            style={{ minWidth: 160 }}
+            style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '8px',
+              background: 'transparent',
+              color: theme === 'dark' ? '#e5e7eb' : '#0b2727',
+              borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0',
+              minWidth: 160
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = theme === 'dark' ? 'rgba(250, 169, 53, 0.15)' : 'rgba(250, 169, 53, 0.1)';
+              e.currentTarget.style.borderColor = '#faa935';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.borderColor = theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0';
+            }}
           >
+            <ArrowLeft size={18} />
             Back to Dashboard
           </button>
         </div>

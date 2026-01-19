@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LogOut, Edit3, Globe, X, Check, Loader } from 'lucide-react';
+import { LogOut, Edit3, Globe, X, Check, Loader, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useUser } from '../../hooks/useUser';
@@ -216,6 +216,30 @@ const Profile: React.FC<ProfileProps> = ({ userId, trips, theme }) => {
                     >
                       <LogOut size={16} style={{ display: 'inline', marginRight: '6px' }} />
                       Log Out
+                    </button>
+                    <button
+                      onClick={() => navigate("/dashboard")}
+                      className="btn-primary btn-primary--outline"
+                      style={{ 
+                        display: 'inline-flex', 
+                        alignItems: 'center', 
+                        gap: '8px',
+                        background: 'transparent',
+                        color: theme === 'dark' ? '#e5e7eb' : '#0b2727',
+                        borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0',
+                        marginTop: '16px'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = theme === 'dark' ? 'rgba(250, 169, 53, 0.15)' : 'rgba(250, 169, 53, 0.1)';
+                        e.currentTarget.style.borderColor = '#faa935';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'transparent';
+                        e.currentTarget.style.borderColor = theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0';
+                      }}
+                    >
+                      <ArrowLeft size={18} />
+                      Back to Dashboard
                     </button>
                   </>
                 )}

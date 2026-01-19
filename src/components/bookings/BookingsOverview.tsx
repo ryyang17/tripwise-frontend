@@ -258,14 +258,26 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
         <div className="mb-8">
           <button
             onClick={() => navigate('/dashboard')}
-            className={`flex items-center gap-2 mb-4 px-4 py-2 rounded-md font-medium border btn-primary--outline transition-colors ${
-              theme === 'dark'
-                ? 'border-yellow-500 hover:bg-yellow-800 focus:ring-2 focus:ring-yellow-700'
-                : 'border-yellow-400 hover:bg-yellow-100 focus:ring-2 focus:ring-yellow-300'
-            }`}
-            style={{ color: '#fff' }}
+            className="btn-primary btn-primary--outline"
+            style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '8px',
+              background: 'transparent',
+              color: theme === 'dark' ? '#e5e7eb' : '#0b2727',
+              borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0',
+              marginBottom: '16px'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = theme === 'dark' ? 'rgba(250, 169, 53, 0.15)' : 'rgba(250, 169, 53, 0.1)';
+              e.currentTarget.style.borderColor = '#faa935';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.borderColor = theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0';
+            }}
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft size={18} />
             Back to Dashboard
           </button>
 

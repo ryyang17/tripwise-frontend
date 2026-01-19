@@ -118,14 +118,32 @@ const BudgetOverview: React.FC<BudgetOverviewProps> = ({ theme, trips, budgets }
       {/* Header */}
       <div className="border-b sticky top-0 z-10" style={{ background: theme === 'dark' ? 'var(--dark-bg-secondary)' : 'var(--surface-color)', borderColor: theme === 'dark' ? 'var(--dark-border)' : 'var(--border-color)' }}>
         <div className="max-w-7xl mx-auto px-4 py-4">
+          <button
+            onClick={() => navigate("/dashboard")}
+            className="btn-primary btn-primary--outline"
+            style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '8px',
+              background: 'transparent',
+              color: theme === 'dark' ? '#e5e7eb' : '#0b2727',
+              borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0',
+              marginBottom: '16px'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = theme === 'dark' ? 'rgba(250, 169, 53, 0.15)' : 'rgba(250, 169, 53, 0.1)';
+              e.currentTarget.style.borderColor = '#faa935';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.borderColor = theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0';
+            }}
+          >
+            <ArrowLeft size={18} />
+            Back to Dashboard
+          </button>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <button
-                onClick={() => navigate(`/dashboard`)}
-                className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700 text-gray-400 hover:text-white' : 'hover:bg-gray-100 text-gray-600 hover:text-gray-900'}`}
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
               <div>
                 <h1 className="text-2xl font-bold" style={{ color: theme === 'dark' ? '#fff' : 'var(--heading-color)' }}>
                   Budget Overview

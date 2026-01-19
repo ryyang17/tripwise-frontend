@@ -278,18 +278,26 @@ const RouteOverview: React.FC<RouteOverviewProps> = ({ theme, userId }) => {
         <div className="mb-8">
           <button
             onClick={() => navigate('/dashboard')}
-            className={`flex items-center gap-2 mb-4 border-2 rounded-lg px-4 py-2 font-medium transition-colors btn-primary--outline`}
-            style={{
-              borderColor: 'var(--secondary-color, #fbbf24)',
-              color: '#fff',
+            className="btn-primary btn-primary--outline"
+            style={{ 
+              display: 'inline-flex', 
+              alignItems: 'center', 
+              gap: '8px',
               background: 'transparent',
-              ...(theme === 'dark' && {
-                borderColor: 'var(--secondary-color, #fbbf24)',
-                color: '#fff',
-              })
+              color: theme === 'dark' ? '#e5e7eb' : '#0b2727',
+              borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0',
+              marginBottom: '16px'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = theme === 'dark' ? 'rgba(250, 169, 53, 0.15)' : 'rgba(250, 169, 53, 0.1)';
+              e.currentTarget.style.borderColor = '#faa935';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.borderColor = theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0';
             }}
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft size={18} />
             Back to Dashboard
           </button>
 
