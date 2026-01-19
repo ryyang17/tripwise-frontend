@@ -9,7 +9,7 @@ export default function HealthCheck() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:8080/hello") 
+    fetch("https://tripwise-8w47.onrender.com/hello") 
       .then((res) => res.text()) 
       .then((data) => setMessage(data))
       .catch((err) => console.error(err));

@@ -1,6 +1,6 @@
 import api, { saveAccessToken, getAccessToken, removeAccessToken, initializeAuth as initAuth } from './axiosConfig';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://tripwise-8w47.onrender.com';
 
 export const TOKEN_KEY = 'accessToken';
 

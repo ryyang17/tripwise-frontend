@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+// Prefer env override; fall back to hosted backend to avoid local dependency
+const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://tripwise-8w47.onrender.com';
 
 // Create axios instance
 const api = axios.create({

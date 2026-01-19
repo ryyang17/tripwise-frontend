@@ -1,7 +1,7 @@
 import type { ExchangeRate, Currency } from "../types/expense";
 import { apiFetch } from './apiService';
 
-const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const API_HOST = process.env.REACT_APP_API_URL || 'https://tripwise-8w47.onrender.com';
 const API_BASE_URL = `${API_HOST}/api`;
 
 // Common currencies supported by the app

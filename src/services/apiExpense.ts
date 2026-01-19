@@ -2,7 +2,7 @@ import type { Expense } from "../types/expense";
 import type { ExpenseCategory } from "../types/ExpenseCategory";
 import { apiFetch } from './apiService';
 
-const API_HOST = process.env.REACT_APP_API_URL || 'http://localhost:8080';
+const API_HOST = process.env.REACT_APP_API_URL || 'https://tripwise-8w47.onrender.com';
 const API_BASE_URL = `${API_HOST}/api`;
 
 // Fetch all expenses for a trip
