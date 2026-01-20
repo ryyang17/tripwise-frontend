@@ -126,6 +126,11 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!participants || participants.length === 0) {
+      setError('Create trip participants first to continue with expense management.');
+      return;
+    }
     
     const validationError = validateForm();
     if (validationError) {
@@ -168,6 +173,31 @@ const CreateSharedExpense: React.FC<CreateSharedExpenseProps> = ({ theme }) => {
       <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
         <div className={`p-8 text-center ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`}>
           Error loading participants: {participantsError}
+        </div>
+      </div>
+    );
+  }
+
+  if (!participantsLoading && participants.length === 0) {
+    return (
+      <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'} min-h-screen`}>
+        <div className={`max-w-2xl mx-auto ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'} rounded-xl shadow-lg p-8 space-y-4`}>
+          <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            Create participants first
+          </h2>
+          <p className={`${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+            You need at least one trip participant before creating a shared expense.
+          </p>
+          <button
+            onClick={() => navigate(`/trips/${tripId}/participants`)}
+            className={`w-full px-6 py-3 rounded-lg font-medium transition-colors ${
+              theme === 'dark'
+                ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900'
+                : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
+            }`}
+          >
+            Go to Trip Participants
+          </button>
         </div>
       </div>
     );

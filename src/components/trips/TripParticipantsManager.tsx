@@ -281,7 +281,7 @@ const TripParticipantsManager: React.FC<TripParticipantsManagerProps> = ({ theme
           <div className="text-center py-8 text-gray-500">
             <UserPlus size={48} className="mx-auto mb-4 opacity-50" />
             <p>No participants found.</p>
-            <p className="text-sm">The trip creator should automatically be added as a participant.</p>
+            
           </div>
         ) : (
           participants.map((participant: TripParticipant) => {
