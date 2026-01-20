@@ -1,5 +1,6 @@
 import jsPDF from 'jspdf';
 import { Trip } from '../types';
+import type { TripParticipant } from '../types';
 import { Budget } from '../types/Budget';
 import { Activity } from '../types/itinerary';
 import { Expense } from '../types/expense';
@@ -157,7 +158,8 @@ export class PDFExportService {
   static async exportBudgetToPDF(
     budget: Budget,
     expenses?: Expense[],
-    preferredCurrency: string = 'EUR'
+    preferredCurrency: string = 'EUR',
+    participants?: TripParticipant[]
   ): Promise<void> {
     const doc = new jsPDF();
     let yPosition = this.createHeader(doc, 'Budget Report');
@@ -229,7 +231,34 @@ export class PDFExportService {
         yPosition = this.addKeyValue(doc, 'Amount', formatCurrency(expense.amount, preferredCurrency), yPosition);
         yPosition = this.addKeyValue(doc, 'Category', expense.category.categoryName, yPosition);
         yPosition = this.addKeyValue(doc, 'Date', this.formatDate(expense.expenseDate), yPosition);
-        
+        // If this is a shared expense, include payer and split details
+        if (expense.isSharedExpense) {
+          const payerName = participants?.find(p => p.participantId === expense.paidById)?.userName || 'Unknown';
+          yPosition = this.addKeyValue(doc, 'Paid By', payerName, yPosition);
+
+          // Custom splits take precedence
+          if (expense.customSplits && Object.keys(expense.customSplits).length > 0) {
+            yPosition = this.addKeyValue(doc, 'Splits', '', yPosition);
+            Object.entries(expense.customSplits).forEach(([participantIdStr, amt]) => {
+              if (yPosition > 250) { doc.addPage(); yPosition = 20; }
+              const pid = Number(participantIdStr);
+              const name = participants?.find(p => p.participantId === pid)?.userName || `Participant ${pid}`;
+              doc.text(`${name}: ${formatCurrency(amt, preferredCurrency)}`, 30, yPosition);
+              yPosition += 6;
+            });
+          } else if (expense.splitWith && expense.splitWith.length > 0) {
+            // Even split among listed participants
+            yPosition = this.addKeyValue(doc, 'Splits', '', yPosition);
+            const perPerson = expense.amount / expense.splitWith.length;
+            expense.splitWith.forEach(pid => {
+              if (yPosition > 250) { doc.addPage(); yPosition = 20; }
+              const name = participants?.find(p => p.participantId === pid)?.userName || `Participant ${pid}`;
+              doc.text(`${name}: ${formatCurrency(perPerson, preferredCurrency)}`, 30, yPosition);
+              yPosition += 6;
+            });
+          }
+        }
+
         yPosition += 5; // Space between expenses
       });
     }

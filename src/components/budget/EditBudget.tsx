@@ -120,7 +120,11 @@ if (!budget) return <div className="text-center mt-10 text-gray-500">No budget f
                 type="button"
                 onClick={() => navigate(`/dashboard`)}
                 className="flex-1 btn-primary btn-primary--outline"
-                style={{ minWidth: 120 }}
+                style={{
+                  minWidth: 120,
+                  color: theme === 'dark' ? '#e5e7eb' : '#0b2727',
+                  borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0'
+                }}
               >
                 Cancel
               </button>

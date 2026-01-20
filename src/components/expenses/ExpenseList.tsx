@@ -4,6 +4,7 @@ import { Receipt, Plus, Edit2, Trash2, DollarSign, Calendar, Tag, ExternalLink, 
 import { useAuth } from '../../context/AuthContext';
 import { useExpense } from '../../hooks/useExpense';
 import { useBudget } from '../../hooks/useBudget';
+import { useTripParticipants } from '../../hooks/useTrip';
 import { useCurrency } from '../../hooks/useCurrency';
 import { PDFExportService } from '../../services/pdfExportService';
 import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
@@ -30,6 +31,7 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
   useAuth();
   const { expenses, fetchExpenses, deleteExpense, loading } = useExpense(tripId);
   const { budget, fetchBudget } = useBudget();
+  const { participants } = useTripParticipants(tripId);
   const { preferredCurrency, formatCurrency: formatCurrencyAmount } = useCurrency();
   const [viewMode, setViewMode] = useState<'list' | 'charts'>('list');
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; expenseId?: number; description?: string }>({ isOpen: false });
@@ -76,12 +78,12 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
         alert('No budget found for this trip');
         return;
       }
-      await PDFExportService.exportBudgetToPDF(budget, expenses, preferredCurrency);
+      await PDFExportService.exportBudgetToPDF(budget, expenses, preferredCurrency, participants);
     } catch (error) {
       console.error('Error exporting budget to PDF:', error);
       alert('Failed to export budget to PDF. Please try again.');
     }
-  }, [budget, expenses, preferredCurrency]);
+  }, [budget, expenses, preferredCurrency, participants]);
 
   const formatDate = useCallback((dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -164,7 +166,15 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
               onClick={() => navigate(`/trips/${tripId}/participants`)}
               aria-label="Manage trip participants"
               className="flex items-center gap-2 btn-primary btn-primary--outline"
-              style={{ minWidth: 140 }}
+              style={{ minWidth: 140, display: 'inline-flex', alignItems: 'center', gap: 8, background: theme === 'dark' ? 'transparent' : 'transparent', color: theme === 'dark' ? '#e5e7eb' : 'var(--heading-color)', borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : 'var(--secondary-color)' }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = theme === 'dark' ? 'rgba(250, 169, 53, 0.12)' : 'rgba(250, 169, 53, 0.06)';
+                e.currentTarget.style.borderColor = '#faa935';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.borderColor = theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : 'var(--secondary-color)';
+              }}
             >
               <Users size={20} />
               Manage Participants
@@ -571,7 +581,15 @@ const ExpenseList: React.FC<ExpenseListProps> = ({ theme }) => {
             onClick={() => navigate(`/dashboard`)}
             aria-label="Return to dashboard"
             className="btn-primary btn-primary--outline"
-            style={{ minWidth: 160 }}
+            style={{ minWidth: 160, display: 'inline-flex', alignItems: 'center', gap: 8, background: theme === 'dark' ? 'transparent' : 'transparent', color: theme === 'dark' ? '#e5e7eb' : 'var(--heading-color)', borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : 'var(--secondary-color)' }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = theme === 'dark' ? 'rgba(250, 169, 53, 0.12)' : 'rgba(250, 169, 53, 0.06)';
+              e.currentTarget.style.borderColor = '#faa935';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.borderColor = theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : 'var(--secondary-color)';
+            }}
           >
             Back to Dashboard
           </button>

@@ -239,31 +239,26 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
             <div className="flex gap-4 mt-6">
               <button
                 onClick={() => navigate(`/trips`)}
-                className={`px-6 py-3 border rounded-lg transition-colors ${
-                  theme === 'dark' 
-                    ? 'border-slate-600 text-white hover:bg-slate-700' 
-                    : 'border-gray-300 text-gray-700 hover:bg-gray-50'
-                }`}
+                className="px-6 py-3 btn-primary btn-primary--outline"
+                style={{
+                  minWidth: 120,
+                  color: theme === 'dark' ? '#e5e7eb' : '#0b2727',
+                  borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0'
+                }}
               >
                 Cancel
               </button>
               <button
                 onClick={handleUpdateTrip}
-                className={`px-6 py-3 rounded-lg transition-colors ${
-                  theme === 'dark' 
-                    ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900' 
-                    : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
-                }`}
+                className="px-6 py-3 btn-primary btn-primary--filled"
+                style={{ minWidth: 120 }}
               >
                 Save Changes
               </button>
               <button
                 onClick={handleDeleteTrip}
-                className={`px-6 py-3 rounded-lg transition-colors ${
-                  theme === 'dark' 
-                    ? 'bg-red-600 text-white hover:bg-red-700' 
-                    : 'bg-red-500 text-white hover:bg-red-600'
-                }`}
+                className="px-6 py-3 btn-primary"
+                style={{ minWidth: 120, background: '#ef4444', color: '#fff', border: 'none' }}
               >
                 Delete Trip
               </button>

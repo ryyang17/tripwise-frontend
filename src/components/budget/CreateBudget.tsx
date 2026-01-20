@@ -109,21 +109,17 @@ const CreateBudget: React.FC<CreateBudgetProps> = ({ theme = 'light' }) => {
             <div className="flex gap-4 mt-6">
               <button
                 type="button"
-                onClick={() => navigate(`/dashboard`)} 
-                className={`flex-1 px-6 py-3 border rounded-lg transition-colors ${theme === 'dark' ? 'border-slate-600 text-white bg-slate-700 hover:bg-slate-600' : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'}`}
+                onClick={() => navigate(`/dashboard`) }
+                className="flex-1 btn-primary btn-primary--outline"
+                style={{ minWidth: 120 }}
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitLoading}
-                className={`flex-1 px-6 py-3 rounded-lg transition-colors ${
-                  submitLoading 
-                    ? 'bg-gray-400 cursor-not-allowed' 
-                    : theme === 'dark' 
-                      ? 'bg-blue-600 text-white hover:bg-blue-700' 
-                      : 'bg-blue-500 text-white hover:bg-blue-600'
-                }`}
+                className={`flex-1 btn-primary btn-primary--filled`}
+                style={{ minWidth: 120 }}
               >
                 {submitLoading
                   ? "Saving..."

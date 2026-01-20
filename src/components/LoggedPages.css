@@ -37,13 +37,15 @@
 }
 
 .dashboard-page--dark .btn-primary--outline {
-  color: var(--dark-text);
-  border-color: rgba(250, 169, 53, 0.3);
+  /* Ensure cancel/outline buttons have high contrast in dark mode */
+  color: #ffffff; /* white text for clear visibility */
+  border-color: rgba(250, 169, 53, 0.28); /* subtle amber border */
+  background: transparent;
 }
 
 .dashboard-page--dark .btn-primary--outline:hover {
-  background: rgba(250, 169, 53, 0.15);
-  border-color: #faa935;
+  background: rgba(250, 169, 53, 0.10);
+  border-color: rgba(250, 169, 53, 0.45);
 }
 
 .dashboard-card {
@@ -736,14 +738,15 @@
 }
 
 .dashboard-page--dark .btn-primary--outline {
-  color: var(--dark-text);
-  border-color: var(--dark-border);
+  /* Fallback dark-mode outline styling for other contexts */
+  color: #ffffff;
+  border-color: rgba(250, 169, 53, 0.28);
   background: transparent;
 }
 
 .dashboard-page--dark .btn-primary--outline:hover {
-  background: var(--dark-bg-tertiary);
-  border-color: var(--secondary-color);
+  background: rgba(250, 169, 53, 0.10);
+  border-color: rgba(250, 169, 53, 0.45);
 }
 
 .dashboard-page--dark .btn-secondary {

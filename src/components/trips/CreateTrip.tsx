@@ -212,22 +212,16 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
               <button
                 //note: cancel and go back to dashboard
                 onClick={() => navigate(`/dashboard`)}
-                className={`flex-1 px-6 py-3 border rounded-lg transition-colors ${
-                  theme === 'dark' 
-                    ? 'border-slate-600 text-white bg-slate-700 hover:bg-slate-600' 
-                    : 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50'
-                }`}
+                className="flex-1 btn-primary btn-primary--outline"
+                style={{ minWidth: 120, color: theme === 'dark' ? '#e5e7eb' : '#0b2727', borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0' }}
               >
                 Cancel
               </button>
               <button
                 //note: submit form and create trip
                 onClick={handleCreateTrip}
-                className={`flex-1 px-6 py-3 rounded-lg transition-colors ${
-                  theme === 'dark' 
-                    ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900' 
-                    : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
-                }`}
+                className="flex-1 btn-primary btn-primary--filled"
+                style={{ minWidth: 120 }}
               >
                 Create Trip
               </button>
@@ -247,11 +241,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
             <div className="flex gap-4">
               <button
                 onClick={handleFinishCreation}
-                className={`px-6 py-3 rounded-lg transition-colors ${
-                  theme === 'dark' 
-                    ? 'bg-gray-600 text-white hover:bg-gray-700' 
-                    : 'bg-gray-500 text-white hover:bg-gray-600'
-                }`}
+                className="px-6 py-3 btn-primary btn-primary--outline"
+                style={{ minWidth: 140, color: theme === 'dark' ? '#e5e7eb' : '#0b2727', borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0' }}
               >
                 Skip Booking Search
               </button>
@@ -272,11 +263,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
           <div className={`p-6 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
             <button
               onClick={handleFinishCreation}
-              className={`w-full px-6 py-3 rounded-lg transition-colors ${
-                theme === 'dark' 
-                  ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900' 
-                  : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
-              }`}
+              className="w-full px-6 py-3 btn-primary btn-primary--filled"
+              style={{ minWidth: 140 }}
             >
               Finish and Go to Dashboard
             </button>
