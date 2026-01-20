@@ -6,6 +6,7 @@ import { PDFExportService } from "../../services/pdfExportService";
 import { getActivities } from "../../services/apiItinerary";
 import { getExpenses } from "../../services/apiExpense";
 import { getBudget } from "../../services/apiBudget";
+import { getTripParticipants } from "../../services/apiTripParticipant";
 import { useCurrency } from "../../hooks/useCurrency";
 import '../LoggedPages.css';
 
@@ -42,18 +43,20 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
       }
 
       // Fetch all related data
-      const [activitiesData, expensesData, budgetData] = await Promise.allSettled([
+      const [activitiesData, expensesData, budgetData, participantsData] = await Promise.allSettled([
         getActivities(trip.tripId),
         getExpenses(trip.tripId),
-        getBudget(trip.tripId)
+        getBudget(trip.tripId),
+        getTripParticipants(trip.tripId)
       ]);
 
       const activities = activitiesData.status === 'fulfilled' ? activitiesData.value : undefined;
       const expenses = expensesData.status === 'fulfilled' ? expensesData.value : undefined;
       const budget = budgetData.status === 'fulfilled' ? budgetData.value || undefined : undefined;
+      const participants = participantsData.status === 'fulfilled' ? participantsData.value || undefined : undefined;
 
-      // Export to PDF with all data
-      await PDFExportService.exportTripToPDF(trip, activities, expenses, budget, preferredCurrency);
+      // Export to PDF with all data (including participants for shared expenses)
+      await PDFExportService.exportTripToPDF(trip, activities, expenses, budget, preferredCurrency, participants);
       
       // Reset button state
       if (exportButton) {
