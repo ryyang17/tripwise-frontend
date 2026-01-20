@@ -146,7 +146,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
                 type="text"
                 value={editedTrip.tripName}
                 onChange={e => setEditedTrip({...editedTrip, tripName: e.target.value})}
-                className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
               />
             </div>
 
@@ -159,7 +159,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
                   type="text"
                   value={editedTrip.destination}
                   onChange={e => setEditedTrip({...editedTrip, destination: e.target.value})}
-                  className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                  className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                 />
               </div>
             </div>
@@ -174,7 +174,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
                     type="date"
                     value={editedTrip.startDate}
                     onChange={e => setEditedTrip({...editedTrip, startDate: e.target.value})}
-                    className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                    className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                   />
                 </div>
               </div>
@@ -187,7 +187,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
                     type="date"
                     value={editedTrip.endDate}
                     onChange={e => setEditedTrip({...editedTrip, endDate: e.target.value})}
-                    className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                    className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                   />
                 </div>
               </div>
@@ -200,7 +200,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
                 value={editedTrip.description}
                 onChange={e => setEditedTrip({...editedTrip, description: e.target.value})}
                 rows={4}
-                className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
                   theme === 'dark' 
                     ? 'bg-slate-700 border-slate-600 text-white' 
                     : 'bg-white border-gray-300 text-gray-900'
@@ -221,8 +221,8 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
                       className={`p-4 border rounded-lg transition-all duration-300 flex flex-col items-center gap-2 ${
                         editedTrip.transportation === option.value 
                           ? theme === 'dark'
-                            ? 'border-blue-500 bg-blue-900/50 text-blue-400'
-                            : 'border-blue-500 bg-blue-50 text-blue-700'
+                            ? 'border-yellow-500 bg-yellow-900/50 text-yellow-400'
+                            : 'border-yellow-500 bg-yellow-50 text-yellow-700'
                           : theme === 'dark'
                             ? 'border-slate-600 text-gray-400 hover:border-slate-500'
                             : 'border-gray-300 text-gray-600 hover:border-gray-400'
@@ -251,8 +251,8 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
                 onClick={handleUpdateTrip}
                 className={`px-6 py-3 rounded-lg transition-colors ${
                   theme === 'dark' 
-                    ? 'bg-blue-600 text-white hover:bg-blue-700' 
-                    : 'bg-blue-500 text-white hover:bg-blue-600'
+                    ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900' 
+                    : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
                 }`}
               >
                 Save Changes

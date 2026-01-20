@@ -11,9 +11,10 @@ interface CreateTripProps {
   theme: 'dark' | 'light';
   trips: Trip[];
   setTrips: React.Dispatch<React.SetStateAction<Trip[]>>;
+  fetchTrips?: () => Promise<void>;
 }
 
-const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
+const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   //note: get addTrip handler from custom hook
@@ -64,6 +65,11 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
       const createdTripData = await addTrip(tripToAdd);
       setCreatedTrip(createdTripData);
       setShowBookingIntegration(true);
+      
+      // Refresh the trips list to show the new trip immediately
+      if (fetchTrips) {
+        await fetchTrips();
+      }
     } catch (error) {
       console.error('Failed to create trip:', error);
     }
@@ -105,7 +111,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
                 //note: update tripName in state
                 onChange={e => setNewTrip({ ...newTrip, tripName: e.target.value })}
                 placeholder="Enter your trip name"
-                className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
               />
             </div>
 
@@ -120,7 +126,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
                   //note: update destination in state
                   onChange={e => setNewTrip({ ...newTrip, destination: e.target.value })}
                   placeholder="Enter destination"
-                  className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
+                  className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
                 />
               </div>
             </div>
@@ -136,7 +142,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
                     value={newTrip.startDate}
                     //note: update startDate in state
                     onChange={e => setNewTrip({ ...newTrip, startDate: e.target.value })}
-                    className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
+                    className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
                   />
                 </div>
               </div>
@@ -150,7 +156,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
                     value={newTrip.endDate}
                     //note: update endDate in state
                     onChange={e => setNewTrip({ ...newTrip, endDate: e.target.value })}
-                    className={`w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
+                    className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'}`}
                   />
                 </div>
               </div>
@@ -165,7 +171,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
                 onChange={e => setNewTrip({ ...newTrip, description: e.target.value })}
                 placeholder="Enter trip description"
                 rows={4}
-                className={`w-full px-4 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
+                className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors ${
                   theme === 'dark' 
                     ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' 
                     : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
@@ -187,8 +193,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
                       className={`p-4 border rounded-lg transition-all duration-300 flex flex-col items-center gap-2 ${
                         newTrip.transportation === option.value 
                           ? theme === 'dark'
-                            ? 'border-blue-500 bg-blue-900/50 text-blue-400'
-                            : 'border-blue-500 bg-blue-50 text-blue-700'
+                            ? 'border-yellow-500 bg-yellow-900/50 text-yellow-400'
+                            : 'border-yellow-500 bg-yellow-50 text-yellow-700'
                           : theme === 'dark'
                             ? 'border-slate-600 text-gray-400 hover:border-slate-500'
                             : 'border-gray-300 text-gray-600 hover:border-gray-400'
@@ -219,8 +225,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
                 onClick={handleCreateTrip}
                 className={`flex-1 px-6 py-3 rounded-lg transition-colors ${
                   theme === 'dark' 
-                    ? 'bg-blue-600 text-white hover:bg-blue-700' 
-                    : 'bg-blue-500 text-white hover:bg-blue-600'
+                    ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900' 
+                    : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
                 }`}
               >
                 Create Trip
@@ -268,8 +274,8 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme }) => {
               onClick={handleFinishCreation}
               className={`w-full px-6 py-3 rounded-lg transition-colors ${
                 theme === 'dark' 
-                  ? 'bg-blue-600 text-white hover:bg-blue-700' 
-                  : 'bg-blue-500 text-white hover:bg-blue-600'
+                  ? 'bg-yellow-500 hover:bg-yellow-400 text-gray-900' 
+                  : 'bg-yellow-400 hover:bg-yellow-500 text-gray-900'
               }`}
             >
               Finish and Go to Dashboard

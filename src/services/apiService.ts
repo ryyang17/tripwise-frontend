@@ -19,16 +19,24 @@ export async function apiFetch(input: RequestInfo, init: RequestInit = {}): Prom
     });
 
     // Convert axios response to fetch-like response
-    return new Response(JSON.stringify(response.data), {
-      status: response.status,
+    const status = response.status;
+    const hasBody = !(status === 204 || status === 205);
+    const body = hasBody ? JSON.stringify(response.data ?? {}) : undefined;
+
+    return new Response(body, {
+      status,
       statusText: response.statusText,
       headers: new Headers(response.headers as any),
     });
   } catch (error: any) {
     if (error.response) {
       // Convert axios error to fetch-like response
-      return new Response(JSON.stringify(error.response.data), {
-        status: error.response.status,
+      const status = error.response.status;
+      const hasBody = !(status === 204 || status === 205);
+      const body = hasBody ? JSON.stringify(error.response.data ?? {}) : undefined;
+
+      return new Response(body, {
+        status,
         statusText: error.response.statusText,
         headers: new Headers(error.response.headers as any),
       });
