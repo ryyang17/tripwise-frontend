@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AuthProvider } from './context/AuthContext';
 import { initializeAuth } from './services/authService';
@@ -123,6 +123,8 @@ function AppContent() {
             <Route path="/categories/create" element={<CreateCategory theme={theme} userId={userId} />} />
             <Route path="/categories/edit/:id" element={<EditCategory theme={theme} userId={userId} />} />
           </Route>
+          {/* Catch-all route: redirect unknown routes to homepage */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </Router>
