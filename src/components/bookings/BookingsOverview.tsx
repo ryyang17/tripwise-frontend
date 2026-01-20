@@ -490,7 +490,7 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
                     ))}
                   </div>
                 )}
-                {showBookingIntegration === trip.tripId && (
+                {trip.bookings.length > 0 && showBookingIntegration === trip.tripId && (
                   <div className="mt-8">
                     <BookingIntegration
                       theme={theme}

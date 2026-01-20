@@ -26,7 +26,6 @@ import {
   SavedBookingOption
 } from '../../types/booking';
 import { Theme } from '../../types';
-import ApiUsageMonitor from './ApiUsageMonitor';
 
 interface BookingIntegrationProps {
   theme: Theme;
@@ -483,9 +482,6 @@ const BookingIntegration: React.FC<BookingIntegrationProps> = ({
                 Search and save flight and hotel options for your trip
               </p>
             </div>
-            <div className="ml-4">
-            <ApiUsageMonitor theme={theme} />
-          </div>
         </div>
       </div>
 
