@@ -1,318 +1,207 @@
-# External API Flight Booking System
+# Externe API Vlucht- en Hotelboeking Systeem
 
-This file explains how to configure external APIs for flight and hotel booking integration. The system uses **real Amadeus API data only** with comprehensive **flight price comparison** and **best price recommendations**. All bookings are **persisted to the backend database** for reliable storage.
+Dit document legt uit hoe je externe APIs configureert voor de integratie van vlucht- en hotelboeking in de TripWise applicatie. Het systeem gebruikt **uitsluitend echte Amadeus API data** met uitgebreide **vluchtprijsvergelijking** en **beste prijs aanbevelingen**. Alle boekingen worden **opgeslagen in de backend database** voor betrouwbare opslag met localStorage als fallback.
 
-## ✨ Features
+## ✨ Functionaliteiten
 
-### Smart Price Comparison
+### Slimme Prijsvergelijking
 
-- **Best Price Detection**: Automatically identifies and highlights the cheapest flights
-- **Price Ranking**: Shows how each flight compares to others (e.g., "#1 of 8 options")
-- **Savings Calculator**: Displays how much more expensive each option is vs the best price
-- **Direct vs Connecting**: Clear visual indicators for direct flights and stops
+- **Beste Prijs Detectie**: Identificeert en benadrukt automatisch de goedkoopste vluchten
+- **Prijs Ranking**: Toont hoe elke vlucht zich verhoudt tot anderen (bijv. "#1 van 8 opties")
+- **Besparingsberekening**: Geeft weer hoeveel duurder elke optie is t.o.v. de beste prijs
+- **Direct vs Overstappen**: Duidelijke visuele indicatoren voor directe vluchten en tussenstops
 
-### Backend Integration
+### Backend Integratie met Fallback
 
-- **Persistent Storage**: All saved bookings are stored in the backend database
-- **Trip Association**: Bookings are linked to specific trips via `tripId`
-- **Automatic Sync**: Frontend automatically saves to backend when users bookmark flights/hotels
-- **Fallback Support**: LocalStorage fallback if backend is temporarily unavailable
-- **RESTful API**: Clean API endpoints for CRUD operations on bookings
+- **Persistente Opslag**: Alle opgeslagen boekingen worden bewaard in de backend database
+- **Trip Koppeling**: Boekingen zijn gekoppeld aan specifieke trips via `tripId`
+- **Automatische Synchronisatie**: Frontend slaat automatisch op naar backend wanneer gebruikers vluchten/hotels bewaren
+- **Intelligente Fallback**: LocalStorage fallback als backend tijdelijk niet beschikbaar is
+- **RESTful API**: Nette API endpoints voor CRUD operaties op boekingen
+- **Foutafhandeling**: Systeem blijft werken ook als backend offline is (met beperkte functionaliteit)
 
-### Enhanced User Experience
+### Gebruikerservaring
 
-- **Real API Data Only**: No mock/dummy data - only authentic Amadeus flight and hotel data
-- **Dashboard Integration**: Quick flight search directly from the main dashboard
-- **Smart Location Mapping**: Converts city names (London, Paris) to IATA codes (LON, PAR)
-- **Visual Price Badges**: Green "BEST PRICE" badges and orange savings indicators
-- **Detailed Flight Info**: Departure/arrival times, aircraft type, cabin class, fare basis
-- **Seat Availability Warnings**: Red alerts when few seats remain
+- **Alleen Echte API Data**: Geen mock/dummy data - alleen authentieke Amadeus vlucht- en hoteldata
+- **Dashboard Integratie**: Snel vluchten zoeken direct vanuit het hoofddashboard
+- **Slimme Locatie Mapping**: Converteert stedennamen (London, Paris) naar IATA codes (LON, PAR)
+- **40+ Steden Ondersteund**: Inclusief alle grote Europese steden en UK locaties
+- **Visuele Prijs Badges**: Groene "BESTE PRIJS" badges en oranje besparingsindicatoren
+- **Gedetailleerde Vluchtinfo**: Vertrek/aankomsttijden, vliegtuigtype, cabineklasse, fare basis
+- **Beschikbaarheid Waarschuwingen**: Rode alerts wanneer weinig stoelen beschikbaar zijn
 
-## Getting Started
+## Aan de Slag
 
-### Required Setup:
+### Vereiste Setup:
 
-1. **Get free Amadeus API credentials** (see setup section above)
-2. Create `.env` file in project root
-3. Add your API keys to `.env`
-4. Restart the development server
-5. Start making real flight and hotel searches!
+1. **Verkrijg gratis Amadeus API credentials** (zie setup sectie hieronder)
+2. Creëer een `.env` bestand in de project root
+3. Voeg je API keys toe aan `.env`
+4. Herstart de development server
+5. Begin met zoeken naar echte vluchten en hotels!
 
-### Testing the System:
+### Het Systeem Testen:
 
-1. **Flight Search Example**:
+1. **Vlucht Zoeken Voorbeeld**:
+   - Van: "London" (converteert automatisch naar LON)
+   - Naar: "Paris" (converteert automatisch naar PAR)
+   - Datum: Elke toekomstige datum
+   - Resultaat: Echte vluchtopties van Amadeus API
 
-   - From: "London" (auto-converts to LON)
-   - To: "Paris" (auto-converts to PAR)
-   - Date: Any future date
-   - Result: Real flight options from Amadeus API
+2. **Hotel Zoeken Voorbeeld**:
+   - Stad: "New York" (converteert automatisch naar NYC)
+   - Data: Elke toekomstige check-in/out data
+   - Resultaat: Echte hotelopties van Amadeus API
 
-2. **Hotel Search Example**:
-
-   - City: "New York" (auto-converts to NYC)
-   - Dates: Any future check-in/out dates
-   - Result: Real hotel options from Amadeus API
-
-3. **Test API Limits**:
-   - Monitor usage in the built-in API usage monitor
-   - See remaining calls: flights (20), hotels (15), locations (50)
-   - Experience limit behavior when daily quotas are reached
+3. **API Limieten Testen**:
+   - Monitor gebruik met de ingebouwde API usage monitor
+   - Bekijk resterende calls: vluchten (20), hotels (15), locaties (50)
+   - Ervaar limit gedrag wanneer dagelijkse quota bereikt zijn
 
 ## API Setup
 
-### Amadeus Test API (Required for All Features)
+### Amadeus Test API (Vereist voor Alle Functionaliteiten)
 
 - **Website**: https://developers.amadeus.com/
-- **Free Tier**: 1,000 requests/month
-- **Features**: Real flight and hotel data with Price Comparison
-- **Data**: Test environment (realistic data structure, safe for development)
+- **Gratis Tier**: 1,000 requests/maand
+- **Functionaliteiten**: Echte vlucht- en hoteldata met Prijsvergelijking
+- **Data**: Test omgeving (realistische data structuur, veilig voor development)
 
-#### Setup Steps (Required):
+#### Setup Stappen (Vereist):
 
-1. Create account at https://developers.amadeus.com/
-2. Create a new app in your dashboard
-3. Copy your Client ID and Client Secret
-4. Add to your `.env` file:
+1. Maak een account aan op https://developers.amadeus.com/
+2. Creëer een nieuwe app in je dashboard
+3. Kopieer je Client ID en Client Secret
+4. Voeg toe aan je `.env` bestand:
+   ```env
+   REACT_APP_AMADEUS_CLIENT_ID=your_client_id
+   REACT_APP_AMADEUS_CLIENT_SECRET=your_client_secret
    ```
-   REACT_APP_AMADEUS_CLIENT_ID=your_client_id_here
-   REACT_APP_AMADEUS_CLIENT_SECRET=your_client_secret_here
-   ```
 
-**Note**: API credentials are required for the booking system to function. Without them, searches will fail with clear error messages.
+## Configuratie
 
-## Configuration
+De applicatie gebruikt echte Amadeus API data met geavanceerde prijsanalyse en strikte dagelijkse gebruikslimieten:
 
-The app uses real Amadeus API data with enhanced price analysis and strict daily usage limits:
+### Dagelijkse Gebruikslimieten (Afgedwongen)
 
-### Daily Usage Limits (Enforced)
+- **Vluchten**: 20 zoekopdrachten per dag
+- **Hotels**: 15 zoekopdrachten per dag
+- **Locaties**: 50 zoekopdrachten per dag
 
-- **Flights**: 20 searches per day
-- **Hotels**: 15 searches per day
-- **Locations**: 50 searches per day
+Deze limieten worden lokaal bijgehouden in de browser (localStorage) en resetten elke dag automatisch.
 
-### Behavior When Limits Reached
+### Gedrag bij Bereiken van Limieten
 
-⚠️ **Important Change**: The system no longer uses mock/dummy data as fallback.
+⚠️ **Belangrijk**: Het systeem gebruikt geen mock/dummy data als fallback.
 
-- **When daily limits are reached**: Search stops with clear error message
-- **When API fails**: Search fails with specific error details
-- **When no API keys**: System displays configuration error
+- **Bij dagelijkse limiet bereikt**: Zoeken stopt met duidelijke foutmelding
+- **Bij API fout**: Zoeken faalt met specifieke foutdetails
+- **Zonder API keys**: Systeem toont configuratie fout
 
-**Error Messages You'll See:**
+**Foutmeldingen die je ziet:**
 
-- `"Daily API limit reached for flights. Please try again tomorrow."`
-- `"API credentials not configured. Please contact administrator."`
-- `"Flight search failed: 400 Bad Request"`
+- `"Cannot search flights: API credentials missing or daily limit reached"`
+- `"Amadeus API credentials not configured"`
+- `"Failed to authenticate with Amadeus API"`
 
-### Environment Variables
+## Huidige Implementatie: Alleen Echte API Data
 
-```bash
-# Amadeus API credentials (required for functionality)
-REACT_APP_AMADEUS_CLIENT_ID=your_client_id
-REACT_APP_AMADEUS_CLIENT_SECRET=your_client_secret
-```
+Het boekingssysteem werkt met **uitsluitend echte Amadeus API data**:
 
-**Note**: `REACT_APP_USE_MOCK_BOOKING` environment variable has been removed. The system now exclusively uses real API data.
+### ✅ Wat Werkt:
 
-## Current Implementation: Real API Data Only
+- **Echte vlucht- en hotelzoekopdrachten** via Amadeus test API
+- **Authentieke datastructuur** met werkelijke vluchtroutes en hotelbeschikbaarheid
+- **Beste prijs detectie en ranking** systeem op echte data
+- **Slimme stad-naar-IATA conversie** (London → LON, Paris → PAR, etc.)
+- **Visuele prijs badges en besparingen** indicatoren
+- **Uitgebreide locatie mapping** voor 40+ grote steden wereldwijd
+- **Gedetailleerde foutafhandeling** met specifieke gebruikersfeedback
+- **Backend database opslag** met localStorage fallback
 
-The booking system now operates with **real Amadeus API data exclusively**:
+### ❌ Wat Gebeurt Zonder API Keys:
 
-### ✅ What Works:
+- **Vluchtzoekopdrachten falen** met duidelijke foutmeldingen
+- **Hotelzoekopdrachten falen** met configuratiewaarschuwingen
+- **Geen fallback data** - systeem moedigt correcte API setup aan
+- **Transparante feedback** over ontbrekende credentials of overschreden limieten
 
-- **Real flight and hotel searches** using Amadeus test API
-- **Authentic data structure** with actual flight routes and hotel availability
-- **Best price detection and ranking** system on real data
-- **Smart city-to-IATA conversion** (London → LON, Paris → PAR, etc.)
-- **Visual price badges and savings** indicators
-- **Comprehensive location mapping** for 40+ major cities
-- **Detailed error handling** with specific user feedback
+### Slimme Functionaliteiten:
 
-### ❌ What Happens Without API Keys:
+- **Stadsnaam Ondersteuning**: Voer "London" of "Paris" in - converteert automatisch naar LON/PAR
+- **Luchthaven Code Ondersteuning**: LHR, CDG, JFK, AMS werken direct
+- **40+ Stad Mappings**: Grote Europese, Amerikaanse en internationale steden ondersteund
+- **UK Steden Inbegrepen**: Manchester, Birmingham, Edinburgh, Glasgow, Liverpool, Bristol, Leeds, Newcastle, Belfast, Cardiff, etc.
+- **Nederlandse Steden**: Amsterdam (AMS) ondersteund
 
-- **Flight searches fail** with clear error messages
-- **Hotel searches fail** with configuration warnings
-- **No fallback data** - system encourages proper API setup
-- **Transparent feedback** about missing credentials or exceeded limits
+### Foutpreventie:
 
-### Smart Features:
+- **Input validatie** voorkomt ongeldige zoekopdrachten
+- **Datum validatie** zorgt voor logische reisdata
+- **Passagiers limieten** dwingen realistische boekingsscenario's af
+- **Duidelijke gebruikersfeedback** voor alle foutcondities
 
-- **City Name Support**: Enter "London" or "Paris" - automatically converts to LON/PAR
-- **Airport Code Support**: LHR, CDG, JFK work directly
-- **40+ City Mappings**: Major European, US, and international cities supported
-- **UK Cities Included**: Manchester, Birmingham, Edinburgh, Glasgow, etc.
+## Backend Integratie Architectuur
 
-### Error Prevention:
+### Data Flow met Fallback Strategie
 
-- **Input validation** prevents invalid searches
-- **Date validation** ensures logical travel dates
-- **Passenger limits** enforce realistic booking scenarios
-- **Clear user feedback** for all error conditions
+1. **Gebruiker zoekt vluchten/hotels** → Amadeus API (frontend)
+2. **Gebruiker bewaart een boekingsoptie** → Backend API (POST `/api/trips/{tripId}/bookings`)
+3. **Backend slaat op** → Database met volledige Amadeus response
+4. **Gebruiker bekijkt opgeslagen boekingen** → Backend API (GET `/api/trips/{tripId}/bookings`)
+5. **Als backend offline** → Automatische fallback naar localStorage
 
-## Backend Integration Architecture
+### Fallback Mechanisme
 
-### Data Flow
-
-1. **User searches for flights/hotels** → Amadeus API (frontend)
-2. **User saves a booking option** → Backend API (POST `/api/bookings`)
-3. **Backend stores** → Database with full Amadeus response
-4. **User views saved bookings** → Backend API (GET `/api/bookings/trip/{tripId}`)
-
-### Backend API Endpoints Required
-
-Your backend should implement these endpoints:
-
-#### 1. Create Booking
-
-```
-POST /api/trips/{tripId}/bookings
-Content-Type: application/json
-Authorization: Bearer {token}
-
-Request Body:
-{
-  "tripId": 123,
-  "bookingType": "FLIGHT",  // or "HOTEL"
-  "provider": "Amadeus",
-  "bookingReference": "temp_1234567890_abc",
-  "price": 120.50,
-  "currency": "EUR",
-  "searchParams": "{\"dates\":{\"from\":\"2026-01-10\"},\"location\":{\"from\":\"LON\",\"to\":\"PAR\"}}",
-  "rawPayload": "{...full Amadeus API response...}"
-}
-
-Response:
-{
-  "id": 456,
-  "bookingType": "FLIGHT",
-  "provider": "Amadeus",
-  "price": 120.50,
-  "currency": "EUR",
-  "searchParams": "...",
-  "rawPayload": "...",
-  "createdDate": "2025-12-21T10:30:00Z"
-}
-```
-
-#### 2. Get Bookings by Trip
-
-```
-GET /api/trips/{tripId}/bookings
-Authorization: Bearer {token}
-
-Response:
-[
-  {
-    "id": 456,
-    "bookingType": "FLIGHT",
-    "provider": "Amadeus",
-    "price": 120.50,
-    "currency": "EUR",
-    "searchParams": "...",
-    "rawPayload": "...",
-    "createdDate": "2025-12-21T10:30:00Z"
-  }
-]
-
-Note: Should return empty array [] or 404 if no bookings exist. Frontend handles both gracefully.
-```
-
-    "searchParams": "...",
-    "rawPayload": "...",
-    "createdDate": "2025-12-21T10:30:00Z"
-
-}
-]
+Het systeem implementeert een **graceful degradation** patroon:
 
 ```
 
-#### 3. Get Single Booking
+Primair: Backend Database (persistent, betrouwbaar, multi-device sync)
+↓ (indien backend faalt)
+Fallback: LocalStorage (tijdelijk, client-side, alleen dit apparaat)
 
 ```
 
-GET /api/bookings/{bookingId}
-Authorization: Bearer {token}
+Dit zorgt ervoor dat gebruikers boekingen kunnen blijven opslaan zelfs als de backend tijdelijk down is.
 
-Response: Same as create booking response
-
-```
-
-#### 4. Delete Booking
+### Backend API Endpoints
 
 ```
-
-DELETE /api/bookings/{bookingId}
-Authorization: Bearer {token}
-
-Response: 204 No Content
-
-````
+POST /api/trips/{tripId}/bookings     # Boeking aanmaken
+GET /api/trips/{tripId}/bookings      # Boekingen ophalen
+DELETE /api/bookings/{bookingId}      # Boeking verwijderen
+```
 
 ### Backend Data Model
 
-Your `Booking` entity should have these fields:
+Belangrijkste velden in je `Booking` entity:
 
 ```java
 @Entity
 public class Booking {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    @ManyToOne
-    @JoinColumn(name = "trip_id")
     private Trip trip;
-
-    @Enumerated(EnumType.STRING)
-    private BookingType bookingType; // FLIGHT, HOTEL, OTHER
-
-    private String provider; // "Amadeus"
-
-    private String bookingReference;
-
+    private BookingType bookingType;  // FLIGHT, HOTEL
+    private String provider;  // "Amadeus"
     private BigDecimal price;
-
     private String currency;
-
-    @Column(columnDefinition = "TEXT")
-    private String searchParams; // JSON string
-
-    @Column(columnDefinition = "TEXT")
-    private String rawPayload; // Full Amadeus response JSON
-
-    @CreatedDate
+    private String searchParams;  // JSON
+    private String rawPayload;    // Volledige Amadeus data
     private LocalDateTime createdDate;
 }
-````
-
-### Frontend Implementation
-
-The frontend uses three key files for backend integration:
-
-1. **`src/services/apiBooking.ts`**:
-
-   - Handles all HTTP calls to backend `/api/bookings` endpoints
-   - Converts between frontend `SavedBookingOption` and backend `BookingResponse`
-   - Uses axios with authentication
-
-2. **`src/components/bookings/externalBookingService.ts`**:
-
-   - Manages Amadeus API calls (flights, hotels, locations)
-   - Uses `apiBooking` service to persist bookings to backend
-   - Implements fallback to localStorage if backend is unavailable
-
-3. **`src/types/booking.ts`**:
-   - Defines TypeScript interfaces for bookings
-   - Includes `backendId` field to track synced bookings
-
-### Fallback Strategy
-
-The system implements a **graceful degradation** pattern:
-
-```
-Primary:   Backend Database (persistent, reliable)
-            ↓ (if backend fails)
-Fallback:  LocalStorage (temporary, client-side only)
 ```
 
-This ensures users can still save bookings even if the backend is temporarily down, though they'll only persist locally until the backend is available again.
+### Frontend Implementatie
+
+**Drie belangrijke bestanden:**
+
+1. `src/services/apiBooking.ts` - Backend HTTP calls
+2. `src/components/bookings/externalBookingService.ts` - Amadeus API & opslag
+3. `src/types/booking.ts` - TypeScript interfaces
+
+**Opslag Strategie:**
+
+```
+Backend Database (primair) → LocalStorage (fallback)
+```
