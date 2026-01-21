@@ -85,7 +85,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  z-index: 2;
+  z-index: 70;
   padding: 0 24px;
 }
 
@@ -714,6 +714,56 @@
 
   .form-btn {
     width: 100%;
+  }
+
+  /* Mobile: hide nav links by default and show a toggle */
+  .dashboard-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(230,230,230,0.9);
+    background: #ffffff;
+    cursor: pointer;
+    font-size: 18px;
+    margin-left: 12px;
+    position: relative;
+    z-index: 80;
+    box-shadow: 0 6px 18px rgba(11,39,39,0.08);
+  }
+
+  .dashboard-nav-links {
+    display: none;
+    position: absolute;
+    top: 64px;
+    right: 16px;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 12px;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 10px 30px rgba(11,39,39,0.08);
+    z-index: 40;
+    min-width: 180px;
+  }
+
+  .dashboard-nav-links.open {
+    display: flex;
+    z-index: 80; 
+  }
+
+  .dashboard-nav-links .dashboard-nav-btn {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+  }
+
+  /* Dark mode support for dropdown */
+  .dashboard-page--dark .dashboard-nav-links {
+    background: var(--dark-bg-tertiary);
+    border: 1px solid var(--dark-border);
   }
 }
 

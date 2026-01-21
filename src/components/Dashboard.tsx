@@ -30,6 +30,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
   const [selectedTripForBooking, setSelectedTripForBooking] = useState<any>(null);
   const [showMapsView, setShowMapsView] = useState(false);
   const [selectedTripForMaps, setSelectedTripForMaps] = useState<any>(null);
+  const [navOpen, setNavOpen] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     // Dynamically import gsap and TextPlugin
@@ -67,8 +68,16 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
         
         <nav className="dashboard-nav">
           <img src={Logo} alt="TripWise" className="dashboard-nav-logo" />
-          <div className="dashboard-nav-links">
-            <Link to="/profile" className="dashboard-nav-btn">
+          <button
+            className="dashboard-nav-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen(prev => !prev)}
+          >
+            ☰
+          </button>
+          <div className={`dashboard-nav-links ${navOpen ? 'open' : ''}`}>
+            <Link to="/profile" className="dashboard-nav-btn" onClick={() => setNavOpen(false)}>
               <User size={16} style={{ display: 'inline', marginRight: '6px' }} />
               Profile
             </Link>
@@ -95,7 +104,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
             <button 
               type="button" 
               className="dashboard-nav-btn" 
-              onClick={toggleTheme}
+              onClick={() => { toggleTheme(); setNavOpen(false); }}
             >
               {theme === 'dark' ? '☀️ Light' : '🌙 Dark'}
             </button>
@@ -103,7 +112,7 @@ const Dashboard: React.FC<DashboardProps> = ({ theme, trips, budgets, toggleThem
               <button 
                 type="button" 
                 className="dashboard-nav-btn dashboard-nav-btn--filled" 
-                onClick={handleLogout}
+                onClick={() => { handleLogout(); setNavOpen(false); }}
               >
                 <LogOut size={16} style={{ display: 'inline', marginRight: '6px' }} />
                 Logout
