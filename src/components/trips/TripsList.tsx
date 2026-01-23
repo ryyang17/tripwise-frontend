@@ -16,15 +16,25 @@ interface TripsListProps {
   selectedTrip: Trip | null;
   setSelectedTrip: React.Dispatch<React.SetStateAction<Trip | null>>;
   theme: 'dark' | 'light';
+  fetchTrips?: () => Promise<void>;
 }
 
-const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedTrip, theme }) => {
+const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedTrip, theme, fetchTrips }) => {
   const navigate = useNavigate();
+  const hasFetchedRef = React.useRef(false);
 
   const { preferredCurrency } = useCurrency();
   const [filter, setFilter] = React.useState<'all' | 'active' | 'inactive'>('all');
   const [transportationFilter, setTransportationFilter] = React.useState<string>('all');
   const [dateFilter, setDateFilter] = React.useState<'all' | 'upcoming' | 'past' | 'current'>('all');
+  
+  // Fetch trips on component mount to ensure we have the latest data
+  React.useEffect(() => {
+    if (fetchTrips && !hasFetchedRef.current) {
+      hasFetchedRef.current = true;
+      fetchTrips();
+    }
+  }, [fetchTrips]);
   
   const transportationOptions = [
     { value: "plane", label: "Plane", icon: Plane },
@@ -379,6 +389,7 @@ const TripsList: React.FC<TripsListProps> = ({ trips, selectedTrip, setSelectedT
 
                   <div className="trip-card-actions">
                     <button
+                      data-testid="trip-edit-btn"
                       onClick={() => {
                         setSelectedTrip(trip);
                         navigate(`/trips/edit/${trip.tripId}`);

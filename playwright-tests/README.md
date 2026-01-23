@@ -24,6 +24,9 @@ npx playwright test --debug
 
 # HTML rapport
 npx playwright show-report
+
+# UI
+npx playwright test --ui
 ```
 
 ## Browsers

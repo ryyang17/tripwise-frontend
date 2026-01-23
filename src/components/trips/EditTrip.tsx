@@ -33,6 +33,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
     transportation: 'plane'
   });
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Find trip by ID from the trips list or use prop
   useEffect(() => {
@@ -97,6 +98,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
 
   const confirmDelete = async () => {
     if (!trip) return;
+    setIsDeleting(true);
     try {
       await removeTrip(trip.tripId);
       if (fetchTrips) {
@@ -106,6 +108,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
       navigate(`/trips`);
     } catch (error) {
       console.error('Failed to delete trip:', error);
+      setIsDeleting(false);
     }
   };
 
@@ -129,6 +132,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
         confirmText="Delete"
         cancelText="Cancel"
         isDangerous={true}
+        isLoading={isDeleting}
         theme={theme}
         onConfirm={confirmDelete}
         onCancel={() => setShowConfirmation(false)}
@@ -249,6 +253,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
                 Cancel
               </button>
               <button
+                data-testid="trip-save-btn"
                 onClick={handleUpdateTrip}
                 className="px-6 py-3 btn-primary btn-primary--filled"
                 style={{ minWidth: 120 }}
@@ -256,6 +261,7 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
                 Save Changes
               </button>
               <button
+                data-testid="trip-delete-btn"
                 onClick={handleDeleteTrip}
                 className="px-6 py-3 btn-primary"
                 style={{ minWidth: 120, background: '#ef4444', color: '#fff', border: 'none' }}
@@ -266,38 +272,6 @@ const EditTrip: React.FC<EditTripProps> = ({ setCurrentView, theme, trips, setTr
           </div>
         </div>
       </div>
-
-      {/* Delete Confirmation Modal */}
-      {showConfirmation && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
-          <div className={`max-w-md w-full p-6 rounded-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
-            <h3 className={`text-lg font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              Delete Trip
-            </h3>
-            <p className={theme === 'dark' ? 'text-gray-300 mb-6' : 'text-gray-600 mb-6'}>
-              Are you sure you want to delete this trip? This action cannot be undone.
-            </p>
-            <div className="flex justify-end gap-4">
-              <button
-                onClick={() => setShowConfirmation(false)}
-                className={`px-4 py-2 rounded-lg ${
-                  theme === 'dark'
-                    ? 'bg-slate-700 text-white hover:bg-slate-600'
-                    : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-                }`}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

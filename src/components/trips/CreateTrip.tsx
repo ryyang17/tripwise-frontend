@@ -208,8 +208,10 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
               </div>
             </div>
 
-            <div className="flex gap-4 mt-6">
+            {/* Action Buttons */}
+            <div className="flex gap-4">
               <button
+                data-testid="trip-cancel-btn"
                 //note: cancel and go back to dashboard
                 onClick={() => navigate(`/dashboard`)}
                 className="flex-1 btn-primary btn-primary--outline"
@@ -218,6 +220,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
                 Cancel
               </button>
               <button
+                data-testid="trip-create-btn"
                 //note: submit form and create trip
                 onClick={handleCreateTrip}
                 className="flex-1 btn-primary btn-primary--filled"
@@ -228,12 +231,12 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
             </div>
           </div>
         </div>
-      </div>
+        </div>
       ) : (
         <div className="max-w-6xl mx-auto space-y-6">
           <div className={`p-6 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
             <h2 className={`text-2xl font-bold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              Trip Created Successfully! 🎉
+              Trip Created Successfully!
             </h2>
             <p className={`mb-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
               Your trip "{createdTrip?.tripName}" has been created. Now you can search and save flight and hotel options for your trip.

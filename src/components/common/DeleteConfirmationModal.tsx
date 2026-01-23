@@ -120,6 +120,7 @@ const DeleteConfirmationModal: React.FC<DeleteConfirmationModalProps> = ({
             {cancelText}
           </button>
           <button
+            data-testid="confirm-delete-btn"
             onClick={handleConfirm}
             disabled={isLoading}
             className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors ${

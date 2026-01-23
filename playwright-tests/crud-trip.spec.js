@@ -32,8 +32,7 @@ test.describe('CRUD Trip E2E Test', () => {
     const eindDatum = new Date(vandaag.getTime() + 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
     
-    console.log('STAP 1: Trip aanmaken');
-    
+    // STAP 1: Trip aanmaken
     await page.goto('/trips/create');
     await page.waitForLoadState('networkidle');
 
@@ -48,14 +47,13 @@ test.describe('CRUD Trip E2E Test', () => {
     const beschrijvingVeld = page.locator('textarea[placeholder="Enter trip description"]');
     await beschrijvingVeld.fill('Aangemaakt door E2E test');
 
-    await page.locator('button:has-text("Create Trip")').click();
-    
-    await page.waitForTimeout(1000);
+    // stabieler klikken op de knop via data-testid
+    await page.locator('[data-testid="trip-create-btn"]').click();
     await page.goto('/trips');
     await page.waitForLoadState('networkidle');
 
 
-    console.log('STAP 2: Trip verificatie');
+    // STAP 2: Trip verificatie
     
     // Zoek de trip card met de juiste naam
     const tripCard = page.locator(`h3:has-text("${tripNaam}")`).locator('xpath=ancestor::*[@data-trip-id]').first();
@@ -68,9 +66,9 @@ test.describe('CRUD Trip E2E Test', () => {
     console.log('Trip aangemaakt met ID:', tripId);
 
  
-    console.log('STAP 3: Trip bewerken');
+    // STAP 3: Trip bewerken
     
-    await tripCard.locator('button:has-text("Edit")').click();
+    await tripCard.locator('[data-testid="trip-edit-btn"]').click();
     await page.waitForLoadState('networkidle');
 
     // Wijzig de trip naam (voeg "(bewerkt)" toe)
@@ -83,7 +81,7 @@ test.describe('CRUD Trip E2E Test', () => {
     await bestemmingVeld.clear();
     await bestemmingVeld.fill(nieuweBestemming);
     
-    await page.locator('button:has-text("Save Changes")').click();
+    await page.locator('[data-testid="trip-save-btn"]').click();
     
     await page.waitForURL('**/trips', { timeout: 10000 });
     await page.waitForLoadState('networkidle');
@@ -92,27 +90,26 @@ test.describe('CRUD Trip E2E Test', () => {
     const bijgewerkteCard = page.locator(`h3:has-text("${nieuweNaam}")`).locator('xpath=ancestor::*[@data-trip-id]').first();
     await expect(bijgewerkteCard).toBeVisible({ timeout: 10000 });
     await expect(bijgewerkteCard).toContainText(nieuweBestemming);
-    console.log('Trip succesvol bijgewerkt');
+    // Trip succesvol bijgewerkt
 
  
-    console.log('STAP 4: Trip verwijderen');
-    
-    await bijgewerkteCard.locator('button:has-text("Edit")').click();
+    // STAP 4: Trip verwijderen
+    await bijgewerkteCard.locator('[data-testid="trip-edit-btn"]').click();
     await page.waitForLoadState('networkidle');
     
-    await page.locator('button:has-text("Delete Trip")').click();
+    await page.locator('[data-testid="trip-delete-btn"]').click();
     
     // Wacht tot modal zichtbaar is
     await page.locator('h2:has-text("Delete Trip")').waitFor({ state: 'visible' });
     
-    //gebruik force om de waarschuwing te negeren
-    await page.locator('button:has-text("Delete")').first().click({ force: true });
+    // Bevestig verwijdering via data-testid
+    await page.locator('[data-testid="confirm-delete-btn"]').click({ force: true });
     
     await page.waitForURL('**/trips', { timeout: 10000 });
     await page.waitForLoadState('networkidle');
 
     await expect(page.locator(`h3:has-text("${nieuweNaam}")`)).toHaveCount(0, { timeout: 10000 });
-    console.log('Trip succesvol verwijderd');
+    // Trip succesvol verwijderd
     
   });
 });
