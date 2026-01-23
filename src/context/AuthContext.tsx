@@ -83,7 +83,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     init();
 
-    // Remove the auto-logout listener since we don't want automatic logouts
     // Users should only be logged out when they explicitly click logout
   }, []);
 
