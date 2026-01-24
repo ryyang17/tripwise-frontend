@@ -273,6 +273,7 @@ const CreateActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
                 <button 
                   type="submit" 
                   disabled={isSubmitting}
+                  data-testid="activity-submit-btn"
                   className={`flex-1 px-6 py-3 rounded-lg transition-colors ${
                     isSubmitting 
                       ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 

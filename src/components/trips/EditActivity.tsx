@@ -320,6 +320,7 @@ const EditActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
                   type="button"
                   onClick={handleDelete}
                   disabled={isSubmitting}
+                  data-testid="activity-delete-btn"
                   className={`px-6 py-3 border rounded-lg transition-colors ${
                     isSubmitting
                       ? theme === 'dark'
@@ -336,6 +337,7 @@ const EditActivity: React.FC<{ theme: Theme }> = ({ theme }) => {
                 <button 
                   type="submit" 
                   disabled={isSubmitting}
+                  data-testid="activity-save-btn"
                   className={`flex-1 px-6 py-3 rounded-lg transition-colors ${
                     isSubmitting 
                       ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 

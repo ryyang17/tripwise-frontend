@@ -58,7 +58,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
       endDate: newTrip.endDate,
       transportation: newTrip.transportation,
       description: newTrip.description
-      // isActive wordt automatisch berekend door backend op basis van endDate
+  
     };
     
     try {

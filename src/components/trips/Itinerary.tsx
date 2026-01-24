@@ -143,6 +143,7 @@ const Itinerary: React.FC<ItineraryProps> = ({
             </button>
             <button
               onClick={() => navigate(`/itinerary/${realTripId}/create`)}
+              data-testid="activity-create-nav-btn"
               className={`px-4 py-2 rounded-lg ${buttonClass}`}
             >
               <Plus size={20} />
@@ -280,12 +281,14 @@ const Itinerary: React.FC<ItineraryProps> = ({
                             <div className="flex gap-2 ml-4">
                               <button
                                 onClick={() => navigate(`/itinerary/${realTripId}/edit/${activity.activityId}`)}
+                                data-testid="activity-edit-btn"
                                 className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
                               >
                                 <Edit2 size={16} className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'} />
                               </button>
                               <button
                                 onClick={() => activity.activityId && handleDeleteActivity(activity.activityId)}
+                                data-testid="activity-delete-btn"
                                 className={`p-2 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-200'}`}
                               >
                                 <Trash2 size={16} className={theme === 'dark' ? 'text-red-400' : 'text-red-500'} />
