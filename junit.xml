@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="2" failures="0" errors="0" time="0.1720705">
+    <testsuite name="src/test/components/testBudget/BudgetOverview.integration.test.tsx" timestamp="2026-01-24T13:43:51.504Z" hostname="Ruyi" tests="2" failures="0" errors="0" skipped="0" time="0.1720705">
+        <testcase classname="src/test/components/testBudget/BudgetOverview.integration.test.tsx" name="BudgetOverview integration (expenses + apiBudget mock) &gt; render totals en call getExpenses for each trip" time="0.1447358">
+        </testcase>
+        <testcase classname="src/test/components/testBudget/BudgetOverview.integration.test.tsx" name="BudgetOverview integration (expenses + apiBudget mock) &gt; attempts to load expenses even when budgets are provided" time="0.0262804">
+        </testcase>
+    </testsuite>
+</testsuites>
