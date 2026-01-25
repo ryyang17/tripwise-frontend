@@ -1,9 +1,23 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="2" failures="0" errors="0" time="0.1720705">
-    <testsuite name="src/test/components/testBudget/BudgetOverview.integration.test.tsx" timestamp="2026-01-24T13:43:51.504Z" hostname="Ruyi" tests="2" failures="0" errors="0" skipped="0" time="0.1720705">
-        <testcase classname="src/test/components/testBudget/BudgetOverview.integration.test.tsx" name="BudgetOverview integration (expenses + apiBudget mock) &gt; render totals en call getExpenses for each trip" time="0.1447358">
+<testsuites name="vitest tests" tests="9" failures="0" errors="0" time="0.3810467">
+    <testsuite name="src/test/components/testBudget/BudgetOverview.test.tsx" timestamp="2026-01-25T11:50:04.037Z" hostname="Ruyi" tests="9" failures="0" errors="0" skipped="0" time="0.3810467">
+        <testcase classname="src/test/components/testBudget/BudgetOverview.test.tsx" name="BudgetOverview Component &gt; Rendering &gt; should render budget overview title" time="0.0240938">
         </testcase>
-        <testcase classname="src/test/components/testBudget/BudgetOverview.integration.test.tsx" name="BudgetOverview integration (expenses + apiBudget mock) &gt; attempts to load expenses even when budgets are provided" time="0.0262804">
+        <testcase classname="src/test/components/testBudget/BudgetOverview.test.tsx" name="BudgetOverview Component &gt; Rendering &gt; should show loading state initially" time="0.0034283">
+        </testcase>
+        <testcase classname="src/test/components/testBudget/BudgetOverview.test.tsx" name="BudgetOverview Component &gt; Rendering &gt; should display budgets after loading" time="0.1055223">
+        </testcase>
+        <testcase classname="src/test/components/testBudget/BudgetOverview.test.tsx" name="BudgetOverview Component &gt; Rendering &gt; should display message when no budgets exist" time="0.0226817">
+        </testcase>
+        <testcase classname="src/test/components/testBudget/BudgetOverview.test.tsx" name="BudgetOverview Component &gt; Budget Calculations &gt; should show budget overview summary cards" time="0.0341665">
+        </testcase>
+        <testcase classname="src/test/components/testBudget/BudgetOverview.test.tsx" name="BudgetOverview Component &gt; Error Handling &gt; should handle expense fetch errors gracefully" time="0.0303627">
+        </testcase>
+        <testcase classname="src/test/components/testBudget/BudgetOverview.test.tsx" name="BudgetOverview Component &gt; Theme Support &gt; should render with light theme" time="0.0211033">
+        </testcase>
+        <testcase classname="src/test/components/testBudget/BudgetOverview.test.tsx" name="BudgetOverview Component &gt; Theme Support &gt; should render with dark theme" time="0.0207126">
+        </testcase>
+        <testcase classname="src/test/components/testBudget/BudgetOverview.test.tsx" name="BudgetOverview Component &gt; Back Navigation &gt; should navigate back when Back to Dashboard button is clicked" time="0.1173004">
         </testcase>
     </testsuite>
 </testsuites>

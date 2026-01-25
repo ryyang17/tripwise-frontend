@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, fireEvent } from '@testing-library/react';
 import { renderWithProviders } from '../../utils';
 import BudgetOverview from '../../../components/budget/BudgetOverview';
 import { mockBudget } from '../../mocks/factories';
@@ -165,16 +165,17 @@ describe('BudgetOverview Component', () => {
   });
 
   describe('Back Navigation', () => {
-    it('should have a back arrow button', async () => {
+    it('should navigate back when Back to Dashboard button is clicked', async () => {
       renderBudgetOverview();
 
       await waitFor(() => {
         expect(screen.queryByText(/loading budget overview/i)).not.toBeInTheDocument();
       });
 
-      const buttons = screen.getAllByRole('button');
-      // Back button is the first one (arrow-left icon without text)
-      expect(buttons.length).toBeGreaterThan(0);
+      const backButton = screen.getByRole('button', { name: /back to dashboard/i });
+      fireEvent.click(backButton);
+
+      expect(mockNavigate).toHaveBeenCalledWith('/dashboard');
     });
   });
 });
