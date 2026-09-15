@@ -24,8 +24,8 @@ TripWise is a modern travel planning web application that helps users organize t
 
 1. Clone the repository:
    ```sh
-   git clone <your-repo-url>
-   cd s3-tripwise
+   git clone https://github.com/ryyang17/tripwise-frontend.git
+   cd tripwise-frontend
    ```
 2. Install dependencies:
    ```sh
@@ -93,6 +93,10 @@ The optimized build will be in the `build/` folder.
   ```sh
   npm run test:e2e
   ```
+
+## 🔗 Related Repository
+
+This frontend talks to the [TripWise API](https://github.com/ryyang17/tripwise-api), a Spring Boot backend that handles trips, budgets, activities, bookings, and authentication.
 
 ## 🤝 Contributing
 
