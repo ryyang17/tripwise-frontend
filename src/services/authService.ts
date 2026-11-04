@@ -3,6 +3,22 @@ import api, { saveAccessToken, getAccessToken, removeAccessToken, initializeAuth
 const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://tripwise-8w47.onrender.com';
 
 export const TOKEN_KEY = 'accessToken';
+const USER_ID_KEY = 'userId';
+
+function saveUserId(userId: unknown) {
+  try {
+    if (userId !== undefined && userId !== null) localStorage.setItem(USER_ID_KEY, String(userId));
+  } catch {}
+}
+
+function getStoredUserId(): number | undefined {
+  try {
+    const v = localStorage.getItem(USER_ID_KEY);
+    return v ? Number(v) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 // Export token management functions
 export { saveAccessToken as saveToken, getAccessToken as getToken, removeAccessToken as removeToken };
@@ -49,7 +65,7 @@ export function getCurrentUser(): { username: string; userId?: number } | null {
     
     return {
       username: payload.sub || payload.username,
-      userId: payload.userId || payload.user_id || payload.id
+      userId: payload.userId || payload.user_id || payload.id || getStoredUserId()
     };
   } catch {
     return null;
@@ -63,6 +79,7 @@ export function logout(): void {
   });
   
   removeAccessToken();
+  try { localStorage.removeItem(USER_ID_KEY); } catch {}
 }
 
 export function getLastRegisteredUser(): { username: string; email: string } | null {
@@ -108,6 +125,7 @@ export async function login(username: string, password: string): Promise<void> {
     }
 
     saveAccessToken(accessToken);
+    saveUserId(data.userId);
     // Persist last logged username for autofill convenience
     try {
       saveLastLoggedUser(username);
@@ -138,6 +156,7 @@ export async function register(username: string, email: string, password: string
     }
 
     saveAccessToken(accessToken);
+    saveUserId(data.userId);
     
     localStorage.setItem('last_registered_user', JSON.stringify({ username, email }));
   } catch (error: any) {
@@ -159,6 +178,7 @@ export async function refreshToken(): Promise<boolean> {
     
     if (data && data.accessToken) {
       saveAccessToken(data.accessToken);
+      saveUserId(data.userId);
       return true;
     }
     return false;
