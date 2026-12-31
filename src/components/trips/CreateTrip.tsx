@@ -3,8 +3,7 @@ import { Calendar, MapPin, Plane, Car, Bus, Train } from 'lucide-react';
 import { useTrips } from "../../hooks/useTrip";
 import { useNavigate } from 'react-router-dom';
 import { Trip, Transportation } from "../../types";
-import BookingIntegration from "../bookings/BookingIntegration";
-import { SavedBookingOption } from "../../types/booking";
+import BookingSearchUnavailable from "../bookings/BookingSearchUnavailable";
 import { useAuth } from '../../context/AuthContext';
 
 interface CreateTripProps {
@@ -38,7 +37,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
   });
 
   const [createdTrip, setCreatedTrip] = useState<Trip | null>(null);
-  const [showBookingIntegration, setShowBookingIntegration] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
 
   //note: transportation options for selection
   const transportationOptions: { value: Transportation; label: string; icon: any }[] = [
@@ -64,7 +63,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
     try {
       const createdTripData = await addTrip(tripToAdd);
       setCreatedTrip(createdTripData);
-      setShowBookingIntegration(true);
+      setShowConfirmation(true);
       
       // Refresh the trips list to show the new trip immediately
       if (fetchTrips) {
@@ -73,10 +72,6 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
     } catch (error) {
       console.error('Failed to create trip:', error);
     }
-  };
-
-  const handleBookingSaved = (booking: SavedBookingOption) => {
-    console.log('Booking saved:', booking);
   };
 
   const handleFinishCreation = () => {
@@ -89,13 +84,13 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
       description: ''
     });
     setCreatedTrip(null);
-    setShowBookingIntegration(false);
+    setShowConfirmation(false);
     navigate(`/dashboard`);
   };
 
   return (
     <div className={`container mx-auto px-4 py-8 ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
-      {!showBookingIntegration ? (
+      {!showConfirmation ? (
         <div className={`max-w-2xl mx-auto p-8 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
         <div className="mb-8">
           <h2 className={`text-3xl font-bold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Create a New Trip</h2>
@@ -239,29 +234,10 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
               Trip Created Successfully!
             </h2>
             <p className={`mb-4 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-              Your trip "{createdTrip?.tripName}" has been created. Now you can search and save flight and hotel options for your trip.
+              Your trip "{createdTrip?.tripName}" has been created.
             </p>
-            <div className="flex gap-4">
-              <button
-                onClick={handleFinishCreation}
-                className="px-6 py-3 btn-primary btn-primary--outline"
-                style={{ minWidth: 140, color: theme === 'dark' ? '#e5e7eb' : '#0b2727', borderColor: theme === 'dark' ? 'rgba(250, 169, 53, 0.5)' : '#d0d0d0' }}
-              >
-                Skip Booking Search
-              </button>
-            </div>
+            <BookingSearchUnavailable theme={theme} />
           </div>
-
-          {createdTrip && (
-            <BookingIntegration
-              theme={theme}
-              tripId={createdTrip.tripId}
-              tripDestination={createdTrip.destination}
-              tripStartDate={createdTrip.startDate}
-              tripEndDate={createdTrip.endDate}
-              onBookingSaved={handleBookingSaved}
-            />
-          )}
 
           <div className={`p-6 rounded-2xl shadow-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
             <button
@@ -269,7 +245,7 @@ const CreateTrip: React.FC<CreateTripProps> = ({ theme, fetchTrips }) => {
               className="w-full px-6 py-3 btn-primary btn-primary--filled"
               style={{ minWidth: 140 }}
             >
-              Finish and Go to Dashboard
+              Go to Dashboard
             </button>
           </div>
         </div>

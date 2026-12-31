@@ -9,13 +9,12 @@ import {
   X,
   Edit3,
   ExternalLink,
-  Plus,
   BookmarkCheck
 } from 'lucide-react';
 import { ExternalBookingService } from './externalBookingService';
 import { SavedBookingOption } from '../../types/booking';
 import { Theme } from '../../types';
-import BookingIntegration from './BookingIntegration';
+import BookingSearchUnavailable from './BookingSearchUnavailable';
 
 interface BookingManagerProps {
   theme: Theme;
@@ -27,14 +26,10 @@ interface BookingManagerProps {
 
 const BookingManager: React.FC<BookingManagerProps> = ({
   theme,
-  tripId,
-  tripDestination,
-  tripStartDate,
-  tripEndDate
+  tripId
 }) => {
   const [savedBookings, setSavedBookings] = useState<SavedBookingOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [showBookingSearch, setShowBookingSearch] = useState(false);
   const [editingBooking, setEditingBooking] = useState<string | null>(null);
   const [editNotes, setEditNotes] = useState('');
 
@@ -140,30 +135,11 @@ const BookingManager: React.FC<BookingManagerProps> = ({
             Manage your saved flight and hotel options
           </p>
         </div>
-        <button
-          onClick={() => setShowBookingSearch(!showBookingSearch)}
-          className={`${themeClasses.button} text-white px-4 py-2 rounded-md font-medium flex items-center gap-2`}
-        >
-          <Plus className="w-4 h-4" />
-          Add Booking Options
-        </button>
       </div>
 
-      {/* Booking Search Integration */}
-      {showBookingSearch && (
-        <div className="mb-8">
-          <BookingIntegration
-            theme={theme}
-            tripId={tripId}
-            tripDestination={tripDestination}
-            tripStartDate={tripStartDate}
-            tripEndDate={tripEndDate}
-            onBookingSaved={() => {
-              loadSavedBookings();
-            }}
-          />
-        </div>
-      )}
+      <div className="mb-6">
+        <BookingSearchUnavailable theme={theme} />
+      </div>
 
       {isLoading ? (
         <div className="flex items-center justify-center py-8">
@@ -173,16 +149,6 @@ const BookingManager: React.FC<BookingManagerProps> = ({
         <div className="text-center py-8">
           <Plane className="w-12 h-12 mx-auto mb-4 opacity-50" />
           <p className="text-lg mb-2">No saved bookings yet</p>
-          <p className="text-sm opacity-70 mb-4">
-            Search and save flight and hotel options for your trip
-          </p>
-          <button
-            onClick={() => setShowBookingSearch(true)}
-            className={`${themeClasses.button} text-white px-6 py-3 rounded-md font-medium flex items-center gap-2 mx-auto`}
-          >
-            <Plus className="w-4 h-4" />
-            Search Booking Options
-          </button>
         </div>
       ) : (
         <div className="space-y-8">

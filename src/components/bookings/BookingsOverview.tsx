@@ -6,7 +6,6 @@ import {
   Calendar, 
   MapPin, 
   Trash2, 
-  Plus,
   BookmarkCheck,
   AlertCircle,
   ArrowLeft
@@ -16,7 +15,7 @@ import { useTrips } from '../../hooks/useTrip';
 import apiBooking from '../../services/apiBooking';
 import { SavedBookingOption } from '../../types/booking';
 import DeleteConfirmationModal from '../common/DeleteConfirmationModal';
-import BookingIntegration from './BookingIntegration';
+import BookingSearchUnavailable from './BookingSearchUnavailable';
 
 interface BookingsOverviewProps {
   theme: 'dark' | 'light';
@@ -45,25 +44,6 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
     bookingTitle?: string;
     tripId?: number;
   }>({ isOpen: false });
-  const [showBookingIntegration, setShowBookingIntegration] = useState<null | number>(null);
-
-  const handleBookingSaved = async (booking: SavedBookingOption) => {
-    // Refresh bookings for the specific trip
-    try {
-      const bookings = await apiBooking.getBookingsByTrip(booking.tripId);
-      setTripsWithBookings(prev =>
-        prev.map(trip =>
-          trip.tripId === booking.tripId
-            ? { ...trip, bookings }
-            : trip
-        )
-      );
-      // Close the booking integration panel
-      setShowBookingIntegration(null);
-    } catch (error) {
-      console.error('Failed to refresh bookings:', error);
-    }
-  };
 
   useEffect(() => {
     let mounted = true;
@@ -294,6 +274,10 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
           </div>
         </div>
 
+        <div className="mb-6">
+          <BookingSearchUnavailable theme={theme} />
+        </div>
+
         {/* Error Message */}
         {error && (
           <div className={`mb-6 p-4 rounded-lg border ${
@@ -316,23 +300,14 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
             }`} />
             <h3 className="text-xl font-semibold mb-2">No Trips Yet</h3>
             <p className={`mb-6 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-              Create a trip first to start adding bookings
+              Create a trip to start planning
             </p>
             <button
-              onClick={() => setShowBookingIntegration(0)}
+              onClick={() => navigate('/trips/create')}
               className={`${themeClasses.button} text-white px-6 py-2 rounded-md font-medium`}
             >
               Create Your First Trip
             </button>
-            {showBookingIntegration === 0 && (
-              <div className="mt-8">
-                <BookingIntegration 
-                  theme={theme} 
-                  tripId={0}
-                  onBookingSaved={handleBookingSaved}
-                />
-              </div>
-            )}
           </div>
         ) : (
           <div className="space-y-6">
@@ -368,20 +343,6 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
                       )}
                     </div>
                   </div>
-
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setShowBookingIntegration(trip.tripId)}
-                      className={`px-4 py-2 rounded-md font-medium transition-colors ${
-                        theme === 'dark'
-                          ? 'bg-slate-700 hover:bg-slate-600 text-white'
-                          : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
-                      }`}
-                    >
-                      <Plus className="w-4 h-4 inline mr-2" />
-                      Add Booking
-                    </button>
-                  </div>
                 </div>
 
                 {/* Bookings List */}
@@ -390,27 +351,9 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
                     <Plane className={`w-12 h-12 mx-auto mb-3 ${
                       theme === 'dark' ? 'text-gray-600' : 'text-gray-400'
                     }`} />
-                    <p className={`mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                      No bookings yet for this trip
+                    <p className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
+                      No bookings saved for this trip
                     </p>
-                    <button
-                      onClick={() => setShowBookingIntegration(trip.tripId)}
-                      className={`btn-primary--filled ${themeClasses.button} px-4 py-2 rounded-md text-sm font-medium`}
-                    >
-                      Add First Booking
-                    </button>
-                    {showBookingIntegration === trip.tripId && (
-                      <div className="mt-8">
-                        <BookingIntegration
-                          theme={theme}
-                          tripId={trip.tripId}
-                          tripDestination={trip.destination}
-                          tripStartDate={trip.startDate}
-                          tripEndDate={trip.endDate}
-                          onBookingSaved={handleBookingSaved}
-                        />
-                      </div>
-                    )}
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -488,18 +431,6 @@ const BookingsOverview: React.FC<BookingsOverviewProps> = ({ theme, userId }) =>
                         </div>
                       </div>
                     ))}
-                  </div>
-                )}
-                {trip.bookings.length > 0 && showBookingIntegration === trip.tripId && (
-                  <div className="mt-8">
-                    <BookingIntegration
-                      theme={theme}
-                      tripId={trip.tripId}
-                      tripDestination={trip.destination}
-                      tripStartDate={trip.startDate}
-                      tripEndDate={trip.endDate}
-                      onBookingSaved={handleBookingSaved}
-                    />
                   </div>
                 )}
               </div>
