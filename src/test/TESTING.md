@@ -34,8 +34,6 @@
 - Profile.test.tsx
 - LeafletMapComponent.test.tsx
 - RoutePlanner.test.tsx
-- ApiUsageMonitor.test.tsx
-- BookingIntegration.test.tsx
 - BookingManager.test.tsx
 
 # Unit Testing — Snelstart

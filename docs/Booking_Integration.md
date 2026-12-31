@@ -1,5 +1,9 @@
 # Externe API Vlucht- en Hotelboeking Systeem
 
+> **Vervallen:** het zoeken naar vluchten en hotels via Amadeus is uit de frontend verwijderd.
+> Alleen opgeslagen boekingen bekijken en beheren werkt nog. Zet nooit een API-secret in een
+> `REACT_APP_`-variabele: die komt leesbaar in de browser terecht.
+
 Dit document legt uit hoe je externe APIs configureert voor de integratie van vlucht- en hotelboeking in de TripWise applicatie. Het systeem gebruikt **uitsluitend echte Amadeus API data** met uitgebreide **vluchtprijsvergelijking** en **beste prijs aanbevelingen**. Alle boekingen worden **opgeslagen in de backend database** voor betrouwbare opslag met localStorage als fallback.
 
 ## ✨ Functionaliteiten

@@ -9,10 +9,6 @@ vi.mock('../../components/common/APICheck', () => ({
   default: () => <div>HealthCheck</div>
 }));
 
-vi.mock('../../components/bookings/BookingIntegration', () => ({
-  default: () => <div>BookingIntegration</div>
-}));
-
 vi.mock('../../components/maps/RoutePlanner', () => ({
   default: () => <div>RoutePlanner</div>
 }));
