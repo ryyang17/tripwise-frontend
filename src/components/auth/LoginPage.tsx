@@ -5,11 +5,14 @@ import { useAuth } from '../../context/AuthContext';
 import Logo from '../../Logo.png';
 import './LoginPage.css';
 
+const SLOW_LOGIN_DELAY_MS = 3000;
+
 const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [slowLogin, setSlowLogin] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -21,6 +24,16 @@ const LoginPage: React.FC = () => {
       console.log('Last logged user:', lastUser);
     }
   }, []);
+
+  // Explain the wait when the server has to wake up first
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setSlowLogin(true), SLOW_LOGIN_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      setSlowLogin(false);
+    };
+  }, [loading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,6 +108,11 @@ const LoginPage: React.FC = () => {
               {loading ? 'Logging...' : 'Login'}
             </button>
           </form>
+          {slowLogin && (
+            <div className="login-waiting" role="status">
+              The server is starting up, please wait. This can take up to a minute.
+            </div>
+          )}
           {error && <div className="login-error">{error}</div>}
           <div className="login-register">
             <span>Don’t have account?</span>

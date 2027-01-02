@@ -6,7 +6,8 @@ const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://tripwise-8w47.onr
 // Create axios instance
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 10000, // 10 second timeout to prevent hanging requests
+  // The free-tier server and database can take a while to wake up after being idle
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },

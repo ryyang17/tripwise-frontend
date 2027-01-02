@@ -224,6 +224,15 @@
   text-align: center;
 }
 
+.login-waiting {
+  background: #e8f1fb;
+  color: #174a7c;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 14px;
+  text-align: center;
+}
+
 .login-register {
   display: flex;
   justify-content: center;
